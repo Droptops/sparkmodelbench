@@ -26,16 +26,18 @@ bug must persist. Neither command contacts a model endpoint.
 ## What is formally proved
 
 [`verification/prove_invariants.py`](../verification/prove_invariants.py) asks
-Z3 4.15.4.0 to find a counterexample to each contract. All **13** checks return
-`unsat`. Twelve use exact real or integer arithmetic. The additional check applies
-the production quality formula to two IEEE-754 binary64 values using round-to-nearest,
-ties-to-even. Both quality proofs evaluate the same function that scores submissions.
-The other equations use a manually reviewed model and check production constants.
+Z3 4.15.4.0 to find a counterexample to each contract. All **15** checks return
+`unsat`. Thirteen use exact real or integer arithmetic. Two apply IEEE-754
+binary64 with round-to-nearest, ties-to-even. The quality and weighted concurrency
+proofs call the same functions that score submissions. The other equations use
+a manually reviewed model and check production constants.
 
 | Contract | Required assumptions |
 |---|---|
 | Quality pillar is in [0,25] | Quality and gate pass rates are in [0,1]. |
 | Binary64 quality points are finite and in [0,25] before display rounding | Both already-computed binary64 rates are in [0,1]. The proof covers the two multiplications and addition in `_quality_points`. Parsing the counts and computing the rates are separate operations. |
+| Exact-real weighted concurrency lies between its two measured rates | Both C4 and C8 aggregate throughput are present. Z3 evaluates `_conc_weighted` with exact rational weights 0.4 and 0.6. |
+| Binary64 weighted concurrency is finite and nonnegative | Both measured rates are finite, nonnegative binary64 values, including subnormals. Z3 checks the production multiplications and addition. |
 | Needle contribution is in [0,12] | Recall and capped depth coverage are in [0,1]. |
 | An NLL fidelity bucket is in [0,4] | Finite nonnegative absolute drift and a finite fraction in [0,1]. |
 | The NLL deadband earns four points | Drift is at most .015 nats and every scored token is finite. |
@@ -52,6 +54,46 @@ Randomized tests in [`test_properties.py`](../test_properties.py) connect these
 contracts to executable Python behavior, including protocol boundaries, NLL
 symmetry, token-weighted aggregation and score bounds. Property tests are
 complementary evidence, not formal proofs.
+
+The proof script also reproduces a limit of the exact-real concurrency result.
+With equal binary64 inputs of 0.11 tok/s, the production calculation returns
+0.11000000000000001 tok/s, one representable value above both inputs. Ordinary
+display rounding hides the difference. The binary64 contract permits that result.
+
+### DOM order and retained leaderboard elements
+
+Let the initial element children be `P + S`, where `P` is the first `start`
+elements, such as a tier header, and `+` means concatenation. Let `D` be the
+requested sequence. On return from `placeChildren`, the element children are
+exactly `P + D`, with the original node identities. The header elements are never
+moved. The claim assumes a valid integer prefix length, a fixed sequence of
+distinct target elements disjoint from the prefix, legal DOM insertions and
+moves, and no callback or other writer changing the children during the call.
+It concerns element order. Text nodes, focus and transient connection state have
+separate browser semantics. [Renderer](../site/app.js)
+
+**Proof.** The removal loop visits the suffix backwards, so removing an element
+leaves every unvisited index intact. The survivors after the prefix are exactly
+the members of `S` that occur in `D`, in their original order. After placing
+the first `k` targets, write the tree as `P + D[:k] + R`. The cursor is the
+first member of the unplaced suffix `R`, or null if it is empty. This holds at
+`k = 0`. If the next target is the cursor, advancing the cursor extends the
+placed prefix by one. Otherwise the target occurs later in `R` or comes from
+outside the parent. Moving or inserting it immediately before the cursor
+(appending at null) extends the prefix and leaves the cursor at the first
+remaining element. Distinctness prevents taking an earlier target, and
+disjointness protects `P`. At `k = |D|` every survivor has been placed, so
+`R` is empty.
+
+The Chromium property compares the production helper to the independent array
+expectation `[...prefix, ...desired]`. Four distinct nodes have 65 ordered
+subsets, including the empty one. Crossing every initial and desired subset
+with prefix lengths 0, 1 and 2 yields 12,675 cases with native `moveBefore`
+and another 12,675 with the `insertBefore` fallback. The test also checks
+removal of obsolete nodes and observes mutations to detect any move of a header.
+Empty targets and consecutive obsolete siblings exercise cases that public
+leaderboard routes can bypass. Run `node --test tests/frontend-element-order.test.cjs`.
+[Executable property](../tests/frontend-element-order.test.cjs)
 
 ## Counterexamples and assumptions that cannot be claimed
 
@@ -108,6 +150,33 @@ The seven executable witnesses in
    1.8. Each of the eight display names in the 51-run baseline belongs to one
    family. The example uses synthetic receipts to demonstrate the boundary.
 
+### Needle context counterexample
+
+All 24 configured needle requests pass the nominal context check at their
+target depth plus the 2,048-token output reserve. Every one exceeds that
+context budget with the pinned Qwen3-4B-Instruct-2507 tokenizer. Each depth
+has six requests, and their token counts at that depth were identical.
+
+| Target depth | Admitted context limit | User content tokens | Rendered chat tokens | Chat + output reserve |
+|---:|---:|---:|---:|---:|
+| 16,384 | 18,432 | 19,089 | 19,097 | 21,145 |
+| 32,768 | 34,816 | 38,129 | 38,137 | 40,185 |
+| 65,536 | 67,584 | 76,209 | 76,217 | 78,265 |
+| 131,072 | 133,120 | 144,549 | 144,557 | 146,605 |
+
+Run `python verification/check_needle_context.py /path/to/tokenizer-snapshot`
+with `tokenizers==0.22.2`, `Jinja2==3.1.6`, and tokenizer revision
+`cdbee75f17c01a7cc42f958dc650907174af0554`. The script verifies the two local
+file hashes and captures the JSON request after the production code constructs
+it. The plain count encodes the user content alone. The chat count applies the
+pinned template to the request's single user message with the assistant
+generation prefix and no tools or system message. Both counts use untruncated
+tokenization. An independent offline replay with Transformers 5.14.1
+`AutoTokenizer.apply_chat_template` reproduced all 24 chat counts. The result
+concerns this tokenizer and template. Exact nominal
+arithmetic still leaves the configured reserve, and the real server's tokenizer,
+template and context limit determine whether the request fits.
+
 ## Remaining invariant inventory
 
 | Area | Invariant or precondition | Evidence / limitation |
@@ -122,9 +191,9 @@ The seven executable witnesses in
 | NLL aggregation | Aggregate weights are token counts, not chunk counts. | Exact-real pooled-mean proof and partition tests; stored rounding introduces small errors. |
 | NLL errors | Unsupported short lanes do not masquerade as verified measurements; a failed long lane preserves valid short results. | Existing protocol tests and fallback properties; arbitrary HTTP behaviors are not exhausted. |
 | Memory guard | Local low-memory SGLang long-logprob allocation is skipped. | Boundary properties; local available RAM is an observation, not a reservation or guarantee. |
-| Needle generation | Keys, codes and values are unique and deterministic for a seed and row count. | Generated table tests for supported sizes. `_unique_tokens` assumes `count <= hi-lo+1`; violating that can loop forever. Random rejection has no deterministic runtime bound even for valid sizes. |
+| Needle generation | An inclusive integer range contains `hi - lo + 1` values. The generator rejects negative integer counts and counts above that capacity before drawing. Valid rejection sampling has no deterministic draw bound. | Asking for two tokens from [7, 7] can produce only one distinct token. At `d31407b` the generator requested a ninth draw after eight returns of 7. The guard raises on zero draws. Through `run_needles`, row counts −1 and 1,000,001 failed before sampling or sending requests. All eight configured seed/row combinations and all 24 prompt byte strings matched the previous generator. |
 | Needle placement | Chosen indices exist within nonempty tables. | Current fixed protocol and generated table checks. Arbitrary zero/negative rows or query counts are not a supported configuration. |
-| Context budget | Exact prefill includes an eight-token reserve; needles include the response cap. | Boundary tests and the integer reserve proof. Needle depth is a target; tokenizer-specific actual prompt length may differ. |
+| Context budget | Exact prefill reserves eight tokens. The needle admission check adds the response cap to the nominal depth. | The integer reserve proof covers the nominal depth. The Qwen3 tokenizer counterexample above exceeds the admitted budget on all 24 prompts. |
 | Answer grading | Only visible final answers count; more than three candidate numbers are rejected. | Tested for the nonnested `<think>` grammar. Nested-tag counterexample above remains. |
 | C4 transport | Completion requires DONE, visible output, prompt usage, accepted finish reason and the configured token count. | Existing fixture tests and generated stream-state properties. Portable natural stops below the cap are retained but still fail the strict completion gate. |
 | C4 timing | The measured elapsed start time reaches the scheduled offset before the request starts. | The original single sleep produced an early receipt on Windows. A generated sequence of early wakes exercises retries until the receipt clock reaches the deadline. Eventual clock progress and scheduler fairness are assumptions. |

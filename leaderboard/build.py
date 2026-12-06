@@ -4,6 +4,7 @@
 import argparse
 import json
 import math
+from operator import itemgetter
 from pathlib import Path
 from statistics import median
 import sys
@@ -67,6 +68,24 @@ def _geomean(values):
     return math.exp(sum(math.log(x) for x in nums) / len(nums))
 
 
+def _decode_speed(metrics):
+    decode = metrics["decode"]
+    return _geomean(decode.get(work, {}).get("tokens_s") for work in ("code", "prose", "structured"))
+
+
+def _cold_speeds(prefill):
+    speeds = {}
+    for depth in PREFILL_SCORED_DEPTHS:
+        row = prefill.get(depth)
+        if row and not row.get("skip") and row.get("cold_tokens_s"):
+            speeds[depth] = row["cold_tokens_s"]
+    return speeds
+
+
+def _relative_speed(speed, anchor):
+    return min(1.0, speed / max(anchor or speed, 1e-6)) if speed else 0.0
+
+
 def _conc_weighted(conc):
     c4_agg = conc.get("4", {}).get("aggregate_tokens_s")
     c8_agg = conc.get("8", {}).get("aggregate_tokens_s")
@@ -105,7 +124,7 @@ def compute_family_anchors(family_runs):
 
     for r in family_runs:
         m = r["metrics"]
-        dec_gm = _geomean([m["decode"].get(k, {}).get("tokens_s") for k in ("code", "prose", "structured")])
+        dec_gm = _decode_speed(m)
         if dec_gm:
             dec_gms.append(dec_gm)
 
@@ -115,14 +134,10 @@ def compute_family_anchors(family_runs):
             if r.get("fidelity") in ("lossless", "calibrated"):
                 official_c4.append(c4)
 
-        pf = m.get("prefill") or {}
-        run_depths = 0
-        for d in PREFILL_SCORED_DEPTHS:
-            row = pf.get(d)
-            if row and not row.get("skip") and row.get("cold_tokens_s"):
-                run_depths += 1
-                best_cold_by_depth[d] = max(best_cold_by_depth.get(d, 0.0), row["cold_tokens_s"])
-        max_prefill_depths = max(max_prefill_depths, run_depths)
+        cold = _cold_speeds(m.get("prefill") or {})
+        for depth, speed in cold.items():
+            best_cold_by_depth[depth] = max(best_cold_by_depth.get(depth, 0.0), speed)
+        max_prefill_depths = max(max_prefill_depths, len(cold))
 
         cm = _conc_weighted(m.get("concurrency") or {})
         if cm:
@@ -137,12 +152,12 @@ def compute_family_anchors(family_runs):
     c4_always_thinking = bool(official_c4) and (always_thinking_count * 2 >= len(official_c4))
 
     return {
-        "best_decode_gm": _round(max(dec_gms), 2) if dec_gms else None,
-        "best_c4_wall_s": _round(min(c4_walls), 2) if c4_walls else None,
+        "best_decode_gm": _round(max(dec_gms, default=None)),
+        "best_c4_wall_s": _round(min(c4_walls, default=None)),
         "c4_always_thinking": c4_always_thinking,
         "best_cold_by_depth": {d: _round(v, 1) for d, v in best_cold_by_depth.items()},
         "max_prefill_depths": max_prefill_depths,
-        "best_conc_weighted": _round(max(conc_vals), 2) if conc_vals else None,
+        "best_conc_weighted": _round(max(conc_vals, default=None)),
     }
 
 
@@ -211,51 +226,37 @@ def compute_composite(metrics, fidelity_anchor=None, family_anchor=None):
     c4 = metrics["c4"]
     best_wall = fam.get("best_c4_wall_s")
     always_thinking = bool(fam.get("c4_always_thinking"))
-    c4_wall_pts = 0.0
-    c4_gap_pts = 0.0
-    c4_comp_pts = 0.0
+    c4_wall_pts = c4_gap_pts = c4_comp_pts = 0.0
     if c4 and c4.get("median_wall_s"):
         wall = max(c4["median_wall_s"], 0.1)
-        ref_wall = best_wall if best_wall else wall
-        wall_ratio = min(1.0, ref_wall / wall)
+        wall_ratio = min(1.0, (best_wall or wall) / wall)
         if always_thinking:
-            tok_rate = c4.get("token_completion_rate")
-            if tok_rate is None:
-                tok_rate = 1.0 if c4.get("all_complete") else 0.0
+            rate = c4.get("token_completion_rate")
+            if rate is None:
+                rate = float(bool(c4.get("all_complete")))
             c4_wall_pts = 17.0 * wall_ratio
-            c4_comp_pts = 3.0 * min(1.0, max(0.0, tok_rate))
         else:
             c4_wall_pts = 14.0 * wall_ratio
             gap = c4.get("max_gap_s")
             c4_gap_pts = 3.0 * min(1.0, 2.0 / max(gap, 0.1)) if gap is not None else 0.0
-            vis_rate = c4.get("visible_completion_rate")
-            if c4.get("all_complete"):
-                c4_comp_pts = 3.0
-            elif vis_rate is not None:
-                c4_comp_pts = 3.0 * min(1.0, max(0.0, vis_rate))
-        p_c4 = c4_wall_pts + c4_gap_pts + c4_comp_pts
-    else:
-        p_c4 = 0.0
+            rate = 1.0 if c4.get("all_complete") else c4.get("visible_completion_rate")
+        if rate is not None:
+            c4_comp_pts = 3.0 * min(1.0, max(0.0, rate))
+    p_c4 = c4_wall_pts + c4_gap_pts + c4_comp_pts
 
     # 4. Long-Context Prefill & Prefix Replay (15 = 9 cold + 6 replay)
     pf = metrics["prefill"]
     best_cold = fam.get("best_cold_by_depth") or {}
     max_depths = max(int(fam.get("max_prefill_depths") or 0), 1)
-    cold_ratios = []
-    for d in PREFILL_SCORED_DEPTHS:
-        row = pf.get(d)
-        if row and not row.get("skip") and row.get("cold_tokens_s"):
-            denom = best_cold.get(d) or row["cold_tokens_s"]
-            cold_ratios.append(min(1.0, row["cold_tokens_s"] / max(denom, 1e-6)))
+    cold_ratios = [_relative_speed(speed, best_cold.get(depth)) for depth, speed in _cold_speeds(pf).items()]
 
     cold_unverified = False
     if cold_ratios:
         cov = 0.85 + 0.15 * min(1.0, len(cold_ratios) / max_depths)
         cold_pts = 9.0 * (sum(cold_ratios) / len(cold_ratios)) * cov
     else:
-        has_long_proof = bool((c4 and c4.get("median_wall_s")) or (needles and needles.get("total")))
-        cold_unverified = has_long_proof
-        cold_pts = 9.0 * PREFILL_UNVERIFIED_CREDIT if has_long_proof else 0.0
+        cold_unverified = bool((c4 and c4.get("median_wall_s")) or (needles and needles.get("total")))
+        cold_pts = 9.0 * PREFILL_UNVERIFIED_CREDIT if cold_unverified else 0.0
 
     replay_pts = 0.0
     replay_speedup = None
@@ -274,15 +275,11 @@ def compute_composite(metrics, fidelity_anchor=None, family_anchor=None):
     p_prefill = cold_pts + replay_pts
 
     # 5. Interactive Decode (12)
-    dec = metrics["decode"]
-    dec_gm = _geomean([dec.get(k, {}).get("tokens_s") for k in ("code", "prose", "structured")])
-    best_dec = fam.get("best_decode_gm") or dec_gm
-    p_decode = 12.0 * min(1.0, dec_gm / max(best_dec, 1e-6)) if (dec_gm and best_dec) else 0.0
+    p_decode = 12.0 * _relative_speed(_decode_speed(metrics), fam.get("best_decode_gm"))
 
     # 6. Multi-Stream Concurrency (8)
     cm = _conc_weighted(metrics["concurrency"])
-    best_conc = fam.get("best_conc_weighted") or cm
-    p_conc = 8.0 * min(1.0, cm / max(best_conc, 1e-6)) if (cm and best_conc) else 0.0
+    p_conc = 8.0 * _relative_speed(cm, fam.get("best_conc_weighted"))
 
     total = p_quality + p_fidelity + p_c4 + p_prefill + p_decode + p_conc
     return {
@@ -348,16 +345,49 @@ def load_and_validate_run(run_dir: Path):
         return None, [f"{run_dir.name}: invalid submission: {exc}"]
 
 
+def _fidelity_summary(lane):
+    if not isinstance(lane, dict) or not lane:
+        return None
+    corpus = str(lane.get("corpus_sha256", ""))[:12]
+    if not lane.get("supported"):
+        reason = lane.get("reason", "unsupported")
+        return dict(supported=False, reason=reason, corpus_sha256=corpus,
+                    short_nll=None, short_delta_nll=None, long_32k_status="unsupported",
+                    long_32k_note=reason, long_32k_nll=None, long_32k_delta_nll=None,
+                    overall_nll=None, non_finite=0)
+
+    summary = dict(supported=True, api_mode=lane.get("api_mode"), corpus_sha256=corpus)
+    for name in ("short", "long_32k"):
+        bucket = lane.get(name) or {}
+        if name == "long_32k":
+            status, note = "unsupported", None
+            if "mean_nll" in bucket:
+                status = "verified"
+            elif "skip" in bucket:
+                status, note = "skipped", str(bucket["skip"])
+            elif "error" in bucket:
+                status, note = "capped", str(bucket["error"])
+            summary.update(long_32k_status=status, long_32k_note=note)
+        summary[f"{name}_nll"] = _round(bucket.get("mean_nll"), 4)
+        summary[f"{name}_ppl"] = _round(bucket.get("ppl"), 4)
+        summary[f"{name}_tokens"] = bucket.get("scored_tokens")
+        summary[f"{name}_non_finite"] = int(bucket.get("non_finite", 0))
+        summary[f"{name}_delta_nll"] = None
+    overall = lane.get("overall") or {}
+    summary.update(overall_nll=_round(overall.get("mean_nll"), 4), overall_ppl=_round(overall.get("ppl"), 4),
+                   non_finite=int(overall.get("non_finite", 0)), wall_s=_round(overall.get("wall_s")))
+    return summary
+
+
 def _load_run(run_dir: Path):
     errors = []
     entry_path = run_dir / "entry.json"
     result_path = run_dir / "result.json"
     conc_path = run_dir / "concurrency.json"
 
-    if not entry_path.is_file():
-        return None, [f"{run_dir.name}: missing entry.json"]
-    if not result_path.is_file():
-        return None, [f"{run_dir.name}: missing result.json"]
+    for path in (entry_path, result_path):
+        if not path.is_file():
+            return None, [f"{run_dir.name}: missing {path.name}"]
 
     entry = json.loads(entry_path.read_text(encoding="utf-8"))
     result = json.loads(result_path.read_text(encoding="utf-8"))
@@ -409,8 +439,7 @@ def _load_run(run_dir: Path):
     for workload in ("code", "prose", "structured"):
         row = decode_lane.get(workload)
         if row:
-            g = row.get("gate", {})
-            gp, gt = _counts(g)
+            gp, gt = _counts(row.get("gate", {}))
             gates_passed += gp
             gates_total += gt
             decode[workload] = {
@@ -422,16 +451,13 @@ def _load_run(run_dir: Path):
             }
 
     # Prefill summary
-    prefill_lane = lanes.get("prefill", {})
     prefill = {}
-    cold_cache_verified_all = True
-    any_prefill = False
-    for depth_key, row in prefill_lane.items():
+    cold_cache_checks = []
+    for depth_key, row in lanes.get("prefill", {}).items():
         depth = str(depth_key)
         if "skip" in row:
             prefill[depth] = {"skip": row["skip"]}
         else:
-            any_prefill = True
             cold = row["cold"]
             replay = row["warm_replay"]
             for sample in (cold, replay):
@@ -441,8 +467,7 @@ def _load_run(run_dir: Path):
                     raise ValueError(f"prefill {depth}: cached_tokens must be an array of integer counts or nulls")
             observed = cold.get("cached_tokens") or []
             verified = bool(observed) and all(n == 0 for n in observed)
-            if not verified:
-                cold_cache_verified_all = False
+            cold_cache_checks.append(verified)
             prefill[depth] = {
                 "cold_ttft_s": _round(cold.get("ttft_s"), 3),
                 "cold_tokens_s": _round(cold.get("tokens_s"), 1),
@@ -463,7 +488,7 @@ def _load_run(run_dir: Path):
     for name, row in c4_lane.items():
         streams = row.get("streams", [])
         gaps = [s["max_visible_gap_s"] for s in streams if s.get("max_visible_gap_s") is not None]
-        max_gap = max(gaps) if gaps else None
+        max_gap = max(gaps, default=None)
         complete = bool(row.get("complete"))
         c4_rounds.append({
             "round": name,
@@ -472,26 +497,24 @@ def _load_run(run_dir: Path):
             "max_gap_s": _round(max_gap, 2),
             "complete": complete,
         })
-        if name != "warmup":
-            if row.get("wall_s") is not None:
-                measured_walls.append(row["wall_s"])
-            if max_gap is not None:
-                measured_gaps.append(max_gap)
-            if not complete:
-                measured_all_complete = False
-            for s in streams:
-                measured_streams_total += 1
-                ct = (s.get("usage") or {}).get("completion_tokens") or 0
-                if ct >= 350 or (complete and ct == 0):
-                    measured_streams_tok_done += 1
-                if s.get("max_visible_gap_s") is not None or complete:
-                    measured_streams_vis_done += 1
+        if name == "warmup":
+            continue
+        if row.get("wall_s") is not None:
+            measured_walls.append(row["wall_s"])
+        if max_gap is not None:
+            measured_gaps.append(max_gap)
+        measured_all_complete = measured_all_complete and complete
+        measured_streams_total += len(streams)
+        for s in streams:
+            tokens = (s.get("usage") or {}).get("completion_tokens") or 0
+            measured_streams_tok_done += tokens >= 350 or (complete and tokens == 0)
+            measured_streams_vis_done += s.get("max_visible_gap_s") is not None or complete
 
     c4_summary = None
     if c4_rounds:
         c4_summary = {
             "median_wall_s": _round(median(measured_walls), 2) if measured_walls else None,
-            "max_gap_s": _round(max(measured_gaps), 2) if measured_gaps else None,
+            "max_gap_s": _round(max(measured_gaps, default=None)),
             "all_complete": measured_all_complete,
             "token_completion_rate": _round(measured_streams_tok_done / measured_streams_total, 4) if measured_streams_total else None,
             "visible_completion_rate": _round(measured_streams_vis_done / measured_streams_total, 4) if measured_streams_total else None,
@@ -503,13 +526,11 @@ def _load_run(run_dir: Path):
     quality_passed_tasks = set(entry.get("quality_passed_tasks") or [])
     quality_tasks = []
     q_passed = 0
-    q_total = 0
+    q_total = len(quality_lane)
     q_wall_total = 0.0
     for task_name, row in quality_lane.items():
-        q_total += 1
         raw_passed = bool(row.get("passed"))
-        if raw_passed:
-            q_passed += 1
+        q_passed += raw_passed
         eff_passed = (task_name in quality_passed_tasks) if quality_passed_tasks else raw_passed
         wall = row.get("wall_s")
         if isinstance(wall, (int, float)):
@@ -543,14 +564,10 @@ def _load_run(run_dir: Path):
     needles_summary = None
     if isinstance(needles_lane, dict) and needles_lane:
         depths_out = {}
-        depths_run = 0
-        depths_total = 0
         for depth_key, row in (needles_lane.get("depths") or {}).items():
-            depths_total += 1
             if "skip" in row:
                 depths_out[str(depth_key)] = {"skip": row["skip"]}
             else:
-                depths_run += 1
                 passed, total = _counts(row)
                 depths_out[str(depth_key)] = {
                     "passed": passed,
@@ -563,76 +580,10 @@ def _load_run(run_dir: Path):
             "passed": passed,
             "total": total,
             "pass_rate": _round(needles_lane.get("pass_rate"), 4),
-            "depths_run": depths_run,
-            "depths_total": depths_total or 4,
+            "depths_run": sum("skip" not in depth for depth in depths_out.values()),
+            "depths_total": len(depths_out) or 4,
             "wall_s": _round(needles_lane.get("wall_s"), 2),
             "depths": depths_out,
-        }
-
-    # Prompt-logprob distribution fidelity summary
-    fid_lane = lanes.get("fidelity")
-    fidelity_summary = None
-    if isinstance(fid_lane, dict) and fid_lane:
-        if fid_lane.get("supported"):
-            short = fid_lane.get("short") or {}
-            long32 = fid_lane.get("long_32k") or {}
-            overall = fid_lane.get("overall") or {}
-            if "mean_nll" in long32:
-                long_status = "verified"
-                long_note = None
-            elif "skip" in long32:
-                long_status = "skipped"
-                long_note = str(long32["skip"])
-            elif "error" in long32:
-                long_status = "capped"
-                long_note = str(long32["error"])
-            else:
-                long_status = "unsupported"
-                long_note = None
-            fidelity_summary = {
-                "supported": True,
-                "api_mode": fid_lane.get("api_mode"),
-                "corpus_sha256": str(fid_lane.get("corpus_sha256", ""))[:12],
-                "short_nll": _round(short.get("mean_nll"), 4),
-                "short_ppl": _round(short.get("ppl"), 4),
-                "short_tokens": short.get("scored_tokens"),
-                "short_non_finite": int(short.get("non_finite", 0)),
-                "short_delta_nll": None,
-                "long_32k_status": long_status,
-                "long_32k_note": long_note,
-                "long_32k_nll": _round(long32.get("mean_nll"), 4),
-                "long_32k_ppl": _round(long32.get("ppl"), 4),
-                "long_32k_tokens": long32.get("scored_tokens"),
-                "long_32k_non_finite": int(long32.get("non_finite", 0)),
-                "long_32k_delta_nll": None,
-                "overall_nll": _round(overall.get("mean_nll"), 4),
-                "overall_ppl": _round(overall.get("ppl"), 4),
-                "non_finite": int(overall.get("non_finite", 0)),
-                "wall_s": _round(overall.get("wall_s"), 2),
-            }
-        else:
-            fidelity_summary = {
-                "supported": False,
-                "reason": fid_lane.get("reason", "unsupported"),
-                "corpus_sha256": str(fid_lane.get("corpus_sha256", ""))[:12],
-                "short_nll": None,
-                "short_delta_nll": None,
-                "long_32k_status": "unsupported",
-                "long_32k_note": fid_lane.get("reason", "unsupported"),
-                "long_32k_nll": None,
-                "long_32k_delta_nll": None,
-                "overall_nll": None,
-                "non_finite": 0,
-            }
-
-    # Concurrency summary
-    conc_lane = lanes.get("concurrency", {})
-    concurrency = {}
-    for level_key, row in conc_lane.items():
-        concurrency[str(level_key)] = {
-            "aggregate_tokens_s": _round(row.get("aggregate_tokens_s"), 2),
-            "stream_tokens_s": _round(row.get("stream_tokens_s"), 2),
-            "stream_ttft_s": _round(row.get("stream_ttft_s"), 2),
         }
 
     metrics = {
@@ -640,12 +591,14 @@ def _load_run(run_dir: Path):
         "gates_passed": gates_passed,
         "gates_total": gates_total,
         "prefill": prefill,
-        "cold_cache_verified": any_prefill and cold_cache_verified_all,
+        "cold_cache_verified": bool(cold_cache_checks) and all(cold_cache_checks),
         "c4": c4_summary,
         "quality": quality_summary,
         "needles": needles_summary,
-        "fidelity": fidelity_summary,
-        "concurrency": concurrency,
+        "fidelity": _fidelity_summary(lanes.get("fidelity")),
+        "concurrency": {str(level): {key: _round(row.get(key)) for key in
+                                     ("aggregate_tokens_s", "stream_tokens_s", "stream_ttft_s")}
+                        for level, row in lanes.get("concurrency", {}).items()},
     }
 
     compiled = {
@@ -654,26 +607,18 @@ def _load_run(run_dir: Path):
         "is_current_best": True,
         "superseded_by": None,
         "history_count": 0,
-        "date": entry["date"],
-        "model_family": entry["model_family"],
-        "model_display": entry["model_display"],
-        "engine_display": entry["engine_display"],
-        "engine_vendor": entry["engine_vendor"],
+        **{key: entry[key] for key in ("date", "model_family", "model_display", "engine_display", "engine_vendor")},
         "engine_tag": entry.get("engine_tag", ""),
-        "hardware_short": entry["hardware_short"],
-        "hardware_group": entry["hardware_group"],
+        **{key: entry[key] for key in ("hardware_short", "hardware_group")},
         "tp_tier": entry.get("tp_tier", "tp1-128gb"),
         "tp_tier_label": entry.get("tp_tier_label", "TP=1 · 128 GB Class"),
-        "min_memory_gb": entry.get("min_memory_gb", 64),
+        "min_memory_gb": memory,
         "memory_range": entry.get("memory_range", ""),
         "precision_short": entry["precision_short"],
         "fidelity": entry["fidelity"],
         "fidelity_label": entry.get("fidelity_label", ""),
         "provenance": entry["provenance"],
-        "source_url": entry.get("source_url", ""),
-        "card_url": entry.get("card_url", ""),
-        "notes": entry.get("notes", ""),
-        "quality_note": entry.get("quality_note", ""),
+        **{key: entry.get(key, "") for key in ("source_url", "card_url", "notes", "quality_note")},
         "suite": str(result.get("suite", ""))[:12],
         "v2_backfill": result.get("v2_backfill"),
         "comparison_id": result.get("comparison_id", ""),
@@ -696,6 +641,47 @@ def build(check_only=False):
         return 1
 
 
+def _group_runs(runs, *fields):
+    groups = {}
+    key = itemgetter(*fields)
+    for run in runs:
+        groups.setdefault(key(run), []).append(run)
+    return groups
+
+
+def _fidelity_anchors(runs):
+    """Pick a per-display median independently for each measured fidelity bucket."""
+    anchors = {}
+    for display, model_runs in sorted(_group_runs(runs, "model_display").items()):
+        buckets = {}
+        for name in ("short", "long_32k"):
+            field = f"{name}_nll"
+            measured = []
+            for run in model_runs:
+                fid = run["metrics"]["fidelity"]
+                if fid and fid.get("supported") and fid.get(field) is not None:
+                    measured.append((run["fidelity"], fid))
+            buckets[field] = buckets[f"{name}_tier"] = None
+            for tier in ("lossless", "calibrated", "observed"):
+                values = [fid[field] for level, fid in measured if tier == "observed" or level == tier]
+                if values:
+                    anchor = _round(median(values), 4)
+                    buckets[field], buckets[f"{name}_tier"] = anchor, tier
+                    for _, fid in measured:
+                        fid[f"{name}_delta_nll"] = _round(fid[field] - anchor, 4)
+                    break
+        if buckets["short_nll"] is not None or buckets["long_32k_nll"] is not None:
+            anchors[display] = buckets
+    return anchors
+
+
+def _score_family(group, anchor_runs, fidelity_anchors):
+    anchor = compute_family_anchors(anchor_runs)
+    for run in group:
+        run["composite"] = compute_composite(run["metrics"], fidelity_anchors.get(run["model_display"]), anchor)
+    return anchor
+
+
 def _build(check_only=False):
     if not RUNS_DIR.is_dir():
         print(f"Error: {RUNS_DIR} does not exist", file=sys.stderr)
@@ -714,102 +700,28 @@ def _build(check_only=False):
             print(f"VALIDATION ERROR: {err}", file=sys.stderr)
         return 1
 
-    # Compute per-model_display fidelity NLL anchors from highest-tier official checkpoints
-    # (lossless preferred, else calibrated, else all observed finite runs) using their median.
-    fidelity_anchors = {}
-    by_model = {}
-    for r in runs:
-        by_model.setdefault(r["model_display"], []).append(r)
-
-    def _pick_anchor(model_runs, field):
-        for tier in ("lossless", "calibrated", None):
-            vals = []
-            for mr in model_runs:
-                if tier is not None and mr.get("fidelity") != tier:
-                    continue
-                fid = mr["metrics"].get("fidelity") or {}
-                if fid.get("supported") and fid.get(field) is not None:
-                    vals.append(fid[field])
-            if vals:
-                return _round(median(vals), 4), (tier or "observed")
-        return None, None
-
-    for key, model_runs in sorted(by_model.items()):
-        s_val, s_tier = _pick_anchor(model_runs, "short_nll")
-        l_val, l_tier = _pick_anchor(model_runs, "long_32k_nll")
-        if s_val is not None or l_val is not None:
-            fidelity_anchors[key] = {
-                "short_nll": s_val,
-                "short_tier": s_tier,
-                "long_32k_nll": l_val,
-                "long_32k_tier": l_tier,
-            }
-
-    def _score_runs(active_only_anchors=False):
-        by_family = {}
-        for r in runs:
-            if active_only_anchors and not r.get("is_current_best", True):
-                continue
-            by_family.setdefault(r["model_family"], []).append(r)
-        fam_anchors = {
-            fam: compute_family_anchors(fam_runs)
-            for fam, fam_runs in sorted(by_family.items())
-        }
-        for r in runs:
-            anc = fidelity_anchors.get(r["model_display"], {})
-            fam_anc = fam_anchors.get(r["model_family"], {})
-            fid = r["metrics"].get("fidelity")
-            if fid and fid.get("supported"):
-                if fid.get("short_nll") is not None and anc.get("short_nll") is not None:
-                    fid["short_delta_nll"] = _round(fid["short_nll"] - anc["short_nll"], 4)
-                if fid.get("long_32k_nll") is not None and anc.get("long_32k_nll") is not None:
-                    fid["long_32k_delta_nll"] = _round(fid["long_32k_nll"] - anc["long_32k_nll"], 4)
-            r["composite"] = compute_composite(r["metrics"], fidelity_anchor=anc, family_anchor=fam_anc)
-        return fam_anchors
-
-    # Pass 1: score all runs to determine the current best measurement per (model_family, tp_tier, package)
-    _score_runs(active_only_anchors=False)
-
-    by_package = {}
-    for r in runs:
-        pkg_key = (r["model_family"], r["tp_tier"], r["package"])
-        by_package.setdefault(pkg_key, []).append(r)
-
-    for pkg_runs in by_package.values():
-        # Tie-break equal SparkIndex by newest date descending
-        winner = max(pkg_runs, key=lambda r: (r["composite"]["total"], r["date"], r["id"]))
-        hist_count = len(pkg_runs) - 1
-        for r in pkg_runs:
-            r["history_count"] = hist_count
-            if r["id"] == winner["id"]:
-                r["is_current_best"] = True
-                r["superseded_by"] = None
-            else:
-                r["is_current_best"] = False
-                r["superseded_by"] = winner["id"]
-
-    # Pass 2: compute live family anchors strictly from current-best runs so archived versions
-    # never distort the active leaderboard ceiling, while still scoring history on the same scale.
-    family_anchors = _score_runs(active_only_anchors=True)
+    fidelity_anchors = _fidelity_anchors(runs)
+    family_anchors = {}
+    active_count = 0
+    for family, group in sorted(_group_runs(runs, "model_family").items()):
+        # Select package winners on all-run anchors, then publish on winner-only anchors.
+        anchors = _score_family(group, group, fidelity_anchors)
+        packages = _group_runs(group, "tp_tier", "package")
+        active_count += len(packages)
+        for versions in packages.values():
+            winner = max(versions, key=lambda r: (r["composite"]["total"], r["date"], r["id"]))
+            for run in versions:
+                run["history_count"] = len(versions) - 1
+                run["is_current_best"] = run is winner
+                run["superseded_by"] = None if run is winner else winner["id"]
+        if len(packages) < len(group):
+            anchors = _score_family(group, (r for r in group if r["is_current_best"]), fidelity_anchors)
+        family_anchors[family] = anchors
 
     runs.sort(key=lambda r: (not r["is_current_best"], -r["composite"]["total"], r["id"]))
 
-    families = sorted({r["model_family"] for r in runs})
-    hardware_groups = sorted({r["hardware_group"] for r in runs})
-    tier_lookup = {}
-    for r in runs:
-        t = r["tp_tier"]
-        if t not in tier_lookup:
-            tier_lookup[t] = {
-                "id": t,
-                "label": r["tp_tier_label"],
-                "min_memory_gb": r["min_memory_gb"],
-            }
-        else:
-            tier_lookup[t]["min_memory_gb"] = min(tier_lookup[t]["min_memory_gb"], r["min_memory_gb"])
-    tiers = sorted(tier_lookup.values(), key=lambda x: (-x["min_memory_gb"], x["id"]))
-
-    active_count = sum(1 for r in runs if r["is_current_best"])
+    tiers = [dict(id=tier, label=group[0]["tp_tier_label"], min_memory_gb=min(r["min_memory_gb"] for r in group))
+             for tier, group in _group_runs(runs, "tp_tier").items()]
     payload = {
         "schema_version": 6,
         "protocol_version": json.loads((ROOT / "protocol.json").read_text(encoding="utf-8"))["version"],
@@ -818,9 +730,9 @@ def _build(check_only=False):
         "family_anchors": family_anchors,
         "run_count": len(runs),
         "active_run_count": active_count,
-        "tiers": tiers,
-        "model_families": families,
-        "hardware_groups": hardware_groups,
+        "tiers": sorted(tiers, key=lambda tier: (-tier["min_memory_gb"], tier["id"])),
+        "model_families": list(family_anchors),
+        "hardware_groups": sorted({r["hardware_group"] for r in runs}),
         "runs": runs,
     }
 

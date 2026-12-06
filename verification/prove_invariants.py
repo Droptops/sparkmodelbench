@@ -4,12 +4,14 @@
 
 Each proof checks the negation of its contract under explicit assumptions.
 """
+import math
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from leaderboard import build
-from z3 import And, Float64, FPs, If, Ints, Real, RealVal, Reals, RNE, Solver, set_default_rounding_mode, unsat
+from z3 import (And, Float64, FPs, If, Ints, Not, Or, Real, RealVal, Reals, RNE, Solver,
+                fpIsInf, fpIsNaN, set_default_rounding_mode, unsat)
 
 
 def q(value):
@@ -53,6 +55,24 @@ def main():
     prove("binary64 production quality formula stays in [0,25]",
           [interval(quality64), interval(gate64)], interval(points64, 0, 25))
 
+    def weighted(c4, c8):
+        return build._conc_weighted({"4": {"aggregate_tokens_s": c4}, "8": {"aggregate_tokens_s": c8}})
+
+    c4_rate, c8_rate = Reals("c4_rate c8_rate")
+    weighted_rate = weighted(c4_rate, c8_rate)
+    prove("exact-real weighted concurrency lies between the two measurements", [],
+          Or(interval(weighted_rate, c4_rate, c8_rate), interval(weighted_rate, c8_rate, c4_rate)))
+
+    c4_binary, c8_binary = FPs("c4_binary c8_binary", Float64())
+    weighted_binary = weighted(c4_binary, c8_binary)
+    prove("binary64 weighted concurrency stays finite and nonnegative",
+          [c4_binary >= 0, c8_binary >= 0, Not(fpIsInf(c4_binary)), Not(fpIsInf(c8_binary))],
+          And(weighted_binary >= 0, Not(fpIsInf(weighted_binary)), Not(fpIsNaN(weighted_binary))))
+    # Equal finite inputs need not produce exactly that input after two rounded multiplies and an add.
+    observed = weighted(0.11, 0.11)
+    assert observed == math.nextafter(0.11, math.inf)
+    print(f"COUNTEREXAMPLE: equal binary64 rates 0.11 give {observed!r}")
+
     recall, coverage = Reals("recall coverage")
     needles = 12 * recall * (q(.85) + q(.15) * coverage)
     prove("needle score in [0,12] given valid recall and coverage", [interval(recall), interval(coverage)], interval(needles, 0, 12))
@@ -93,7 +113,7 @@ def main():
     weight = Real("token_weight")
     pooled = weight * n1 + (1 - weight) * n2
     prove("pooled NLL lies between chunk means", [interval(weight), interval(n1, lo, hi), interval(n2, lo, hi)], interval(pooled, lo, hi))
-    print("13 contracts proved (12 exact arithmetic, 1 binary64).")
+    print("15 contracts proved (13 exact arithmetic, 2 binary64).")
 
 
 if __name__ == "__main__":
