@@ -1,0 +1,2160 @@
+{
+  "ref": "2a671993fd1fdbd546cde5a65917bf7e2e0dda25",
+  "oldRef": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+  "route": "/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0",
+  "browser": "158.0.8127.108",
+  "platform": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7700 8-Core Processor",
+  "profile": {
+    "offline": false,
+    "latency": 40,
+    "downloadThroughput": 1250000,
+    "uploadThroughput": 250000
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "warmups": 3,
+  "samples": 31,
+  "sizes": {
+    "2a671993fd1fdbd546cde5a65917bf7e2e0dda25": {
+      "canonical": {
+        "identity": 677815,
+        "gzip": 90507,
+        "br": 64563
+      },
+      "pages": {
+        "identity": 416958,
+        "gzip": 77551,
+        "br": 59104
+      }
+    },
+    "d0a2fcda3cc0ac3bc47c1624867996a485964f63": {
+      "canonical": {
+        "identity": 664546,
+        "gzip": 88664,
+        "br": 63189
+      },
+      "pages": {
+        "identity": 408814,
+        "gzip": 76008,
+        "br": 57685
+      }
+    }
+  },
+  "hashes": {
+    "canonical": "47f8ff656a774938eecd1b524339d758f478cc392d2f0ec2823a9c71533beb88",
+    "compact": "dacb0c9a51de2b103a1e3b65ab7c128e01758a6475bfa315d9d57dbf6f46dc64",
+    "oldCanonical": "33a1d41c8216a205b349e7eca11dd9d63e8ea9ba27510f93f0167b6e97da6d2c",
+    "oldCompact": "34bbf778cd51bd78128ff562f39f2ddcbb2b16d6237ec103fb663f73c9125e33",
+    "originalHtml": "b1989b0e0e8deed38be9294527d1cf9e8e308868ac6145bf5c15d01d442b75c6",
+    "stagedHtml": "20f4a128d598f18710f158453823f9ab07079855b64f6acaf6cb9cb7dd6d3d6d",
+    "appJs": "ed5df7fd7f53f557ef40883f4dbe924273d64b30ea199513557811014cd551a3",
+    "styles": "059e9eab571fd98f270c19083c21c5de9b81f33b9088d171a0349c89714559be",
+    "stagerLF": "f987c37d61ef3cdd15ec9606ef8a96d1fc729da3792fb0ecaec67793773209d4"
+  },
+  "method": "Fresh HTTP cache and document per observation in one warm Chromium process. Data and main assets are served on loopback with CDP network emulation and external HTTPS blocked. Only gzip-compressed HTML and the requested dataset representation vary within each pair. Endpoint is first nonzero layout of all 24 Qwen rows. Data sizes use identity, gzip level 6, or Brotli quality 5. HTML, JS and CSS use gzip level 6. Times are milliseconds from the navigation time origin, excluding physical presentation.",
+  "results": {
+    "gzip": {
+      "summary": {
+        "canonical": {
+          "p50": 264.9,
+          "p95": 284.8,
+          "pairedMedianSaved": 0,
+          "strictlyFaster": 0
+        },
+        "pages": {
+          "p50": 253.4,
+          "p95": 267.2,
+          "pairedMedianSaved": 9.4,
+          "strictlyFaster": 28
+        }
+      },
+      "trials": [
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 258.6,
+              "start": 51.5,
+              "end": 213.2,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 260.3,
+              "start": 53.2,
+              "end": 213.4,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 266.1,
+              "start": 50.6,
+              "end": 219.1,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 256.7,
+              "start": 54.3,
+              "end": 207,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 266.9,
+              "start": 56.6,
+              "end": 220.7,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 262.2,
+              "start": 51.6,
+              "end": 216.1,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 259.2,
+              "start": 57.4,
+              "end": 211.5,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 253.3,
+              "start": 56,
+              "end": 208,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 259.2,
+              "start": 61.5,
+              "end": 214,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 265.8,
+              "start": 49.7,
+              "end": 217.9,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 265.3,
+              "start": 53.1,
+              "end": 219.5,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 251.1,
+              "start": 51.7,
+              "end": 203.6,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 240.1,
+              "start": 51,
+              "end": 194.5,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 270,
+              "start": 53.8,
+              "end": 224.2,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 257.6,
+              "start": 48.7,
+              "end": 209.3,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 254.1,
+              "start": 53.7,
+              "end": 205.2,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 249.9,
+              "start": 51.4,
+              "end": 204.1,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 264.9,
+              "start": 54.2,
+              "end": 218.9,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 263.9,
+              "start": 51.8,
+              "end": 215.6,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 247.6,
+              "start": 48.8,
+              "end": 199.6,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 248.3,
+              "start": 47.9,
+              "end": 204.1,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 257.6,
+              "start": 49.4,
+              "end": 211.4,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 272.7,
+              "start": 48.6,
+              "end": 224.9,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 245.1,
+              "start": 47.6,
+              "end": 198.8,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 253.4,
+              "start": 55.6,
+              "end": 208.6,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 268.7,
+              "start": 51.5,
+              "end": 222.1,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 261,
+              "start": 55,
+              "end": 212.2,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 253.9,
+              "start": 56.4,
+              "end": 206.7,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 250.1,
+              "start": 46.2,
+              "end": 202.2,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 288.8,
+              "start": 63.1,
+              "end": 238.6,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 261.4,
+              "start": 47,
+              "end": 214.2,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 244.7,
+              "start": 48,
+              "end": 198.1,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 242.2,
+              "start": 46.7,
+              "end": 197.4,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 249,
+              "start": 47.3,
+              "end": 200.3,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 272.9,
+              "start": 50.3,
+              "end": 228.5,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 257.1,
+              "start": 59.5,
+              "end": 211.3,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 248.1,
+              "start": 59.8,
+              "end": 202.6,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 275.5,
+              "start": 47.9,
+              "end": 218.6,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 284.8,
+              "start": 60.1,
+              "end": 234.7,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 252.1,
+              "start": 51.2,
+              "end": 204.9,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 258.3,
+              "start": 50.2,
+              "end": 209.8,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 259.5,
+              "start": 47.1,
+              "end": 212.3,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 276.9,
+              "start": 59.3,
+              "end": 226.9,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 267.2,
+              "start": 47.4,
+              "end": 221.3,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 264.7,
+              "start": 65.4,
+              "end": 218.7,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 271.1,
+              "start": 55.3,
+              "end": 222,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 254.6,
+              "start": 46.9,
+              "end": 209.7,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 251.1,
+              "start": 57.8,
+              "end": 202.9,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 276.3,
+              "start": 55.7,
+              "end": 230.1,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 269.5,
+              "start": 53.4,
+              "end": 211.4,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 262.9,
+              "start": 50.5,
+              "end": 214,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 243.9,
+              "start": 46.6,
+              "end": 196.3,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 261.8,
+              "start": 67.5,
+              "end": 213.1,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 269.6,
+              "start": 61.1,
+              "end": 222.7,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 257.6,
+              "start": 49.5,
+              "end": 209.4,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 264.7,
+              "start": 66.1,
+              "end": 218.6,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 241.7,
+              "start": 54.3,
+              "end": 193.6,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 257.6,
+              "start": 46.7,
+              "end": 211.5,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 257.7,
+              "start": 51.1,
+              "end": 210.9,
+              "encoded": 90507,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 255.6,
+              "start": 46.5,
+              "end": 208.9,
+              "encoded": 77551,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 259.6,
+              "start": 56,
+              "end": 211.6,
+              "encoded": 77551,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 269.1,
+              "start": 60.7,
+              "end": 223.4,
+              "encoded": 90507,
+              "decoded": 677815
+            }
+          }
+        }
+      ]
+    },
+    "identity": {
+      "summary": {
+        "canonical": {
+          "p50": 729.8,
+          "p95": 754.3,
+          "pairedMedianSaved": 0,
+          "strictlyFaster": 0
+        },
+        "pages": {
+          "p50": 518.8,
+          "p95": 534.9,
+          "pairedMedianSaved": 211.3,
+          "strictlyFaster": 31
+        }
+      },
+      "trials": [
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 532,
+              "start": 51.4,
+              "end": 484.7,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 759,
+              "start": 71.9,
+              "end": 714.1,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 733,
+              "start": 47.3,
+              "end": 686.3,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 517.4,
+              "start": 51.8,
+              "end": 472,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 514.7,
+              "start": 49.8,
+              "end": 472.1,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 729.8,
+              "start": 50.7,
+              "end": 684.4,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 728.2,
+              "start": 50.8,
+              "end": 680.7,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 513.9,
+              "start": 49.7,
+              "end": 470.3,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 515.8,
+              "start": 49,
+              "end": 468.6,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 744.3,
+              "start": 51.6,
+              "end": 697.1,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 739.8,
+              "start": 48.2,
+              "end": 692.1,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 513.8,
+              "start": 47.4,
+              "end": 467.6,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 514.3,
+              "start": 48.2,
+              "end": 468.8,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 742.9,
+              "start": 57.7,
+              "end": 697.3,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 731.5,
+              "start": 50.1,
+              "end": 687.4,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 520.2,
+              "start": 48.2,
+              "end": 476,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 517.3,
+              "start": 47.1,
+              "end": 475.4,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 729,
+              "start": 46.5,
+              "end": 683.5,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 719.6,
+              "start": 49.7,
+              "end": 673.9,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 513.9,
+              "start": 45.9,
+              "end": 466.4,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 518.8,
+              "start": 54,
+              "end": 473.8,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 728.7,
+              "start": 50.8,
+              "end": 679,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 736.1,
+              "start": 46.6,
+              "end": 686.2,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 526.9,
+              "start": 51,
+              "end": 480,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 534.5,
+              "start": 50.1,
+              "end": 486.1,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 736,
+              "start": 53.6,
+              "end": 689.2,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 754.3,
+              "start": 58.8,
+              "end": 705.8,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 529,
+              "start": 47.8,
+              "end": 482.8,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 524.2,
+              "start": 47.4,
+              "end": 475.9,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 722.1,
+              "start": 47.6,
+              "end": 676.2,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 719.9,
+              "start": 49.7,
+              "end": 676.4,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 525.6,
+              "start": 48.4,
+              "end": 479.2,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 508.2,
+              "start": 47.4,
+              "end": 464,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 727.7,
+              "start": 46.1,
+              "end": 678.6,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 724.4,
+              "start": 48.9,
+              "end": 676.5,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 515.4,
+              "start": 48,
+              "end": 468.9,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 514,
+              "start": 47.4,
+              "end": 467.8,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 725.3,
+              "start": 46.4,
+              "end": 677.3,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 737.4,
+              "start": 49.9,
+              "end": 692.9,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 516.7,
+              "start": 47,
+              "end": 469.4,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 524.2,
+              "start": 50.2,
+              "end": 480,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 740.5,
+              "start": 50,
+              "end": 692.8,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 731.7,
+              "start": 47,
+              "end": 683.2,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 545.8,
+              "start": 65.3,
+              "end": 501.2,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 518.5,
+              "start": 48,
+              "end": 473.9,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 727.3,
+              "start": 47.6,
+              "end": 678,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 722.7,
+              "start": 50,
+              "end": 678.6,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 517.1,
+              "start": 47.3,
+              "end": 469.3,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 520.4,
+              "start": 47.6,
+              "end": 472.2,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 734.2,
+              "start": 52.7,
+              "end": 689.2,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 729.5,
+              "start": 48.9,
+              "end": 683.8,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 518.5,
+              "start": 47.6,
+              "end": 472,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 518.9,
+              "start": 45.7,
+              "end": 475.7,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 728.4,
+              "start": 48.3,
+              "end": 681.3,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 732.9,
+              "start": 54.8,
+              "end": 686.2,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 519.3,
+              "start": 51.9,
+              "end": 474,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 520.1,
+              "start": 50.2,
+              "end": 474.9,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 722.7,
+              "start": 48,
+              "end": 677.9,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 754.3,
+              "start": 65.6,
+              "end": 706.7,
+              "encoded": 677815,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 534.9,
+              "start": 47.9,
+              "end": 468.7,
+              "encoded": 416958,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 534.4,
+              "start": 57.9,
+              "end": 489.3,
+              "encoded": 416958,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 727.8,
+              "start": 47.2,
+              "end": 681.5,
+              "encoded": 677815,
+              "decoded": 677815
+            }
+          }
+        }
+      ]
+    },
+    "br": {
+      "summary": {
+        "canonical": {
+          "p50": 243.4,
+          "p95": 259.8,
+          "pairedMedianSaved": 0,
+          "strictlyFaster": 0
+        },
+        "pages": {
+          "p50": 235.9,
+          "p95": 256.6,
+          "pairedMedianSaved": 7.1,
+          "strictlyFaster": 22
+        }
+      },
+      "trials": [
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 221.7,
+              "start": 47.7,
+              "end": 176.4,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 248.2,
+              "start": 60.4,
+              "end": 200.4,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 243.4,
+              "start": 47.4,
+              "end": 192.7,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 226.2,
+              "start": 47.3,
+              "end": 180.9,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 256.6,
+              "start": 65,
+              "end": 210.3,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 238.5,
+              "start": 47,
+              "end": 190.7,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 231.3,
+              "start": 48.9,
+              "end": 186.5,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 251.8,
+              "start": 68.2,
+              "end": 208,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 230.9,
+              "start": 50.1,
+              "end": 185.4,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 244,
+              "start": 61.2,
+              "end": 198.4,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 243.5,
+              "start": 46.7,
+              "end": 196.7,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 225.7,
+              "start": 48.2,
+              "end": 179.8,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 229.7,
+              "start": 45.8,
+              "end": 185.9,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 267.1,
+              "start": 52.7,
+              "end": 191.1,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 245.4,
+              "start": 51.1,
+              "end": 195.5,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 234.8,
+              "start": 49.3,
+              "end": 187.2,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 225.2,
+              "start": 50.4,
+              "end": 177,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 241,
+              "start": 48.4,
+              "end": 196.1,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 229.5,
+              "start": 46.8,
+              "end": 179.3,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 238.6,
+              "start": 57,
+              "end": 191,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 263.6,
+              "start": 62.3,
+              "end": 215.9,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 233.1,
+              "start": 50.4,
+              "end": 188.6,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 244.2,
+              "start": 47.8,
+              "end": 198.1,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 240.5,
+              "start": 48.3,
+              "end": 193.8,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 240.8,
+              "start": 53.8,
+              "end": 193.6,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 236.9,
+              "start": 45.9,
+              "end": 187.3,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 242.8,
+              "start": 48.8,
+              "end": 196.4,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 235.7,
+              "start": 48,
+              "end": 188.3,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 237.7,
+              "start": 60.6,
+              "end": 191,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 245.4,
+              "start": 46.7,
+              "end": 196.4,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 228.8,
+              "start": 46.2,
+              "end": 182.4,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 233.3,
+              "start": 51.2,
+              "end": 188.9,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 240.7,
+              "start": 52.2,
+              "end": 195.5,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 245.8,
+              "start": 47.5,
+              "end": 197.1,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 245.6,
+              "start": 47.3,
+              "end": 199.9,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 232.6,
+              "start": 47.8,
+              "end": 185.7,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 245.4,
+              "start": 46.1,
+              "end": 193,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 258,
+              "start": 54.4,
+              "end": 206.4,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 250.5,
+              "start": 49.6,
+              "end": 198.9,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 231.6,
+              "start": 48.9,
+              "end": 180.8,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 250.2,
+              "start": 58.1,
+              "end": 197.7,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 241.3,
+              "start": 49,
+              "end": 191.8,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 259.8,
+              "start": 50.9,
+              "end": 203.1,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 236.6,
+              "start": 48.9,
+              "end": 181.9,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 252.2,
+              "start": 47.1,
+              "end": 200.8,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 250.3,
+              "start": 57.9,
+              "end": 201.6,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 254.3,
+              "start": 62,
+              "end": 210.1,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 224.7,
+              "start": 49.5,
+              "end": 179,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 224.6,
+              "start": 49.9,
+              "end": 180.2,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 230.7,
+              "start": 52.2,
+              "end": 188,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 226.6,
+              "start": 47.3,
+              "end": 180.7,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 240.8,
+              "start": 50.3,
+              "end": 192.6,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 235.9,
+              "start": 46.7,
+              "end": 189.9,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 243.4,
+              "start": 48.3,
+              "end": 198.2,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 240.4,
+              "start": 51.8,
+              "end": 195.2,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 229.8,
+              "start": 50.1,
+              "end": 184.1,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 245.2,
+              "start": 57.6,
+              "end": 197.2,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 250.5,
+              "start": 58.9,
+              "end": 204.7,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        },
+        {
+          "order": [
+            "canonical",
+            "pages"
+          ],
+          "observations": {
+            "canonical": {
+              "layout": 239.6,
+              "start": 48.4,
+              "end": 190.2,
+              "encoded": 64563,
+              "decoded": 677815
+            },
+            "pages": {
+              "layout": 238.9,
+              "start": 47.1,
+              "end": 191.4,
+              "encoded": 59104,
+              "decoded": 416958
+            }
+          }
+        },
+        {
+          "order": [
+            "pages",
+            "canonical"
+          ],
+          "observations": {
+            "pages": {
+              "layout": 232.5,
+              "start": 46.8,
+              "end": 185.7,
+              "encoded": 59104,
+              "decoded": 416958
+            },
+            "canonical": {
+              "layout": 236.3,
+              "start": 45.9,
+              "end": 189.2,
+              "encoded": 64563,
+              "decoded": 677815
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// node scripts/benchmark-navigation.cjs [result.json] [--first-view|--hover|--navigation] [baseline-ref]
+// node scripts/benchmark-navigation.cjs [result.json] [--first-view|--hover|--sorts|--navigation] [baseline-ref]
 const assert = require('node:assert/strict');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { resolve } = require('node:path');
@@ -58,6 +58,29 @@ async function firstView(page) {
   const ms = await page.evaluate(() => window.firstTableLayout);
   assert.ok(ms > 0);
   return Number(ms.toFixed(3));
+}
+
+function sortTable(page) {
+  return page.evaluate(() => {
+    const headers = () => Array.from(document.querySelectorAll('.leaderboard-table th[data-sort]'));
+    const keys = [...headers().map(th => th.dataset.sort), 'engine', 'quality', 'composite'];
+    let elapsed = 0, placements = 0, newRows = 0;
+    for (const key of keys) for (let click = 0; click < 2; click++) {
+      const body = document.querySelector('.leaderboard-table tbody');
+      const observer = new MutationObserver(() => {});
+      observer.observe(body, { childList: true });
+      const th = headers().find(h => h.dataset.sort === key);
+      void document.body.offsetHeight;
+      const start = performance.now();
+      th.click();
+      void document.body.offsetHeight;
+      elapsed += performance.now() - start;
+      for (const edit of observer.takeRecords()) placements += edit.addedNodes.length;
+      observer.disconnect();
+      if (!body.isConnected) newRows += document.querySelector('.leaderboard-table tbody').rows.length;
+    }
+    return { ms: Number(elapsed.toFixed(3)), placements, newRows };
+  });
 }
 
 async function hoverPath(page) {
@@ -180,7 +203,7 @@ async function checkCache(page, url) {
         historic: digest(historic(historicalHtmlRef, 'index.html')),
         current: digest(readFileSync(resolve(root, 'site/index.html'), 'utf8')),
       }, sharedAssetsLF: { 'site/styles.css': digest(readFileSync(resolve(root, 'site/styles.css'), 'utf8')) } };
-    if (mode === '--first-view' || mode === '--hover') {
+    if (['--first-view', '--hover', '--sorts'].includes(mode)) {
       const hover = mode === '--hover';
       if (hover) {
         environment.cssHashesLF = { current: environment.sharedAssetsLF['site/styles.css'] };
@@ -190,7 +213,7 @@ async function checkCache(page, url) {
           environment.cssHashesLF[variant] = digest(css);
           await pages[variant].route(/\/styles\.css(?:\?.*)?$/, route => route.fulfill({ contentType: 'text/css', body: css }));
         }
-      } else {
+      } else if (mode === '--first-view') {
         delete environment.historicalHtmlRef;
         delete environment.htmlHashesLF.historic;
         for (const [variant, ref] of Object.entries({ original, baseline })) {
@@ -200,11 +223,14 @@ async function checkCache(page, url) {
         }
         for (const page of Object.values(pages)) await page.addInitScript(observeFirstView);
       }
-      const trials = await pageTrials(pages, h.url + route, orders, hover ? hoverPath : firstView);
-      const summary = Object.fromEntries(variants.map(v => [v, quantiles(trials.map(t => hover ? t.times[v].ms : t.times[v]))]));
-      const method = hover
-        ? 'Milliseconds for 128 synthetic mouse moves across one composite chart mark, forcing tooltip geometry after every move. Each variant uses its own JavaScript and CSS. The child-list observer counts tooltip content writes. Excludes next paint.'
-        : 'Milliseconds from navigation time origin to first nonzero table layout with all 23 rows. Each variant uses its own HTML and JS, shared CSS and the frozen data. Warm Chromium on loopback, external HTTPS blocked. Includes the data fetch and initial rendering, through forced layout.';
+      const measure = { '--hover': hoverPath, '--first-view': firstView, '--sorts': sortTable }[mode];
+      const trials = await pageTrials(pages, h.url + route, orders, measure);
+      const summary = Object.fromEntries(variants.map(v => [v, quantiles(trials.map(t => t.times[v].ms ?? t.times[v]))]));
+      const method = {
+        '--hover': 'Milliseconds for 128 synthetic mouse moves across one composite chart mark, forcing tooltip geometry after every move. Each variant uses its own JavaScript and CSS. The child-list observer counts tooltip content writes. Excludes next paint.',
+        '--first-view': 'Milliseconds from navigation time origin to first nonzero table layout with all 23 rows. Each variant uses its own HTML and JS, shared CSS and the frozen data. Warm Chromium on loopback, external HTTPS blocked. Includes the data fetch and initial rendering, through forced layout.',
+        '--sorts': 'Milliseconds summed over 30 synthetic sort clicks through forced layout. Click every header twice, then engine, quality, composite twice each. Placements count insertions in retained bodies. New rows count the rows in each replacement body. Excludes next paint.',
+      }[mode];
       const result = { ...environment, method, trials, summary };
       if (output) writeFileSync(output, JSON.stringify(result, null, 2) + '\n');
       console.log(JSON.stringify(result.summary));

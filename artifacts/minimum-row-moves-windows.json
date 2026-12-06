@@ -1,0 +1,794 @@
+{
+  "browser": "158.0.8127.108",
+  "platform": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7700 8-Core Processor",
+  "dataset": {
+    "commit": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+    "path": "site/data/leaderboard.json",
+    "sha256": "33a1d41c8216a205b349e7eca11dd9d63e8ea9ba27510f93f0167b6e97da6d2c",
+    "runs": 51
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "route": "/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0",
+  "original": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+  "baseline": "2a67199",
+  "warmups": 4,
+  "samples": 31,
+  "sourceHashesLF": {
+    "original": "61b021b1a12c0dc9e3003e77cc3a0cbf5a1b65db1fc06e2d6a154fbb08604e1f",
+    "baseline": "ed5df7fd7f53f557ef40883f4dbe924273d64b30ea199513557811014cd551a3",
+    "current": "b726c1e0d838aefdd501cb8ce50ac9e3123e8c6e923114a8eb17188fa04969f2"
+  },
+  "historicalHtmlRef": "be5ac721f48d36739bbe932cb33cd058ef474c56",
+  "htmlHashesLF": {
+    "historic": "b0356df2164c0bd65f3ae6beeb83afd364ae8a849c1cfb0575f436aa5b0c7d0b",
+    "current": "77e2253177feb393b6e8c4023a28eedfd972d08ce1513a9a8a953584b17e5ef6"
+  },
+  "sharedAssetsLF": {
+    "site/styles.css": "8dd246914e1457d158a684dc09d498cab3ae49d0b633995e14ab36872171e277"
+  },
+  "method": "Milliseconds summed over 30 synthetic sort clicks through forced layout. Click every header twice, then engine, quality, composite twice each. Placements count insertions in retained bodies. New rows count the rows in each replacement body. Excludes next paint.",
+  "trials": [
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": {
+          "ms": 179,
+          "placements": 498,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 387.9,
+          "placements": 0,
+          "newRows": 690
+        },
+        "baseline": {
+          "ms": 187.7,
+          "placements": 561,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "ms": 188.6,
+          "placements": 498,
+          "newRows": 0
+        },
+        "baseline": {
+          "ms": 268.4,
+          "placements": 561,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 569.6,
+          "placements": 0,
+          "newRows": 690
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "ms": 543.7,
+          "placements": 0,
+          "newRows": 690
+        },
+        "baseline": {
+          "ms": 275.6,
+          "placements": 561,
+          "newRows": 0
+        },
+        "current": {
+          "ms": 253.2,
+          "placements": 498,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": {
+          "ms": 418.8,
+          "placements": 0,
+          "newRows": 690
+        },
+        "current": {
+          "ms": 179.4,
+          "placements": 498,
+          "newRows": 0
+        },
+        "baseline": {
+          "ms": 194.5,
+          "placements": 561,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 198,
+          "placements": 561,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 384.4,
+          "placements": 0,
+          "newRows": 690
+        },
+        "current": {
+          "ms": 223.3,
+          "placements": 498,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 222.6,
+          "placements": 561,
+          "newRows": 0
+        },
+        "current": {
+          "ms": 178.1,
+          "placements": 498,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 381.9,
+          "placements": 0,
+          "newRows": 690
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": {
+          "ms": 199.7,
+          "placements": 498,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 396.9,
+          "placements": 0,
+          "newRows": 690
+        },
+        "baseline": {
+          "ms": 277.9,
+          "placements": 561,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "ms": 177.3,
+          "placements": 498,
+          "newRows": 0
+        },
+        "baseline": {
+          "ms": 205.1,
+          "placements": 561,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 438.9,
+          "placements": 0,
+          "newRows": 690
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "ms": 463,
+          "placements": 0,
+          "newRows": 690
+        },
+        "baseline": {
+          "ms": 226.4,
+          "placements": 561,
+          "newRows": 0
+        },
+        "current": {
+          "ms": 204.3,
+          "placements": 498,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": {
+          "ms": 734.3,
+          "placements": 0,
+          "newRows": 690
+        },
+        "current": {
+          "ms": 385.1,
+          "placements": 498,
+          "newRows": 0
+        },
+        "baseline": {
+          "ms": 287.2,
+          "placements": 561,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 230.1,
+          "placements": 561,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 488.2,
+          "placements": 0,
+          "newRows": 690
+        },
+        "current": {
+          "ms": 216.7,
+          "placements": 498,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 229.6,
+          "placements": 561,
+          "newRows": 0
+        },
+        "current": {
+          "ms": 218.5,
+          "placements": 498,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 478.9,
+          "placements": 0,
+          "newRows": 690
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": {
+          "ms": 199.2,
+          "placements": 498,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 417.1,
+          "placements": 0,
+          "newRows": 690
+        },
+        "baseline": {
+          "ms": 184.2,
+          "placements": 561,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "ms": 211.4,
+          "placements": 498,
+          "newRows": 0
+        },
+        "baseline": {
+          "ms": 217.6,
+          "placements": 561,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 556.2,
+          "placements": 0,
+          "newRows": 690
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "ms": 411.7,
+          "placements": 0,
+          "newRows": 690
+        },
+        "baseline": {
+          "ms": 203.5,
+          "placements": 561,
+          "newRows": 0
+        },
+        "current": {
+          "ms": 243.1,
+          "placements": 498,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": {
+          "ms": 414.4,
+          "placements": 0,
+          "newRows": 690
+        },
+        "current": {
+          "ms": 192.7,
+          "placements": 498,
+          "newRows": 0
+        },
+        "baseline": {
+          "ms": 190.6,
+          "placements": 561,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 227,
+          "placements": 561,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 402.7,
+          "placements": 0,
+          "newRows": 690
+        },
+        "current": {
+          "ms": 218.5,
+          "placements": 498,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 287.1,
+          "placements": 561,
+          "newRows": 0
+        },
+        "current": {
+          "ms": 248.1,
+          "placements": 498,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 492.2,
+          "placements": 0,
+          "newRows": 690
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": {
+          "ms": 195.4,
+          "placements": 498,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 408.5,
+          "placements": 0,
+          "newRows": 690
+        },
+        "baseline": {
+          "ms": 192.6,
+          "placements": 561,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "ms": 186.5,
+          "placements": 498,
+          "newRows": 0
+        },
+        "baseline": {
+          "ms": 205.7,
+          "placements": 561,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 410.9,
+          "placements": 0,
+          "newRows": 690
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "ms": 381.9,
+          "placements": 0,
+          "newRows": 690
+        },
+        "baseline": {
+          "ms": 190.1,
+          "placements": 561,
+          "newRows": 0
+        },
+        "current": {
+          "ms": 183.1,
+          "placements": 498,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": {
+          "ms": 388,
+          "placements": 0,
+          "newRows": 690
+        },
+        "current": {
+          "ms": 244.9,
+          "placements": 498,
+          "newRows": 0
+        },
+        "baseline": {
+          "ms": 202.5,
+          "placements": 561,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 189.8,
+          "placements": 561,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 443.9,
+          "placements": 0,
+          "newRows": 690
+        },
+        "current": {
+          "ms": 193.8,
+          "placements": 498,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 206.4,
+          "placements": 561,
+          "newRows": 0
+        },
+        "current": {
+          "ms": 184,
+          "placements": 498,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 412.5,
+          "placements": 0,
+          "newRows": 690
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": {
+          "ms": 188.5,
+          "placements": 498,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 374.5,
+          "placements": 0,
+          "newRows": 690
+        },
+        "baseline": {
+          "ms": 208.4,
+          "placements": 561,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "ms": 192.6,
+          "placements": 498,
+          "newRows": 0
+        },
+        "baseline": {
+          "ms": 231.2,
+          "placements": 561,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 390,
+          "placements": 0,
+          "newRows": 690
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "ms": 380.2,
+          "placements": 0,
+          "newRows": 690
+        },
+        "baseline": {
+          "ms": 189.6,
+          "placements": 561,
+          "newRows": 0
+        },
+        "current": {
+          "ms": 184.5,
+          "placements": 498,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": {
+          "ms": 392.2,
+          "placements": 0,
+          "newRows": 690
+        },
+        "current": {
+          "ms": 194.8,
+          "placements": 498,
+          "newRows": 0
+        },
+        "baseline": {
+          "ms": 243,
+          "placements": 561,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 198.6,
+          "placements": 561,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 409,
+          "placements": 0,
+          "newRows": 690
+        },
+        "current": {
+          "ms": 215.8,
+          "placements": 498,
+          "newRows": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 198.3,
+          "placements": 561,
+          "newRows": 0
+        },
+        "current": {
+          "ms": 192.2,
+          "placements": 498,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 394.6,
+          "placements": 0,
+          "newRows": 690
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": {
+          "ms": 186.4,
+          "placements": 498,
+          "newRows": 0
+        },
+        "original": {
+          "ms": 436.1,
+          "placements": 0,
+          "newRows": 690
+        },
+        "baseline": {
+          "ms": 208.9,
+          "placements": 561,
+          "newRows": 0
+        }
+      }
+    }
+  ],
+  "summary": {
+    "original": {
+      "p50": 411.7,
+      "p95": 569.6
+    },
+    "baseline": {
+      "p50": 206.4,
+      "p95": 287.1
+    },
+    "current": {
+      "p50": 194.8,
+      "p95": 253.2
+    }
+  }
+}

@@ -1,0 +1,327 @@
+{
+  "browser": "158.0.8127.108",
+  "cssom": {
+    "differences": [],
+    "selectorContexts": 205,
+    "beforeRules": 197,
+    "afterRules": 205,
+    "beforeDeclarations": 2233,
+    "afterDeclarations": 2048
+  },
+  "results": [
+    {
+      "mark": "1440-dark-Qwen-page",
+      "obs": {
+        "nodes": 249,
+        "hash": "aec31b17038b71c7201702aa60057795fbe831fad0d59fd47c7d944df49c0b53"
+      },
+      "png": "b59b3e4931f810aa7190e1ec03fccf27bf958ae97c01102593f57c0d18c83f45"
+    },
+    {
+      "mark": "1440-dark-Qwen-table",
+      "obs": {
+        "nodes": 249,
+        "hash": "37d53e0792ab7ecf4b0317a1c62ca5f6d19c9dae271c41bdc1e36ead6d2e99e7"
+      },
+      "png": "c9f91da9f52fd11a287ea42b5655d96fef729a32187e77c314958cb53c2b4452"
+    },
+    {
+      "mark": "1440-dark-Qwen-drawer",
+      "obs": {
+        "nodes": 290,
+        "hash": "5933b13a6f8fd9baabd8c0b7ff4ea43d5e2c90b0bb9cecbde15c97a2818e5861"
+      },
+      "png": "80efbc69b923a2a260f493a02d0f45c311ee88f807a63730096bbe61be5ddd9e"
+    },
+    {
+      "mark": "1440-dark-Qwen-about",
+      "obs": {
+        "nodes": 290,
+        "hash": "36ffd478eacd06385626e85cae630dce639803ae437691578c0dba58bf52c94f"
+      },
+      "png": "c8a4b3062cb66c4143f42077a0a184c8b99397856bc22a0edf850eb5b9737bd6"
+    },
+    {
+      "mark": "1440-dark-Ling-page",
+      "obs": {
+        "nodes": 92,
+        "hash": "dcbf1e8dd08c1a888d1db4ad4849aad9a145927aa13e5aa068e20099b002aaaa"
+      },
+      "png": "6af8252b725fc33847324a7cd3fe86dd29c9c7aa13618f221779b5e0f2100af0"
+    },
+    {
+      "mark": "1440-dark-Ling-table",
+      "obs": {
+        "nodes": 92,
+        "hash": "dcbf1e8dd08c1a888d1db4ad4849aad9a145927aa13e5aa068e20099b002aaaa"
+      },
+      "png": "6af8252b725fc33847324a7cd3fe86dd29c9c7aa13618f221779b5e0f2100af0"
+    },
+    {
+      "mark": "1440-dark-Ling-drawer",
+      "obs": {
+        "nodes": 132,
+        "hash": "d97a9a8fbc84555f7fdddcf6fcd527048267a479409f402770659c6a7b0cde99"
+      },
+      "png": "27437c3b45fcbf5d65aaf9a45c8552c62811ecb636597698b529862234b30d16"
+    },
+    {
+      "mark": "1440-dark-Ling-about",
+      "obs": {
+        "nodes": 132,
+        "hash": "37b71957cbc64bf29aaebb3605c85a8be4ecd1c90df53b8efeb86e695bdab73d"
+      },
+      "png": "3592cc2db21eadbdb77e8ff1a1a83769449cb8c8753d7174c22f717042fd4e92"
+    },
+    {
+      "mark": "1440-light-Qwen-page",
+      "obs": {
+        "nodes": 249,
+        "hash": "adf12e216a04ed8fb792060fbfb4d40b230c2e53b78c60f9fc19c5d544849c2f"
+      },
+      "png": "526a609eb50add92a5aed2fe25893d238c4a8ee9bf4c5d4352a08fc74ae1379c"
+    },
+    {
+      "mark": "1440-light-Qwen-table",
+      "obs": {
+        "nodes": 249,
+        "hash": "6a411318e9e15a27ef44f0a0ef825767ca37cc14805ac2221a38a3f735facc99"
+      },
+      "png": "7d55117725a0bce3bda41ca64da8959f87d4aec0a373b0dda1714a363b81471a"
+    },
+    {
+      "mark": "1440-light-Qwen-drawer",
+      "obs": {
+        "nodes": 290,
+        "hash": "31d8966994392f5278190a17e94392994838f79b6eae2e818c18a79f54c1a574"
+      },
+      "png": "a00303c1f02c96bbad67830d04c63925c649c20fe3462c59869e1b5b6fe29fb0"
+    },
+    {
+      "mark": "1440-light-Qwen-about",
+      "obs": {
+        "nodes": 290,
+        "hash": "30262995c21b87157110cdb051b32fcb9a92149977d7ca7decec2c9009c7f619"
+      },
+      "png": "a30c1ddeee6351d7ec249c9ffc429d71ef4ce7bc207ea49924762c8e6ba2956b"
+    },
+    {
+      "mark": "1440-light-Ling-page",
+      "obs": {
+        "nodes": 92,
+        "hash": "487c46eb10d3d0d4fcbc9823312aced9df51fc1f6c9751bf8b04af02b89bd1c1"
+      },
+      "png": "94226e963e66d85fbf1c9fcd9aafd8df3619000d0d363b0f559202c086500506"
+    },
+    {
+      "mark": "1440-light-Ling-table",
+      "obs": {
+        "nodes": 92,
+        "hash": "487c46eb10d3d0d4fcbc9823312aced9df51fc1f6c9751bf8b04af02b89bd1c1"
+      },
+      "png": "94226e963e66d85fbf1c9fcd9aafd8df3619000d0d363b0f559202c086500506"
+    },
+    {
+      "mark": "1440-light-Ling-drawer",
+      "obs": {
+        "nodes": 132,
+        "hash": "4b1653f6502a5aab4b3f6dfa469bf1895c463bcacd5ab549ca19299d293f064e"
+      },
+      "png": "c08f146535ad5a702eab0bd2bdb1dbaa49003894c6678e32a3aa3533e996b765"
+    },
+    {
+      "mark": "1440-light-Ling-about",
+      "obs": {
+        "nodes": 132,
+        "hash": "215d2e97cb2e5e39643c7d88b6ad0971ace2549e151a0fd5b8bc7b6eac88ade0"
+      },
+      "png": "24ef3dbd88886fa3403298c091504e8443aeb7ca510e5e8e36f8833227ef1160"
+    },
+    {
+      "mark": "390-dark-Qwen-page",
+      "obs": {
+        "nodes": 249,
+        "hash": "5199d7066c97300a2d9c52d1c0c878af598f015bdb8f99f2a0f99e6e724412f2"
+      },
+      "png": "d4ae8cb2c24b47cacb262953bdf8150d79a7a3d3314477f8b4ac4f0ea36aab8c"
+    },
+    {
+      "mark": "390-dark-Qwen-table",
+      "obs": {
+        "nodes": 249,
+        "hash": "f5ee13af34761baee9eb72e0dde4073ff99319d11f9ea7f6007c1576424271f7"
+      },
+      "png": "199fac0368179fb573f72f96e4916559b3541f8253aec2c644cffd491763869e"
+    },
+    {
+      "mark": "390-dark-Qwen-drawer",
+      "obs": {
+        "nodes": 290,
+        "hash": "c4af90220876856b158b80a818ccbd152192afaf1e8b34f4b20e5bd95dc83d98"
+      },
+      "png": "dcc7d7ea73cb15a45f4bf3499f2edcd59ea4db64db06ca8ef76e58a954b97892"
+    },
+    {
+      "mark": "390-dark-Qwen-about",
+      "obs": {
+        "nodes": 290,
+        "hash": "4524cef768c883f96f4dfdcb5461484341646b052e3c487052fd603ead242f90"
+      },
+      "png": "194224e1359314cc8b962f848064c491bab4ba53882fe2b1ed8daa3cbc2032a0"
+    },
+    {
+      "mark": "390-dark-Ling-page",
+      "obs": {
+        "nodes": 92,
+        "hash": "8ea77dd01595189f94a1426c2127eae92b4901216f8e056f55a82a921777d6e3"
+      },
+      "png": "70d91fef6e7a22b70bce0935865f50966c8fde2630c26b440190b99ac028d966"
+    },
+    {
+      "mark": "390-dark-Ling-table",
+      "obs": {
+        "nodes": 92,
+        "hash": "9fc2648177eebaba323f563738a5476cffd1b77ac5fe1a0269c081904db4e200"
+      },
+      "png": "45e2fc8d1f683d375bd0156fb636b316fb4d0cd1ef3e449eb49b4fcfd1131f68"
+    },
+    {
+      "mark": "390-dark-Ling-drawer",
+      "obs": {
+        "nodes": 132,
+        "hash": "3565cc543adb19370274cc0057a5e275a8e028e387229b5bc707cb950c782e74"
+      },
+      "png": "0ff853c4e143a161cca1dad0f178f717a53a19a6a0961eca03bc1d97ef8a9316"
+    },
+    {
+      "mark": "390-dark-Ling-about",
+      "obs": {
+        "nodes": 132,
+        "hash": "6ee89595e0b91d26aed054b41f3cb7ba9600bd9de93dd84fbde533225a821f25"
+      },
+      "png": "3308849516b46612d8580bc72e9327fd3ceda6289a212b573e213127e9e3faba"
+    },
+    {
+      "mark": "390-light-Qwen-page",
+      "obs": {
+        "nodes": 249,
+        "hash": "e729a90cceab4900d070d8e5d8673f5e9ba33b6eac31468b64d86381baf1cd64"
+      },
+      "png": "c2c70404d0a1c2d88fb8d83eb4a7b4aeaa9454090c7d1d6959430c16b26d4d12"
+    },
+    {
+      "mark": "390-light-Qwen-table",
+      "obs": {
+        "nodes": 249,
+        "hash": "e2e91a175e184592baf2891d374e5065784668d5095f0075bd779dd5ada80a00"
+      },
+      "png": "15c5baadc7bd68cfef0eca90626a28f0c6d42bed2a2fa5af65e3536b5ab945b3"
+    },
+    {
+      "mark": "390-light-Qwen-drawer",
+      "obs": {
+        "nodes": 290,
+        "hash": "87b95b95b9102a90bff5c53a792a369cd9d53996557cf67677912df140cdbbed"
+      },
+      "png": "9d7e88987ced72f653fcef1c745809546ce701e8cc8b398db9ab9dc643ef8d45"
+    },
+    {
+      "mark": "390-light-Qwen-about",
+      "obs": {
+        "nodes": 290,
+        "hash": "f370b549708a79a10c01f19ebf92a457e0bfef2b16eadd6594f058b896836e73"
+      },
+      "png": "efdf0d07bfa0d3ef2b3db259f86d8276e853194d0a4de7576778e00c5da9174a"
+    },
+    {
+      "mark": "390-light-Ling-page",
+      "obs": {
+        "nodes": 92,
+        "hash": "89869857ef59faf4106ef80ab8d144a8fbf34619d9c7cb245ce482b5361d593d"
+      },
+      "png": "1a8976bc42fcc6451d60e836084a0d46d7094e056047d9191a7e284e21a11c43"
+    },
+    {
+      "mark": "390-light-Ling-table",
+      "obs": {
+        "nodes": 92,
+        "hash": "03020fa54e6ed959dde83e32011b4ec41700979d569656b26282cbb2185af363"
+      },
+      "png": "9f86cce33b354d789e25be8e0defc866ea6d69c34b3773b76761b36227770136"
+    },
+    {
+      "mark": "390-light-Ling-drawer",
+      "obs": {
+        "nodes": 132,
+        "hash": "409607c055b73ce7760cc83bc0cb39038db938d1aff67d85f626a2f4af6aa3c9"
+      },
+      "png": "aaae7b5d27df2c12d3a4534739ef2df37b3480e43edf831380974b86847da20c"
+    },
+    {
+      "mark": "390-light-Ling-about",
+      "obs": {
+        "nodes": 132,
+        "hash": "035225b4e69b89db83fab94d4b248da238b97a06831789787d2a0769539fa596"
+      },
+      "png": "e522acc7add1edafbb4d7747e8e8e60c1e8863dc54b4542e797f6d4b139c0373"
+    },
+    {
+      "mark": "719-breakpoint",
+      "obs": {
+        "nodes": 249,
+        "hash": "9d690e73269851ffda8ee9fd66fd22f6122530b75376246bf6354f6f3f94226d"
+      },
+      "png": "33635aa5c0dfc54d9ad0e3a0ca27587fd57db85e1bf88783fcb4eebdd9641bd0"
+    },
+    {
+      "mark": "720-breakpoint",
+      "obs": {
+        "nodes": 249,
+        "hash": "36db5304e19731989ed6ca4aa08b4a0f582671ebd9db18d83ebc9e388364edf7"
+      },
+      "png": "6474be928a02ed5ff629acdc2c6ce8ea353cc167c81bb1593600c40b8da5535a"
+    },
+    {
+      "mark": "721-breakpoint",
+      "obs": {
+        "nodes": 249,
+        "hash": "329e4e46c323da60dc2e3ef5c9d3c69fd7f1b2c05907591092fea6d639ba7099"
+      },
+      "png": "f5ecd3c7884e4a5c1a3c0e1db3a1b6ce1b2d3da807cc13c6a6cb26a995c4cc16"
+    },
+    {
+      "mark": "tab-hover-and-focus",
+      "obs": {
+        "nodes": 249,
+        "hash": "b2bc64130b8edefde8000dd35eccaf22b96fcb76450c188cb16805e07c9a0fd8"
+      },
+      "png": "3861542205225d75616b2475e54dc1acaf27a20991956ac73596c2a8744c2d00"
+    },
+    {
+      "mark": "chart-hover-and-focus",
+      "obs": {
+        "nodes": 249,
+        "hash": "27e2a83f92a3e641bb54c431c29f37e7a6e2eae20820be7e579cab34ff3458a9"
+      },
+      "png": "2edbbab556dc150333fbfa82deb7322c87ce9371802147a5dd0e70124b89aa81"
+    },
+    {
+      "mark": "history-hover-and-focus",
+      "obs": {
+        "nodes": 249,
+        "hash": "6e311d993e3b643d14f895b7396e1d5efe6bca23d02fd7fd4046f8ccb2d4e61a"
+      },
+      "png": "1389e77b9f9e9a9d235b5c0aba05f83a27c9fc41898a3d1aa1e04c070ed850c3"
+    },
+    {
+      "mark": "icon-hover-and-focus",
+      "obs": {
+        "nodes": 249,
+        "hash": "77dbf40fabbddb2770ebcba5dd5427e4735430bd21fa2d75512e2f05e7fb0ca4"
+      },
+      "png": "67181de1dae52aaff7499617e3b3cbabc1d7f16ee43f1247105765926ff742ff"
+    }
+  ],
+  "totalSamples": 39,
+  "nodeObservations": 7847
+}

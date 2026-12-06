@@ -1,0 +1,10 @@
+{
+  "baseline": "9c2f611b057ab2a91c56667c08f38a40acd66506f6731d6ee05a5805973ac957",
+  "candidate": "6a7e0edf1d0b61491704e1731000a5009a849ea965f1617f78a3f95ceca996e1",
+  "browser": "158.0.8127.108",
+  "real": 52,
+  "synthetic": 72,
+  "historyClicks": 24,
+  "realDigest": "849fa085bd2ea72fc71fd425f610422e314d5d21a74d2e56123c10e6a7950183",
+  "syntheticDigest": "d741b713c8a7f4293561b8ac0d4a7aa5b929ed707e7e3ec7fc5e763c75a63805"
+}

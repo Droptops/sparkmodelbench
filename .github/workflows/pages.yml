@@ -23,6 +23,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -35,6 +37,9 @@ jobs:
             test_properties.SubmissionProperties.test_cli_preserves_utf8_metadata_and_writes_canonical_lf_bytes \
             test_properties.C4Properties.test_stream_receipts_respect_schedule_after_early_wake \
             test_runner_properties.RunnerBoundaryProperties
+      - name: Replay historical defects against their Git revisions
+        shell: bash
+        run: python -X utf8=0 verification/replay_bug_fixes.py
 
   validate:
     runs-on: ubuntu-latest

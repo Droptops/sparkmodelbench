@@ -1,0 +1,105 @@
+{
+  "reference": "908d33bfb79f632471be38b46ff779dcc4b21d10",
+  "unitLines": [
+    46,
+    37
+  ],
+  "unitBytes": [
+    1786,
+    1731
+  ],
+  "fileLF": [
+    829,
+    820,
+    34527,
+    34472
+  ],
+  "generatedGroups": 2400,
+  "generatedMutationFailures": 0,
+  "canonical": {
+    "d0a2fcd": "33a1d41c8216a205b349e7eca11dd9d63e8ea9ba27510f93f0167b6e97da6d2c",
+    "908d33bfb79f632471be38b46ff779dcc4b21d10": "47f8ff656a774938eecd1b524339d758f478cc392d2f0ec2823a9c71533beb88"
+  },
+  "cohortSize": 52,
+  "families": 7,
+  "timingMedianMs": {
+    "original": 0.133456,
+    "candidate": 0.13045733333333334
+  },
+  "trials": [
+    {
+      "original": 0.13196533333333332,
+      "candidate": 0.13075333333333333
+    },
+    {
+      "candidate": 0.13168533333333335,
+      "original": 0.133248
+    },
+    {
+      "original": 0.132864,
+      "candidate": 0.13047466666666668
+    },
+    {
+      "candidate": 0.12991333333333333,
+      "original": 0.13422
+    },
+    {
+      "original": 0.133124,
+      "candidate": 0.130252
+    },
+    {
+      "candidate": 0.13045733333333334,
+      "original": 0.13372266666666666
+    },
+    {
+      "original": 0.13382666666666668,
+      "candidate": 0.13014533333333334
+    },
+    {
+      "candidate": 0.130384,
+      "original": 0.13345466666666667
+    },
+    {
+      "original": 0.13295466666666667,
+      "candidate": 0.12973066666666666
+    },
+    {
+      "candidate": 0.13194,
+      "original": 0.133456
+    },
+    {
+      "original": 0.13464266666666666,
+      "candidate": 0.130476
+    },
+    {
+      "candidate": 0.129988,
+      "original": 0.138908
+    },
+    {
+      "original": 0.143828,
+      "candidate": 0.14641333333333334
+    },
+    {
+      "candidate": 0.14575333333333332,
+      "original": 0.13419066666666665
+    },
+    {
+      "original": 0.13125733333333334,
+      "candidate": 0.12942399999999998
+    }
+  ],
+  "peakAllocatedBytes": {
+    "original": [
+      4328,
+      254552
+    ],
+    "candidate": [
+      1848,
+      1880
+    ]
+  },
+  "familySizes": [
+    31,
+    3100
+  ]
+}
