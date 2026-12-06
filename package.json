@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node --test tests/frontend-properties.test.cjs",
-    "test:browser": "node tests/frontend-browser.cjs && node tests/frontend-sort-browser.cjs",
+    "test:browser": "node tests/frontend-browser.cjs && node tests/frontend-sort-browser.cjs && node --test tests/frontend-element-order.test.cjs",
     "bench:frontend": "node scripts/benchmark_frontend.cjs",
     "bench:charts": "node scripts/benchmark-chart-transitions.cjs"
   },

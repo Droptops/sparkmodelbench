@@ -161,6 +161,10 @@ def render_html(variant, summary, logo_data_uri):
     -webkit-font-smoothing: antialiased;
   }}
 
+  .brand-meta, .pillars-block, .badge-row, .hud-panel, .footer-bar {{
+    font-family: "JetBrains Mono", monospace;
+  }}
+
   .canvas {{
     position: relative;
     width: {w}px;
@@ -207,6 +211,11 @@ def render_html(variant, summary, logo_data_uri):
   }}
 
   /* Framed HUD outer shell */
+  .frame, .hero, .brand-meta, .title-wrap, .pillars-block, .lb-list, .lb-left {{
+    display: flex;
+    flex-direction: column;
+  }}
+
   .frame {{
     position: relative;
     z-index: 2;
@@ -220,22 +229,21 @@ def render_html(variant, summary, logo_data_uri):
       inset 0 0 0 1px rgba(255, 255, 255, 0.04),
       0 0 42px rgba(0, 229, 255, 0.12),
       0 24px 60px rgba(0, 0, 0, 0.65);
-    display: flex;
-    flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
   }}
-  .frame::before {{
+  .frame::before, .frame::after, .hud-panel::before {{
     content: "";
     position: absolute;
+  }}
+
+  .frame::before {{
     inset: 0 36px auto 36px;
     height: 2px;
     background: linear-gradient(90deg, transparent, #00e5ff 28%, #a78bfa 56%, #ff9f1c 82%, transparent);
     opacity: 0.95;
   }}
   .frame::after {{
-    content: "";
-    position: absolute;
     inset: auto 48px 0 48px;
     height: 1px;
     background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.45), rgba(255, 159, 28, 0.45), transparent);
@@ -252,14 +260,15 @@ def render_html(variant, summary, logo_data_uri):
 
   /* Left hero column */
   .hero {{
-    display: flex;
-    flex-direction: column;
     gap: {size("17px", "20px")};
   }}
 
-  .brand-row {{
+  .brand-row, .badge-row, .hud-title, .hud-pills, .lb-fam-line, .lb-sub, .lb-right {{
     display: flex;
     align-items: center;
+  }}
+
+  .brand-row {{
     gap: 13px;
   }}
   .brand-logo {{
@@ -274,19 +283,15 @@ def render_html(variant, summary, logo_data_uri):
     background: rgba(148, 163, 184, 0.34);
   }}
   .brand-meta {{
-    display: flex;
-    flex-direction: column;
     gap: 2px;
   }}
   .brand-labs {{
-    font-family: "JetBrains Mono", monospace;
     font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0.18em;
     color: #00e5ff;
   }}
   .brand-tag {{
-    font-family: "JetBrains Mono", monospace;
     font-size: 10.5px;
     font-weight: 500;
     letter-spacing: 0.08em;
@@ -294,8 +299,6 @@ def render_html(variant, summary, logo_data_uri):
   }}
 
   .title-wrap {{
-    display: flex;
-    flex-direction: column;
     gap: 8px;
   }}
   h1 {{
@@ -309,13 +312,13 @@ def render_html(variant, summary, logo_data_uri):
   }}
   .t-spark {{
     background: linear-gradient(180deg, #ffe082 0%, #ff9f1c 58%, #ff6b2b 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
     filter: drop-shadow(0 0 22px rgba(255, 159, 28, 0.35));
   }}
   .t-rest {{
     background: linear-gradient(180deg, #ffffff 0%, #dbeafe 78%, #93c5fd 100%);
+  }}
+
+  .t-spark, .t-rest {{
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -335,19 +338,19 @@ def render_html(variant, summary, logo_data_uri):
 
   /* SparkIndex pillar summary */
   .pillars-block {{
-    display: flex;
-    flex-direction: column;
     gap: 10px;
     padding: {13 if is_banner else 12}px {16 if is_banner else 14}px;
     border-radius: 13px;
     background: rgba(15, 23, 42, 0.62);
     border: 1px solid rgba(148, 163, 184, 0.16);
   }}
-  .pillars-head {{
+  .pillars-head, .hud-head, .lb-row, .hud-foot, .footer-bar {{
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    font-family: "JetBrains Mono", monospace;
+    justify-content: space-between;
+  }}
+
+  .pillars-head {{
     font-size: {11.5 if is_banner else 10.5}px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -369,12 +372,15 @@ def render_html(variant, summary, logo_data_uri):
     font-weight: 700;
   }}
 
-  .prop-bar {{
+  .prop-bar, .lb-bar {{
     display: flex;
     width: 100%;
-    height: 7px;
     border-radius: 999px;
     overflow: hidden;
+  }}
+
+  .prop-bar {{
+    height: 7px;
     gap: 3px;
     background: rgba(15, 23, 42, 0.9);
   }}
@@ -392,7 +398,6 @@ def render_html(variant, summary, logo_data_uri):
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-family: "JetBrains Mono", monospace;
     font-size: {size("12.5px", "11.5px")};
     color: #cbd5e1;
     background: rgba(18, 26, 44, 0.92);
@@ -406,8 +411,6 @@ def render_html(variant, summary, logo_data_uri):
 
   /* Fidelity pills row */
   .badge-row {{
-    display: flex;
-    align-items: center;
     flex-wrap: wrap;
     gap: 8px;
   }}
@@ -415,7 +418,6 @@ def render_html(variant, summary, logo_data_uri):
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-family: "JetBrains Mono", monospace;
     font-size: {11.5 if is_banner else 10.5}px;
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -439,7 +441,6 @@ def render_html(variant, summary, logo_data_uri):
     border: 1px solid rgba(251, 113, 133, 0.45);
   }}
   .fid-note {{
-    font-family: "JetBrains Mono", monospace;
     font-size: {11.5 if is_banner else 10.5}px;
     color: #94a3b8;
     margin-left: 4px;
@@ -457,26 +458,18 @@ def render_html(variant, summary, logo_data_uri):
     overflow: hidden;
   }}
   .hud-panel::before {{
-    content: "";
-    position: absolute;
     inset: 0 20px auto 20px;
     height: 1.5px;
     background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.72), rgba(255, 159, 28, 0.55), transparent);
   }}
 
   .hud-head {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     padding: {13 if is_banner else 12}px {16 if is_banner else 14}px;
     background: rgba(18, 26, 44, 0.88);
     border-bottom: 1px solid rgba(148, 163, 184, 0.16);
   }}
   .hud-title {{
-    display: flex;
-    align-items: center;
     gap: 8px;
-    font-family: "JetBrains Mono", monospace;
     font-size: {12.5 if is_banner else 11.5}px;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -490,12 +483,9 @@ def render_html(variant, summary, logo_data_uri):
     box-shadow: 0 0 10px #34d399;
   }}
   .hud-pills {{
-    display: flex;
-    align-items: center;
     gap: 6px;
   }}
   .stat-pill {{
-    font-family: "JetBrains Mono", monospace;
     font-size: {11 if is_banner else 10}px;
     font-weight: 600;
     color: #cbd5e1;
@@ -505,14 +495,7 @@ def render_html(variant, summary, logo_data_uri):
     border-radius: 999px;
   }}
 
-  .lb-list {{
-    display: flex;
-    flex-direction: column;
-  }}
   .lb-row {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     gap: 12px;
     padding: {size("11px 15px", "13.5px 15px")};
     border-bottom: 1px solid rgba(148, 163, 184, 0.12);
@@ -521,14 +504,10 @@ def render_html(variant, summary, logo_data_uri):
   .lb-row:nth-child(odd) {{ background: rgba(15, 23, 42, 0.24); }}
 
   .lb-left {{
-    display: flex;
-    flex-direction: column;
     gap: 3px;
     min-width: 0;
   }}
   .lb-fam-line {{
-    display: flex;
-    align-items: center;
     gap: 8px;
   }}
   .lb-fam {{
@@ -539,7 +518,6 @@ def render_html(variant, summary, logo_data_uri):
     letter-spacing: -0.015em;
   }}
   .tp-chip {{
-    font-family: "JetBrains Mono", monospace;
     font-size: 10px;
     font-weight: 700;
     padding: 1.5px 6px;
@@ -558,10 +536,7 @@ def render_html(variant, summary, logo_data_uri):
   }}
 
   .lb-sub {{
-    display: flex;
-    align-items: center;
     gap: 6px;
-    font-family: "JetBrains Mono", monospace;
     font-size: {size("12.5px", "12px")};
     color: #94a3b8;
   }}
@@ -569,8 +544,6 @@ def render_html(variant, summary, logo_data_uri):
   .lb-sep {{ color: #475569; }}
 
   .lb-right {{
-    display: flex;
-    align-items: center;
     gap: 12px;
     flex-shrink: 0;
   }}
@@ -583,12 +556,8 @@ def render_html(variant, summary, logo_data_uri):
     padding: 1px;
   }}
   .lb-bar {{
-    display: flex;
-    width: 100%;
     height: 100%;
     gap: 1.5px;
-    border-radius: 999px;
-    overflow: hidden;
   }}
   .p-seg {{
     height: 100%;
@@ -596,7 +565,6 @@ def render_html(variant, summary, logo_data_uri):
   }}
 
   .lb-score {{
-    font-family: "JetBrains Mono", monospace;
     font-size: {size("18.5px", "17.5px")};
     font-weight: 700;
     min-width: {58 if is_banner else 52}px;
@@ -610,13 +578,9 @@ def render_html(variant, summary, logo_data_uri):
   }}
 
   .hud-foot {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     padding: 9px 15px;
     background: rgba(18, 26, 44, 0.72);
     border-top: 1px solid rgba(148, 163, 184, 0.14);
-    font-family: "JetBrains Mono", monospace;
     font-size: {10.5 if is_banner else 9.8}px;
     color: #94a3b8;
   }}
@@ -624,29 +588,25 @@ def render_html(variant, summary, logo_data_uri):
 
   /* Bottom strip */
   .footer-bar {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     padding-top: {12 if is_banner else 14}px;
     margin-top: {8 if is_banner else 10}px;
     border-top: 1px solid rgba(148, 163, 184, 0.14);
-    font-family: "JetBrains Mono", monospace;
     font-size: {size("14px", "13.5px")};
   }}
-  .url-live {{
+  .url-live, .url-gh {{
     display: inline-flex;
     align-items: center;
+    font-weight: 600;
+  }}
+
+  .url-live {{
     gap: 9px;
     color: #00e5ff;
-    font-weight: 600;
     letter-spacing: 0.01em;
   }}
   .url-gh {{
-    display: inline-flex;
-    align-items: center;
     gap: 8px;
     color: #a78bfa;
-    font-weight: 600;
   }}
   .url-credit {{
     color: #64748b;

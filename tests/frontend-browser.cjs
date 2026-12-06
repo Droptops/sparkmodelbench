@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
-const { readFileSync, mkdirSync } = require('node:fs');
+const { existsSync, readFileSync, mkdirSync } = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const { resolve } = require('node:path');
 const { root, openHarness } = require('../scripts/frontend-harness.cjs');
@@ -94,14 +94,23 @@ async function checkTableLayout(page, url) {
         const chunkCount = JSON.parse(corpus).short.length;
         const corpusHash = createHash('sha256').update(corpus).digest('hex').slice(0, 12);
         const { runs } = JSON.parse(readFileSync(resolve(root, 'site/data/leaderboard.json')));
-        const matching = runs.filter(r => r.metrics.fidelity?.supported && r.metrics.fidelity.corpus_sha256 === corpusHash);
-        assert.ok(matching.length, 'expected a drawer with fidelity data for the frozen corpus');
-        for (const run of matching) {
+        for (const run of runs) {
           const drawer = currentDrawers.find(row => row.id === run.id);
           assert.ok(drawer, `missing drawer for ${run.id}`);
           const count = drawer.text.match(/Short mixed \((\d+) chunks?\)/i);
-          assert.ok(count, `missing short-corpus count in ${run.id}`);
-          assert.equal(Number(count[1]), chunkCount, run.id);
+          if (!run.metrics.fidelity?.supported) {
+            assert.equal(count, null, run.id);
+          } else if (run.metrics.fidelity.corpus_sha256 === corpusHash) {
+            const dir = resolve(root, 'leaderboard/runs', run.id);
+            const result = JSON.parse(readFileSync(resolve(dir, 'result.json')));
+            assert.equal(result.lanes.fidelity.short.chunks, chunkCount, run.id);
+            const sidecar = resolve(dir, 'fidelity.json');
+            if (existsSync(sidecar)) {
+              const { chunks } = JSON.parse(readFileSync(sidecar));
+              assert.equal(chunks.filter(row => row.bucket === 'short').length, chunkCount, run.id);
+            }
+            assert.equal(Number(count?.[1]), chunkCount, run.id);
+          }
         }
       }
     }
@@ -171,6 +180,17 @@ async function checkTableLayout(page, url) {
       assert.equal(await page.locator('#tooltip img').count(), 0);
       assert.equal(await page.evaluate(() => Boolean(window.tooltipInjection)), false);
       assert.ok(await page.locator('#tooltip').isVisible());
+    }
+    const historicalCorpus = execFileSync('git', ['show', '6a1c9a7^:fidelity_corpus.json'], { cwd: root });
+    const oldDigest = createHash('sha256').update(historicalCorpus).digest('hex').slice(0, 12);
+    const oldCount = JSON.parse(historicalCorpus).short.length;
+    const probe = fixture.runs.find(r => r.metrics.fidelity?.supported);
+    for (const [digest, expected] of [[oldDigest, `Short mixed (${oldCount} chunks)`],
+                                      ['ffffffffffff', 'Short mixed'], ['', 'Short mixed']]) {
+      probe.metrics.fidelity.corpus_sha256 = digest;
+      await page.goto(harness.url + '/?' + new URLSearchParams({ run: probe.id }));
+      const bucket = page.locator('#detailDrawer').getByRole('cell', { name: /^Short mixed/ });
+      assert.equal(await bucket.innerText(), expected, `corpus ${digest}`);
     }
     await page.unroute('**/data/leaderboard.json');
     await checkTableLayout(page, harness.url);

@@ -1,0 +1,418 @@
+{
+  "browser": "158.0.8127.108",
+  "platform": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7700 8-Core Processor",
+  "dataset": {
+    "commit": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+    "path": "site/data/leaderboard.json",
+    "sha256": "33a1d41c8216a205b349e7eca11dd9d63e8ea9ba27510f93f0167b6e97da6d2c",
+    "runs": 51
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "route": "/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0",
+  "original": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+  "baseline": "d31407b9a7fbc2d212e70cc06a74a2ef6c3b4a6c",
+  "warmups": 4,
+  "samples": 31,
+  "sourceHashesLF": {
+    "original": "61b021b1a12c0dc9e3003e77cc3a0cbf5a1b65db1fc06e2d6a154fbb08604e1f",
+    "baseline": "bb6b57896516527b409aff58dd1fe1b7dffb7bbc233a14dbd9ef2128349559c1",
+    "current": "cc67ba230b9df7b27bfda8f3eccc52264c097aa43915623a5400090681380d68"
+  },
+  "sharedAssetsLF": {
+    "site/index.html": "b0356df2164c0bd65f3ae6beeb83afd364ae8a849c1cfb0575f436aa5b0c7d0b",
+    "site/styles.css": "a2aafcd23cab9de9bbe8a5b6386bdb2e2724a414dee580b3628f9995e3ee19fd"
+  },
+  "method": "Milliseconds from navigation time origin to first nonzero table layout with all 23 rows. Fresh document on loopback, warm Chromium process, same current HTML/CSS for all JS revisions, external HTTPS blocked. Includes the local data fetch and initial rendering. Excludes browser launch and physical presentation.",
+  "trials": [
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": 92.2,
+        "original": 95.6,
+        "baseline": 92.2
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": 87.7,
+        "baseline": 89.9,
+        "original": 94.7
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": 90.7,
+        "baseline": 90.6,
+        "current": 88.7
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": 95.7,
+        "current": 101.4,
+        "baseline": 96
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": 88.9,
+        "original": 124,
+        "current": 100.9
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": 91,
+        "current": 94.2,
+        "original": 99.6
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": 88.5,
+        "original": 109.1,
+        "baseline": 90
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": 100,
+        "baseline": 86.7,
+        "original": 89.4
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": 87.6,
+        "baseline": 86.7,
+        "current": 88.9
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": 96.5,
+        "current": 88.6,
+        "baseline": 89.7
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": 87.1,
+        "original": 96.1,
+        "current": 88.9
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": 84.5,
+        "current": 95.3,
+        "original": 93.5
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": 88.5,
+        "original": 106.6,
+        "baseline": 94.1
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": 89.8,
+        "baseline": 106.6,
+        "original": 99.7
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": 90.7,
+        "baseline": 90.9,
+        "current": 91.9
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": 95.7,
+        "current": 93.1,
+        "baseline": 90.7
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": 85.6,
+        "original": 93.1,
+        "current": 91.8
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": 88.3,
+        "current": 91.5,
+        "original": 91.8
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": 83.2,
+        "original": 102.2,
+        "baseline": 91.7
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": 86.6,
+        "baseline": 90.2,
+        "original": 93.2
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": 92.7,
+        "baseline": 86.2,
+        "current": 90.3
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": 95.8,
+        "current": 97.4,
+        "baseline": 88.9
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": 85.6,
+        "original": 89.6,
+        "current": 93.2
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": 107.8,
+        "current": 92.2,
+        "original": 93.2
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": 90.4,
+        "original": 94.2,
+        "baseline": 90.5
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": 94.9,
+        "baseline": 93.3,
+        "original": 102.7
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": 92.4,
+        "baseline": 81.9,
+        "current": 89.3
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": 90.7,
+        "current": 94.5,
+        "baseline": 93.9
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": 89.7,
+        "original": 94.2,
+        "current": 89.1
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": 90.8,
+        "current": 88.8,
+        "original": 91.7
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": 95,
+        "original": 91.7,
+        "baseline": 86.9
+      }
+    }
+  ],
+  "summary": {
+    "original": {
+      "p50": 94.2,
+      "p95": 109.1
+    },
+    "baseline": {
+      "p50": 90,
+      "p95": 106.6
+    },
+    "current": {
+      "p50": 91.5,
+      "p95": 100.9
+    }
+  }
+}

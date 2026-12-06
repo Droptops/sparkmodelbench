@@ -95,6 +95,19 @@ Empty targets and consecutive obsolete siblings exercise cases that public
 leaderboard routes can bypass. Run `node --test tests/frontend-element-order.test.cjs`.
 [Executable property](../tests/frontend-element-order.test.cjs)
 
+For each tier and model, `cachedCard` keeps exactly the three most recently
+requested distinct row sets, or all of them if fewer than three have been
+requested. Here two sets are equal when their ordered input arrays contain
+the same run objects at every index. This assumes immutable published runs
+and a stable pre-sort order for filtered members. Starting with an empty
+list, a cache hit removes that entry and prepends it, preserving the order of
+all other entries. A miss prepends a new entry and removes the last one when
+the length reaches four. Induction on the request sequence gives both the
+bound and the eviction order. Sorting an entry changes its view without
+changing its membership. The browser probe visits four distinct sets of 23,
+4, 8 and 2 rows. It confirms reuse of a recent card and recreation of the
+evicted one. [Cache probe](../scripts/benchmark-navigation.cjs)
+
 ## Counterexamples and assumptions that cannot be claimed
 
 The seven executable witnesses in

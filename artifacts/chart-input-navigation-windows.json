@@ -1,0 +1,4515 @@
+{
+  "route": "/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "dataset": {
+    "commit": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+    "path": "site/data/leaderboard.json",
+    "sha256": "33a1d41c8216a205b349e7eca11dd9d63e8ea9ba27510f93f0167b6e97da6d2c",
+    "runs": 51
+  },
+  "browser": "158.0.8127.108",
+  "platform": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7700 8-Core Processor",
+  "playwright": "1.58.2",
+  "warmups": 3,
+  "samples": 31,
+  "operations": [
+    "firstOpen",
+    "firstDecode",
+    "revisitComposite",
+    "close",
+    "reopen"
+  ],
+  "method": "Alternating original/current fresh documents on loopback; external HTTPS blocked. Playwright trusted pointer clicks. Five verified UI transitions per document. Duration is maximum Event Timing duration for matching pointerdown/up/click. Nearest-rank quantiles include every trial.",
+  "limits": "Headless local browser. API durations rounded in 8 ms steps, threshold 16 ms. A null percentile falls in the censored region; missing durations are never treated as zero. These per-action laboratory measurements do not measure field INP.",
+  "reference": "https://www.w3.org/TR/event-timing/",
+  "sources": {
+    "original": {
+      "commit": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+      "sha256LF": "61b021b1a12c0dc9e3003e77cc3a0cbf5a1b65db1fc06e2d6a154fbb08604e1f"
+    },
+    "current": {
+      "sha256LF": "cc67ba230b9df7b27bfda8f3eccc52264c097aa43915623a5400090681380d68"
+    }
+  },
+  "eventNames": [
+    "pointerdown",
+    "pointerup",
+    "click"
+  ],
+  "units": "milliseconds; starts are trusted event timestamps relative to the document time origin",
+  "threshold": 16,
+  "summary": {
+    "original": {
+      "firstOpen": {
+        "belowThreshold": 0,
+        "n": 31,
+        "p50": 40,
+        "p95": 48
+      },
+      "firstDecode": {
+        "belowThreshold": 0,
+        "n": 31,
+        "p50": 24,
+        "p95": 32
+      },
+      "revisitComposite": {
+        "belowThreshold": 0,
+        "n": 31,
+        "p50": 32,
+        "p95": 40
+      },
+      "close": {
+        "belowThreshold": 0,
+        "n": 31,
+        "p50": 24,
+        "p95": 32
+      },
+      "reopen": {
+        "belowThreshold": 0,
+        "n": 31,
+        "p50": 32,
+        "p95": 40
+      }
+    },
+    "current": {
+      "firstOpen": {
+        "belowThreshold": 0,
+        "n": 31,
+        "p50": 24,
+        "p95": 24
+      },
+      "firstDecode": {
+        "belowThreshold": 25,
+        "n": 31,
+        "p50": null,
+        "p95": 16
+      },
+      "revisitComposite": {
+        "belowThreshold": 24,
+        "n": 31,
+        "p50": null,
+        "p95": 16
+      },
+      "close": {
+        "belowThreshold": 18,
+        "n": 31,
+        "p50": null,
+        "p95": 16
+      },
+      "reopen": {
+        "belowThreshold": 30,
+        "n": 31,
+        "p50": null,
+        "p95": null
+      }
+    }
+  },
+  "trials": [
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 4356,
+            "starts": [
+              245.6,
+              245.6,
+              245.6
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 4363,
+            "starts": [
+              357,
+              357.1,
+              357.1
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 4370,
+            "starts": [
+              448.1,
+              448.2,
+              448.2
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 4377,
+            "starts": [
+              565.8,
+              565.9,
+              565.9
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 4384,
+            "starts": [
+              654.1,
+              654.1,
+              654.1
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 4630,
+            "starts": [
+              241.3,
+              241.4,
+              241.4
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              336,
+              336,
+              336
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 4644,
+            "starts": [
+              416.3,
+              416.3,
+              416.3
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              491.2,
+              491.2,
+              491.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              564.6,
+              564.7,
+              564.7
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 5115,
+            "starts": [
+              236.8,
+              236.8,
+              236.8
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              322.6,
+              322.7,
+              322.7
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              403,
+              403.1,
+              403.1
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 5136,
+            "starts": [
+              481.8,
+              481.8,
+              481.8
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              564,
+              564,
+              564
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 1298,
+            "starts": [
+              235.5,
+              235.6,
+              235.6
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 1305,
+            "starts": [
+              345.9,
+              345.9,
+              345.9
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1312,
+            "starts": [
+              434.6,
+              434.6,
+              434.6
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1319,
+            "starts": [
+              530,
+              530,
+              530
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1326,
+            "starts": [
+              618.7,
+              618.8,
+              618.8
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 1858,
+            "starts": [
+              223.7,
+              223.7,
+              223.7
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 1865,
+            "starts": [
+              327,
+              327,
+              327
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1872,
+            "starts": [
+              418.1,
+              418.1,
+              418.1
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1879,
+            "starts": [
+              518,
+              518,
+              518
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1886,
+            "starts": [
+              615.1,
+              615.1,
+              615.1
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 7820,
+            "starts": [
+              241.3,
+              241.3,
+              241.3
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": 7827,
+            "starts": [
+              331.6,
+              331.6,
+              331.6
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              416.1,
+              416.1,
+              416.1
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              499.4,
+              499.4,
+              499.4
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              581.4,
+              581.5,
+              581.5
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 9539,
+            "starts": [
+              237.1,
+              237.2,
+              237.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              331.2,
+              331.2,
+              331.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              415.6,
+              415.6,
+              415.6
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              499,
+              499,
+              499
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 9567,
+            "starts": [
+              578.9,
+              579,
+              579
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 7031,
+            "starts": [
+              231.8,
+              231.8,
+              231.8
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 7038,
+            "starts": [
+              330.1,
+              330.1,
+              330.1
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 7045,
+            "starts": [
+              423.5,
+              423.6,
+              423.6
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 7052,
+            "starts": [
+              517.8,
+              517.8,
+              517.8
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 7059,
+            "starts": [
+              606,
+              606.2,
+              606.2
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 5226,
+            "starts": [
+              240.9,
+              240.9,
+              240.9
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 5233,
+            "starts": [
+              347.9,
+              347.9,
+              347.9
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 5240,
+            "starts": [
+              439.2,
+              439.3,
+              439.3
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 5247,
+            "starts": [
+              539.1,
+              539.1,
+              539.1
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 5254,
+            "starts": [
+              628.6,
+              628.7,
+              628.7
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 8160,
+            "starts": [
+              239.2,
+              239.2,
+              239.2
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              325.5,
+              325.5,
+              325.5
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 8174,
+            "starts": [
+              409.1,
+              409.1,
+              409.1
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              489.2,
+              489.2,
+              489.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              568.5,
+              568.5,
+              568.5
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 4142,
+            "starts": [
+              240.1,
+              240.1,
+              240.1
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              330.8,
+              330.8,
+              330.8
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              411.5,
+              411.6,
+              411.6
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              494.2,
+              494.2,
+              494.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              563.8,
+              563.8,
+              563.8
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 962,
+            "starts": [
+              231.2,
+              231.2,
+              231.2
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 969,
+            "starts": [
+              330.1,
+              330.1,
+              330.1
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 976,
+            "starts": [
+              421.8,
+              421.8,
+              421.8
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 983,
+            "starts": [
+              509.2,
+              509.2,
+              509.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 990,
+            "starts": [
+              597.7,
+              597.7,
+              597.7
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 6125,
+            "starts": [
+              232.1,
+              232.2,
+              232.2
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 6132,
+            "starts": [
+              330.4,
+              330.4,
+              330.4
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 6139,
+            "starts": [
+              418.2,
+              418.2,
+              418.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 6146,
+            "starts": [
+              513.7,
+              513.7,
+              513.7
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 6153,
+            "starts": [
+              602.3,
+              602.3,
+              602.3
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 8078,
+            "starts": [
+              244.3,
+              244.3,
+              244.3
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              338.3,
+              338.3,
+              338.3
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              419.3,
+              419.3,
+              419.3
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 8099,
+            "starts": [
+              503,
+              503,
+              503
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              588.3,
+              588.3,
+              588.3
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 5819,
+            "starts": [
+              244.3,
+              244.3,
+              244.3
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              330.7,
+              330.8,
+              330.8
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              410.7,
+              410.7,
+              410.7
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              490.3,
+              490.4,
+              490.4
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              560.8,
+              560.9,
+              560.9
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 6943,
+            "starts": [
+              244.1,
+              244.1,
+              244.1
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 6950,
+            "starts": [
+              346.9,
+              347,
+              347
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 6957,
+            "starts": [
+              434.1,
+              434.1,
+              434.1
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 6964,
+            "starts": [
+              525.8,
+              525.8,
+              525.8
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 6971,
+            "starts": [
+              614.3,
+              614.3,
+              614.3
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 6903,
+            "starts": [
+              244.2,
+              244.2,
+              244.2
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 6910,
+            "starts": [
+              343.4,
+              343.4,
+              343.4
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 6917,
+            "starts": [
+              442.5,
+              442.5,
+              442.5
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 6924,
+            "starts": [
+              542.7,
+              542.7,
+              542.7
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 6931,
+            "starts": [
+              631.6,
+              631.7,
+              631.7
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 7417,
+            "starts": [
+              236.7,
+              236.7,
+              236.7
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              322,
+              322,
+              322
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 7431,
+            "starts": [
+              402.4,
+              402.4,
+              402.4
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              490.1,
+              490.2,
+              490.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              569.2,
+              569.3,
+              569.3
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 3479,
+            "starts": [
+              248.5,
+              248.5,
+              248.5
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              334.6,
+              334.7,
+              334.7
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              420.4,
+              420.4,
+              420.4
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              510.9,
+              510.9,
+              510.9
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              596.1,
+              596.1,
+              596.1
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 6409,
+            "starts": [
+              244.2,
+              244.2,
+              244.2
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 6416,
+            "starts": [
+              351.3,
+              351.3,
+              351.3
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 6423,
+            "starts": [
+              442.9,
+              442.9,
+              442.9
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 6430,
+            "starts": [
+              539.4,
+              539.5,
+              539.5
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 6437,
+            "starts": [
+              635.6,
+              635.6,
+              635.6
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 8923,
+            "starts": [
+              253.7,
+              253.7,
+              253.7
+            ],
+            "durations": [
+              64,
+              64,
+              64
+            ]
+          },
+          {
+            "id": 8930,
+            "starts": [
+              386.3,
+              386.3,
+              386.3
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 8937,
+            "starts": [
+              501.8,
+              501.8,
+              501.8
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 8944,
+            "starts": [
+              611.2,
+              611.2,
+              611.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 8951,
+            "starts": [
+              704,
+              704,
+              704
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 8072,
+            "starts": [
+              276.2,
+              276.2,
+              276.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 8079,
+            "starts": [
+              367.8,
+              367.8,
+              367.8
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              451.9,
+              451.9,
+              451.9
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 8093,
+            "starts": [
+              530.7,
+              530.7,
+              530.7
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              610.2,
+              610.3,
+              610.3
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 2035,
+            "starts": [
+              242.5,
+              242.5,
+              242.5
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              349.1,
+              349.1,
+              349.1
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              429.6,
+              429.6,
+              429.6
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 2056,
+            "starts": [
+              513.2,
+              513.2,
+              513.2
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              582.3,
+              582.4,
+              582.4
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 1302,
+            "starts": [
+              465,
+              465,
+              465
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 1309,
+            "starts": [
+              572.1,
+              572.2,
+              572.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1316,
+            "starts": [
+              663.8,
+              663.9,
+              663.9
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 1323,
+            "starts": [
+              755.6,
+              755.6,
+              755.6
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1330,
+            "starts": [
+              844,
+              844,
+              844
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 7866,
+            "starts": [
+              248.2,
+              248.3,
+              248.3
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 7873,
+            "starts": [
+              347.7,
+              347.7,
+              347.7
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 7880,
+            "starts": [
+              439,
+              439,
+              439
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 7887,
+            "starts": [
+              539,
+              539,
+              539
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 7894,
+            "starts": [
+              636,
+              636,
+              636
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 3272,
+            "starts": [
+              239.2,
+              239.2,
+              239.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 3279,
+            "starts": [
+              333.6,
+              333.6,
+              333.6
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": 3286,
+            "starts": [
+              418,
+              418.1,
+              418.1
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": 3293,
+            "starts": [
+              497.6,
+              497.6,
+              497.6
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              580.9,
+              581,
+              581
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 9652,
+            "starts": [
+              242.7,
+              242.7,
+              242.7
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              321.4,
+              321.5,
+              321.5
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              401.9,
+              401.9,
+              401.9
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 9673,
+            "starts": [
+              486.4,
+              486.4,
+              486.4
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              567.1,
+              567.2,
+              567.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 9188,
+            "starts": [
+              244.2,
+              244.2,
+              244.2
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 9195,
+            "starts": [
+              341.9,
+              341.9,
+              341.9
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 9202,
+            "starts": [
+              434.6,
+              434.6,
+              434.6
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 9209,
+            "starts": [
+              534.6,
+              534.6,
+              534.6
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 9216,
+            "starts": [
+              626.4,
+              626.4,
+              626.4
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 1774,
+            "starts": [
+              245.2,
+              245.3,
+              245.3
+            ],
+            "durations": [
+              48,
+              48,
+              48
+            ]
+          },
+          {
+            "id": 1781,
+            "starts": [
+              355.8,
+              355.8,
+              355.8
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1788,
+            "starts": [
+              455.6,
+              455.6,
+              455.6
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 1795,
+            "starts": [
+              555.8,
+              555.8,
+              555.8
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1802,
+            "starts": [
+              648.5,
+              648.5,
+              648.5
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 7417,
+            "starts": [
+              247.1,
+              247.1,
+              247.1
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 7424,
+            "starts": [
+              337.4,
+              337.4,
+              337.4
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              421.9,
+              421.9,
+              421.9
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 7438,
+            "starts": [
+              501,
+              501.1,
+              501.1
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              584,
+              584.1,
+              584.1
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 4850,
+            "starts": [
+              231.6,
+              231.6,
+              231.6
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              317.6,
+              317.8,
+              317.8
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              398.3,
+              398.4,
+              398.4
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              486.1,
+              486.2,
+              486.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              572,
+              572,
+              572
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 5170,
+            "starts": [
+              239.4,
+              239.4,
+              239.4
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 5177,
+            "starts": [
+              342.7,
+              342.7,
+              342.7
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 5184,
+            "starts": [
+              429.9,
+              430,
+              430
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 5191,
+            "starts": [
+              533.7,
+              533.7,
+              533.7
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 5198,
+            "starts": [
+              631,
+              631,
+              631
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 1006,
+            "starts": [
+              233.4,
+              233.5,
+              233.5
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 1013,
+            "starts": [
+              336.4,
+              336.4,
+              336.4
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1020,
+            "starts": [
+              441.4,
+              441.4,
+              441.4
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1027,
+            "starts": [
+              541,
+              541.1,
+              541.1
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1034,
+            "starts": [
+              633.5,
+              633.5,
+              633.5
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 1404,
+            "starts": [
+              251.8,
+              251.8,
+              251.8
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              337.6,
+              337.6,
+              337.6
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              418,
+              418.1,
+              418.1
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              501.8,
+              501.8,
+              501.8
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              580.4,
+              580.5,
+              580.5
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 6463,
+            "starts": [
+              245.4,
+              245.5,
+              245.5
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              331.3,
+              331.3,
+              331.3
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              411.5,
+              411.5,
+              411.5
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 6484,
+            "starts": [
+              490.7,
+              490.7,
+              490.7
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              570.1,
+              570.2,
+              570.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 9232,
+            "starts": [
+              228.3,
+              228.3,
+              228.3
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 9239,
+            "starts": [
+              327.1,
+              327.2,
+              327.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 9246,
+            "starts": [
+              415.5,
+              415.5,
+              415.5
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 9253,
+            "starts": [
+              511,
+              511,
+              511
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 9260,
+            "starts": [
+              604.3,
+              604.4,
+              604.4
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 5447,
+            "starts": [
+              234.8,
+              234.8,
+              234.8
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 5454,
+            "starts": [
+              337.3,
+              337.3,
+              337.3
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 5461,
+            "starts": [
+              438.7,
+              438.8,
+              438.8
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 5468,
+            "starts": [
+              534,
+              534,
+              534
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 5475,
+            "starts": [
+              621.5,
+              621.5,
+              621.5
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 6960,
+            "starts": [
+              230.4,
+              230.4,
+              230.4
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              317.2,
+              317.2,
+              317.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              397.2,
+              397.2,
+              397.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              476,
+              476,
+              476
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              555.2,
+              555.2,
+              555.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 9417,
+            "starts": [
+              237,
+              237,
+              237
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              318.8,
+              318.9,
+              318.9
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              399.5,
+              399.5,
+              399.5
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              477.9,
+              478,
+              478
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              556.1,
+              556.2,
+              556.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 7878,
+            "starts": [
+              224.8,
+              224.9,
+              224.9
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 7885,
+            "starts": [
+              319,
+              319,
+              319
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 7892,
+            "starts": [
+              410.3,
+              410.3,
+              410.3
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 7899,
+            "starts": [
+              498,
+              498,
+              498
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 7906,
+            "starts": [
+              586.6,
+              586.6,
+              586.6
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 8593,
+            "starts": [
+              224.1,
+              224.1,
+              224.1
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 8600,
+            "starts": [
+              327.6,
+              327.6,
+              327.6
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 8607,
+            "starts": [
+              419.1,
+              419.1,
+              419.1
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 8614,
+            "starts": [
+              519,
+              519,
+              519
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 8621,
+            "starts": [
+              607.8,
+              607.9,
+              607.9
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 1110,
+            "starts": [
+              219.3,
+              219.3,
+              219.3
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              305.7,
+              305.7,
+              305.7
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              385.9,
+              385.9,
+              385.9
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              465.3,
+              465.3,
+              465.3
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              551.6,
+              551.6,
+              551.6
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 3389,
+            "starts": [
+              242.3,
+              242.3,
+              242.3
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              328.5,
+              328.6,
+              328.6
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              409.2,
+              409.2,
+              409.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              492.1,
+              492.1,
+              492.1
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              571.4,
+              571.4,
+              571.4
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 6464,
+            "starts": [
+              231.2,
+              231.2,
+              231.2
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 6471,
+            "starts": [
+              329.8,
+              329.9,
+              329.9
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 6478,
+            "starts": [
+              421.4,
+              421.5,
+              421.5
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 6485,
+            "starts": [
+              530.6,
+              530.6,
+              530.6
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 6492,
+            "starts": [
+              626.8,
+              626.8,
+              626.8
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 5158,
+            "starts": [
+              222.6,
+              222.6,
+              222.6
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 5165,
+            "starts": [
+              317.6,
+              317.6,
+              317.6
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 5172,
+            "starts": [
+              415,
+              415,
+              415
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 5179,
+            "starts": [
+              514.9,
+              514.9,
+              514.9
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 5186,
+            "starts": [
+              602,
+              602,
+              602
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 1157,
+            "starts": [
+              249.2,
+              249.2,
+              249.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              335.2,
+              335.2,
+              335.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              415.3,
+              415.3,
+              415.3
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              494.5,
+              494.5,
+              494.5
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              568.3,
+              568.3,
+              568.3
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 8571,
+            "starts": [
+              230.7,
+              230.7,
+              230.7
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              316.8,
+              316.8,
+              316.8
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              397.5,
+              397.5,
+              397.5
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 8592,
+            "starts": [
+              476.4,
+              476.4,
+              476.4
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              549.7,
+              549.7,
+              549.7
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 118,
+            "starts": [
+              250.5,
+              250.6,
+              250.6
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 125,
+            "starts": [
+              369.7,
+              369.8,
+              369.8
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 132,
+            "starts": [
+              465.6,
+              465.7,
+              465.7
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 139,
+            "starts": [
+              561.3,
+              561.4,
+              561.4
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 146,
+            "starts": [
+              654.9,
+              655,
+              655
+            ],
+            "durations": [
+              48,
+              48,
+              48
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 8360,
+            "starts": [
+              300.8,
+              300.9,
+              300.9
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 8367,
+            "starts": [
+              407.8,
+              407.8,
+              407.8
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 8374,
+            "starts": [
+              504.1,
+              504.2,
+              504.2
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 8381,
+            "starts": [
+              603.2,
+              603.2,
+              603.2
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 8388,
+            "starts": [
+              708.6,
+              708.7,
+              708.7
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 9301,
+            "starts": [
+              277.2,
+              277.2,
+              277.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              355,
+              355,
+              355
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              435.5,
+              435.5,
+              435.5
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 9322,
+            "starts": [
+              519.2,
+              519.2,
+              519.2
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              598,
+              598.1,
+              598.1
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 1718,
+            "starts": [
+              265.9,
+              266,
+              266
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              347.6,
+              347.7,
+              347.7
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 1732,
+            "starts": [
+              429.5,
+              429.6,
+              429.6
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              515.8,
+              515.8,
+              515.8
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              586.1,
+              586.1,
+              586.1
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 1769,
+            "starts": [
+              252.3,
+              252.4,
+              252.4
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 1776,
+            "starts": [
+              372.2,
+              372.2,
+              372.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1783,
+            "starts": [
+              461.2,
+              461.3,
+              461.3
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1790,
+            "starts": [
+              555.5,
+              555.5,
+              555.5
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1797,
+            "starts": [
+              644.5,
+              644.6,
+              644.6
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 1432,
+            "starts": [
+              365,
+              365,
+              365
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 1439,
+            "starts": [
+              476.2,
+              476.2,
+              476.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1446,
+            "starts": [
+              563.5,
+              563.5,
+              563.5
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1453,
+            "starts": [
+              660.4,
+              660.4,
+              660.4
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1460,
+            "starts": [
+              748.3,
+              748.3,
+              748.3
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 6283,
+            "starts": [
+              268.9,
+              269,
+              269
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              355,
+              355,
+              355
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              435.8,
+              435.8,
+              435.8
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": 6304,
+            "starts": [
+              514.9,
+              514.9,
+              514.9
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              589.2,
+              589.2,
+              589.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 5504,
+            "starts": [
+              256.9,
+              256.9,
+              256.9
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              343.5,
+              343.6,
+              343.6
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              423.6,
+              423.6,
+              423.6
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              502.8,
+              502.8,
+              502.8
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              572.2,
+              572.2,
+              572.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 1846,
+            "starts": [
+              265.9,
+              265.9,
+              265.9
+            ],
+            "durations": [
+              48,
+              48,
+              48
+            ]
+          },
+          {
+            "id": 1853,
+            "starts": [
+              377.2,
+              377.2,
+              377.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1860,
+            "starts": [
+              469.5,
+              469.5,
+              469.5
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 1867,
+            "starts": [
+              568.4,
+              568.5,
+              568.5
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1874,
+            "starts": [
+              662,
+              662,
+              662
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 3116,
+            "starts": [
+              261.2,
+              261.2,
+              261.2
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 3123,
+            "starts": [
+              372.6,
+              372.7,
+              372.7
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 3130,
+            "starts": [
+              463.6,
+              463.6,
+              463.6
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 3137,
+            "starts": [
+              563.6,
+              563.7,
+              563.7
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 3144,
+            "starts": [
+              653.1,
+              653.2,
+              653.2
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 3838,
+            "starts": [
+              240.2,
+              240.2,
+              240.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 3845,
+            "starts": [
+              330.2,
+              330.2,
+              330.2
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": 3852,
+            "starts": [
+              414.9,
+              414.9,
+              414.9
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": 3859,
+            "starts": [
+              498.3,
+              498.3,
+              498.3
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              584.2,
+              584.2,
+              584.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original"
+      ],
+      "observations": {
+        "current": [
+          {
+            "id": 1856,
+            "starts": [
+              244.8,
+              244.9,
+              244.9
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1863,
+            "starts": [
+              334.8,
+              334.8,
+              334.8
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": 1870,
+            "starts": [
+              419.6,
+              419.7,
+              419.7
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": 1877,
+            "starts": [
+              503.2,
+              503.3,
+              503.3
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              580.8,
+              580.8,
+              580.8
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "original": [
+          {
+            "id": 3245,
+            "starts": [
+              244.1,
+              244.2,
+              244.2
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "id": 3252,
+            "starts": [
+              342.3,
+              342.3,
+              342.3
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 3259,
+            "starts": [
+              438.4,
+              438.5,
+              438.5
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 3266,
+            "starts": [
+              534,
+              534,
+              534
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 3273,
+            "starts": [
+              622.5,
+              622.5,
+              622.5
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current"
+      ],
+      "observations": {
+        "original": [
+          {
+            "id": 1979,
+            "starts": [
+              240.3,
+              240.3,
+              240.3
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 1986,
+            "starts": [
+              339.2,
+              339.2,
+              339.2
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 1993,
+            "starts": [
+              426.7,
+              426.7,
+              426.7
+            ],
+            "durations": [
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "id": 2000,
+            "starts": [
+              526.9,
+              526.9,
+              526.9
+            ],
+            "durations": [
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "id": 2007,
+            "starts": [
+              625.4,
+              625.4,
+              625.4
+            ],
+            "durations": [
+              40,
+              40,
+              40
+            ]
+          }
+        ],
+        "current": [
+          {
+            "id": 8223,
+            "starts": [
+              242.1,
+              242.2,
+              242.2
+            ],
+            "durations": [
+              16,
+              16,
+              16
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              324.3,
+              324.4,
+              324.4
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              404.7,
+              404.8,
+              404.8
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              484.3,
+              484.4,
+              484.4
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": null,
+            "starts": [
+              563.1,
+              563.2,
+              563.2
+            ],
+            "durations": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
