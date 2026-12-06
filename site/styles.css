@@ -695,6 +695,8 @@ th.active.asc .sort-ind::after { content: "↑"; }
 /* Tooltip */
 .svg-tooltip {
   position: fixed;
+  inset: 0 auto auto 0;
+  width: max-content;
   z-index: 70;
   background: var(--bg-elevated-solid);
   color: var(--text);
@@ -704,7 +706,7 @@ th.active.asc .sort-ind::after { content: "↑"; }
   font-size: 0.77rem;
   pointer-events: none;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-  max-width: 290px;
+  max-width: min(290px, calc(100vw - 28px));
 }
 
 /* Footer */

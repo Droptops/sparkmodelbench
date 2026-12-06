@@ -43,8 +43,7 @@
   const VALID_SORT_KEYS = new Set(Object.keys(COLUMNS));
   const LOWER_IS_BETTER_SORTS = new Set(["replay_32k", "c4_wall", "engine", "fidelity_nll"]);
 
-  const state = {
-    data: null,
+  const defaultFilters = {
     tier: "all",
     model: "all",
     fidelity: "all",
@@ -53,6 +52,10 @@
     sortDir: "desc",
     showHistory: false,
     activeRunId: null,
+  };
+  const state = {
+    ...defaultFilters,
+    data: null,
     openCharts: new Set(),
     chartModeByModel: new Map(),
     colorMap: new Map(),
@@ -78,42 +81,28 @@
   }
 
   function resolveModelQuery(raw) {
-    if (!raw || !state.data) return { model: "all", search: "" };
-    const trimmed = raw.trim();
-    const low = trimmed.toLowerCase();
-    const slug = normSlug(trimmed);
-    if (!slug || low === "all") return { model: "all", search: "" };
-
-    const families = state.data.model_families || [];
-    // 1. Exact or punctuation-insensitive match on model_family (e.g. Qwen3.8-27B / qwen38-27b)
-    const exactFam = families.find((f) => f.toLowerCase() === low || normSlug(f) === slug);
-    if (exactFam) return { model: exactFam, search: "" };
-
-    // 2. Unique prefix match on model_family (e.g. ling -> Ling-3.2-air, not Inkling-2-Mini)
-    const prefFams = families.filter((f) => f.toLowerCase().startsWith(low) || normSlug(f).startsWith(slug));
-    if (prefFams.length === 1) return { model: prefFams[0], search: "" };
-
-    // 3. Unique substring match on model_family (e.g. 27b, flash-next)
-    const subFams = families.filter((f) => f.toLowerCase().includes(low) || normSlug(f).includes(slug));
-    if (subFams.length === 1) return { model: subFams[0], search: "" };
-
-    // 3. Exact or unique match on model_display (e.g. LingSante-3.2-air / lingsante)
-    const displays = [...new Set(state.data.runs.map((r) => r.model_display))];
-    const exactDisp = displays.find((d) => d.toLowerCase() === low || normSlug(d) === slug);
-    const subDisps = exactDisp
-      ? [exactDisp]
-      : displays.filter((d) => d.toLowerCase().includes(low) || normSlug(d).includes(slug));
-    if (subDisps.length === 1) {
-      const sample = state.data.runs.find((r) => r.model_display === subDisps[0]);
-      if (sample) {
-        return {
-          model: sample.model_family,
-          search: sample.model_display !== sample.model_family ? sample.model_display : "",
-        };
+    const query = raw?.trim() || "";
+    const lower = query.toLowerCase();
+    if (!query || lower === "all" || !state.data) return { model: "all", search: "" };
+    const slug = normSlug(query);
+    function match(names, allowPrefix) {
+      if (names.includes(query)) return query;
+      const exact = names.find(name => name.toLowerCase() === lower)
+        || (slug && names.find(name => normSlug(name) === slug));
+      if (exact) return exact;
+      const unique = matches => matches.length === 1 ? matches[0] : null;
+      if (allowPrefix) {
+        const prefix = unique(names.filter(name => name.toLowerCase().startsWith(lower) || (slug && normSlug(name).startsWith(slug))));
+        if (prefix) return prefix;
       }
+      return unique(names.filter(name => name.toLowerCase().includes(lower) || (slug && normSlug(name).includes(slug))));
     }
-
-    return { model: "all", search: trimmed };
+    const model = match(state.data.model_families || [], true);
+    if (model) return { model, search: "" };
+    const display = match([...new Set(state.data.runs.map(r => r.model_display))], false);
+    const run = display && state.data.runs.find(r => r.model_display === display);
+    if (run) return { model: run.model_family, search: display === run.model_family ? "" : display };
+    return { model: "all", search: slug ? query : "" };
   }
 
   function buildShareUrl(overrides = {}) {
@@ -130,13 +119,10 @@
     if (model && model !== "all") params.set("model", model);
     if (fidelity && fidelity !== "all") params.set("fidelity", fidelity);
     if (search && search.trim()) params.set("q", search.trim());
-    if (sortKey && sortKey !== "composite") {
-      params.set("sort", sortKey);
-      const defaultDir = LOWER_IS_BETTER_SORTS.has(sortKey) ? "asc" : "desc";
-      if (sortDir && sortDir !== defaultDir) params.set("dir", sortDir);
-    } else if (sortDir === "asc") {
-      params.set("sort", "composite");
-      params.set("dir", "asc");
+    const sort = sortKey || "composite";
+    if (sort !== "composite" || sortDir === "asc") {
+      params.set("sort", sort);
+      if (sortDir && sortDir !== (LOWER_IS_BETTER_SORTS.has(sort) ? "asc" : "desc")) params.set("dir", sortDir);
     }
     if (showHistory) params.set("history", "1");
     if (chartMode && chartMode !== "composite") {
@@ -149,30 +135,16 @@
     return qs ? `${base}?${qs}` : base;
   }
 
+  function findRun(id) {
+    return id && state.data?.runs.find(run => run.id === id);
+  }
+
   function updateDocumentTitle() {
-    if (state.activeRunId && state.data) {
-      const r = state.data.runs.find((x) => x.id === state.activeRunId);
-      if (r) {
-        document.title = `${r.engine_display} · ${r.model_display} · SparkModelBench`;
-        return;
-      }
-    }
-    if (state.model !== "all") {
-      document.title = `${state.model} · SparkModelBench`;
-      return;
-    }
-    if (state.search.trim()) {
-      document.title = `${state.search.trim()} · SparkModelBench`;
-      return;
-    }
-    if (state.tier !== "all" && state.data) {
-      const t = state.data.tiers.find((x) => x.id === state.tier);
-      if (t) {
-        document.title = `${t.label} · SparkModelBench`;
-        return;
-      }
-    }
-    document.title = BASE_TITLE;
+    const run = findRun(state.activeRunId);
+    const label = (run && `${run.engine_display} · ${run.model_display}`)
+      || (state.model !== "all" && state.model) || state.search.trim()
+      || (state.tier !== "all" && state.data?.tiers.find(t => t.id === state.tier)?.label);
+    document.title = label ? `${label} · SparkModelBench` : BASE_TITLE;
   }
 
   function syncUrl(push = false) {
@@ -187,19 +159,16 @@
     }
   }
 
-  function applyUrlParams() {
-    const params = new URLSearchParams(window.location.search);
-    state.tier = resolveTier(params.get("tier"));
-    state.model = "all";
-    state.search = "";
-    state.fidelity = "all";
-    state.sortKey = "composite";
-    state.sortDir = "desc";
-    state.showHistory = false;
-    state.activeRunId = null;
+  function resetFilters() {
+    Object.assign(state, defaultFilters);
     state.openCharts.clear();
     state.chartModeByModel.clear();
+  }
 
+  function applyUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    resetFilters();
+    state.tier = resolveTier(params.get("tier"));
     const rawModel = params.get("model") || params.get("family");
     if (rawModel) {
       const resolved = resolveModelQuery(rawModel);
@@ -294,8 +263,8 @@
   }
 
   function syncToolbarControls() {
-    renderTierTabs();
-    renderModelTabs();
+    renderTabs("tier");
+    renderTabs("model");
     const histBtn = $("historyToggle");
     if (histBtn && state.data) {
       const archived = state.data.runs.filter((r) => r.is_current_best === false).length;
@@ -392,21 +361,15 @@
   function assignColors(runs) {
     state.colorMap.clear();
     const compPalette = ["#34d399", "#a78bfa", "#fb7185", "#2dd4bf", "#818cf8"];
-    const byModel = new Map();
+    const nextColor = new Map();
     for (const r of runs) {
-      if (!byModel.has(r.model_family)) byModel.set(r.model_family, []);
-      byModel.get(r.model_family).push(r);
-    }
-    for (const list of byModel.values()) {
-      let idx = 0;
-      for (const r of list) {
-        if (r.engine_vendor === "Enntity" && !r.engine_display.includes("Strict")) {
-          state.colorMap.set(r.id, r.model_display.includes("LingSante") ? "#fb923c" : "#ff9f1c");
-        } else if (r.engine_vendor === "Enntity") {
-          state.colorMap.set(r.id, "#00e5ff");
-        } else {
-          state.colorMap.set(r.id, compPalette[idx++ % compPalette.length]);
-        }
+      if (r.engine_vendor === "Enntity") {
+        state.colorMap.set(r.id, r.engine_display.includes("Strict") ? "#00e5ff"
+          : r.model_display.includes("LingSante") ? "#fb923c" : "#ff9f1c");
+      } else {
+        const index = nextColor.get(r.model_family) || 0;
+        state.colorMap.set(r.id, compPalette[index % compPalette.length]);
+        nextColor.set(r.model_family, index + 1);
       }
     }
   }
@@ -469,43 +432,48 @@
     });
   }
 
-  function renderTierTabs() {
-    const tierTabs = $("tierTabs");
-    if (!tierTabs || !state.data) return;
-    const base = visibleBaseRuns();
-    const tierCounts = { all: base.length };
-    for (const r of base) {
-      tierCounts[r.tp_tier] = (tierCounts[r.tp_tier] || 0) + 1;
+  function renderTabs(key) {
+    const isTier = key === "tier";
+    const runs = visibleBaseRuns().filter(r => isTier || state.tier === "all" || r.tp_tier === state.tier);
+    const counts = new Map();
+    for (const r of runs) {
+      const id = isTier ? r.tp_tier : r.model_family;
+      counts.set(id, (counts.get(id) || 0) + 1);
     }
-
-    const tierItems = [{ id: "all", label: "All Tiers" }, ...state.data.tiers];
-    tierTabs.innerHTML = tierItems
-      .map((t) => {
-        const active = t.id === state.tier ? "tier-active" : "";
-        return `<button class="tab-btn ${active}" data-tier="${esc(t.id)}" role="tab" aria-selected="${t.id === state.tier}">
-          ${esc(t.label)} <span class="tab-count">${tierCounts[t.id] || 0}</span>
-        </button>`;
-      })
-      .join("");
+    counts.delete("all"); // Reserved for the aggregate tab in existing URLs.
+    const items = isTier ? state.data.tiers : Array.from(counts.keys(), id => ({ id, label: id }));
+    const all = { id: "all", label: isTier ? "All Tiers" : "All Models" };
+    $(key + "Tabs").innerHTML = [all, ...items].map(item => {
+      const selected = item.id === state[key];
+      const active = selected ? (isTier ? "tier-active" : "active") : "";
+      return `<button class="tab-btn ${active}" data-${key}="${esc(item.id)}" role="tab" aria-selected="${selected}">
+        ${esc(item.label)} <span class="tab-count">${item === all ? runs.length : counts.get(item.id) || 0}</span>
+      </button>`;
+    }).join("");
   }
 
   function initToolbar() {
-    const tierTabs = $("tierTabs");
-
-    tierTabs.addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
-      state.tier = btn.dataset.tier;
-      state.model = "all";
-      renderModelTabs();
-      tierTabs.querySelectorAll(".tab-btn").forEach((b) => {
-        const act = b.dataset.tier === state.tier;
-        b.classList.toggle("tier-active", act);
-        b.setAttribute("aria-selected", String(act));
+    for (const key of ["tier", "model"]) {
+      const tabs = $(key + "Tabs");
+      tabs.addEventListener("click", (e) => {
+        const button = e.target.closest(".tab-btn");
+        if (!button) return;
+        state[key] = button.dataset[key];
+        if (key === "tier") {
+          state.model = "all";
+          renderTabs("model");
+        } else if (state.model !== "all") {
+          state.openCharts.add(state.model);
+        }
+        for (const tab of tabs.querySelectorAll(".tab-btn")) {
+          const active = tab === button;
+          tab.classList.toggle(key === "tier" ? "tier-active" : "active", active);
+          tab.setAttribute("aria-selected", String(active));
+        }
+        syncUrl(true);
+        render();
       });
-      syncUrl(true);
-      render();
-    });
+    }
 
     const histBtn = $("historyToggle");
     if (histBtn) {
@@ -528,43 +496,6 @@
       syncUrl(false);
       render();
     });
-  }
-
-  function renderModelTabs() {
-    const modelTabs = $("modelTabs");
-    const scoped = visibleBaseRuns().filter((r) => state.tier === "all" || r.tp_tier === state.tier);
-    const counts = { all: scoped.length };
-    const order = [];
-    for (const r of scoped) {
-      if (!counts[r.model_family]) order.push(r.model_family);
-      counts[r.model_family] = (counts[r.model_family] || 0) + 1;
-    }
-    const items = ["all", ...order];
-    modelTabs.innerHTML = items
-      .map((m) => {
-        const label = m === "all" ? "All Models" : m;
-        const active = m === state.model ? "active" : "";
-        return `<button class="tab-btn ${active}" data-model="${esc(m)}" role="tab" aria-selected="${m === state.model}">
-          ${esc(label)} <span class="tab-count">${counts[m] || 0}</span>
-        </button>`;
-      })
-      .join("");
-
-    modelTabs.onclick = (e) => {
-      const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
-      state.model = btn.dataset.model;
-      if (state.model !== "all") {
-        state.openCharts.add(state.model);
-      }
-      modelTabs.querySelectorAll(".tab-btn").forEach((b) => {
-        const act = b.dataset.model === state.model;
-        b.classList.toggle("active", act);
-        b.setAttribute("aria-selected", String(act));
-      });
-      syncUrl(true);
-      render();
-    };
   }
 
   function renderPillarStack(pillars, cls = "mini-stack") {
@@ -791,6 +722,7 @@
     }
     const mode = state.chartModeByModel.get(model) || "composite";
     if (view.mode === mode) return;
+    hideTooltip();
     const panel = view.panel;
     const caption = panel.querySelector("[data-chart-caption]");
     const slot = panel.querySelector("[data-chart-svg]");
@@ -872,6 +804,7 @@
   }
 
   function render() {
+    hideTooltip();
     const root = $("leaderboardRoot");
     const runs = filteredRuns();
     if (!runs.length) {
@@ -912,7 +845,7 @@
     const target = e.target.closest("[data-id], [data-sort], [data-copy-model], [data-toggle-chart], [data-mode]");
     if (!target) return;
     const { id, sort, copyModel, toggleChart, mode } = target.dataset;
-    if (id) return openDrawer(state.data.runs.find((r) => r.id === id));
+    if (id) return openDrawer(findRun(id));
     if (copyModel) {
       return copyShareLink(buildShareUrl({ tier: "all", model: copyModel, search: "", runId: null,
         chart: state.chartModeByModel.get(copyModel) || "composite" }), target);
@@ -937,27 +870,24 @@
 
   /* ---------------- Per-Model SVG Charts ---------------- */
 
-  function showTooltip(e, html) {
+  let hoveredMark = null;
+  function showTooltip(e) {
+    const mark = e.target.closest(".chart-hit");
+    if (!mark) return;
     const tip = $("tooltip");
-    tip.innerHTML = html;
-    tip.hidden = false;
-    const pad = 14;
-    const x = Math.min(window.innerWidth - tip.offsetWidth - pad, e.clientX + pad);
-    const y = Math.min(window.innerHeight - tip.offsetHeight - pad, e.clientY + pad);
-    tip.style.left = `${Math.max(pad, x)}px`;
-    tip.style.top = `${Math.max(pad, y)}px`;
+    if (mark !== hoveredMark) {
+      tip.innerHTML = mark.dataset.tip;
+      tip.hidden = false;
+      hoveredMark = mark;
+    }
+    // Transform percentages resolve against the tooltip's own dimensions.
+    tip.style.transform = `translate(clamp(14px, ${e.clientX + 14}px, calc(100vw - 100% - 14px)),
+                                    clamp(14px, ${e.clientY + 14}px, calc(100vh - 100% - 14px)))`;
   }
 
   function hideTooltip() {
-    $("tooltip").hidden = true;
-  }
-
-  function bindTooltips(container) {
-    container.querySelectorAll(".chart-hit").forEach((el) => {
-      el.style.cursor = "pointer";
-      el.addEventListener("mousemove", (e) => showTooltip(e, el.dataset.tip));
-      el.addEventListener("mouseleave", hideTooltip);
-    });
+    if (hoveredMark) $("tooltip").hidden = true;
+    hoveredMark = null;
   }
 
   function drawModelChart(modelFamily, runs, panel) {
@@ -995,7 +925,6 @@
       caption.textContent = "Staggered C4 (4×16K cold arrivals, 1s apart) median wall time (seconds, lower is better)";
       renderC4Chart(slot, legend, runs);
     }
-    bindTooltips(slot);
   }
 
   function shortEngineLabel(r) {
@@ -1054,7 +983,7 @@
             : `<br><span style='color:var(--text-muted)'>Wall ${fmt(sub.c4_wall, 1)}/14 · Gap ${fmt(sub.c4_gap, 1)}/3 · Complete ${fmt(sub.c4_complete, 1)}/3</span>`;
         }
         const tip = `<strong>${esc(r.engine_display)}</strong> (${esc(r.fidelity)})<br>${p.label}: <span class='mono'>${fmt(val, 1)} / ${p.max}</span>${detail}<br>Total SparkIndex: <span class='mono'>${fmt(r.composite.total, 1)}</span>`;
-        bars += `<rect class="chart-hit" data-tip="${esc(tip)}" x="${cursorX.toFixed(1)}" y="${y0 + 7}" width="${Math.max(1.5, segW - 1.5).toFixed(1)}" height="16" rx="3" fill="${p.color}" opacity="0.92" />`;
+        bars += `<rect class="chart-hit" data-tip="${esc(tip)}" x="${cursorX.toFixed(1)}" y="${y0 + 7}" width="${Math.max(1.5, segW - 1.5).toFixed(1)}" height="16" rx="3" fill="${p.color}" opacity="0.92" style="cursor: pointer;" />`;
         cursorX += segW;
       });
 
@@ -1083,7 +1012,7 @@
         if (val == null) return;
         const barY = y0 + 4 + wi * 10;
         const barW = Math.max(2, scale(val));
-        bars += `<rect class="chart-hit" data-tip="${esc(`<strong>${esc(r.engine_display)}</strong><br>${wl.label}: <span class='mono'>${fmt(val, 2)} tok/s</span>`)}" x="${left}" y="${barY}" width="${barW}" height="8" rx="3" fill="${wl.color}" opacity="0.92" />`;
+        bars += `<rect class="chart-hit" data-tip="${esc(`<strong>${esc(r.engine_display)}</strong><br>${wl.label}: <span class='mono'>${fmt(val, 2)} tok/s</span>`)}" x="${left}" y="${barY}" width="${barW}" height="8" rx="3" fill="${wl.color}" opacity="0.92" style="cursor: pointer;" />`;
         if (wi === 1) {
           bars += `<text x="${left + barW + 6}" y="${barY + 7}" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">${fmt(val, 1)}</text>`;
         }
@@ -1136,7 +1065,7 @@
       svg += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.92" />`;
       pts.forEach((p) => {
         const tip = `<strong>${esc(r.engine_display)}</strong> (${esc(r.fidelity)})<br>${p.label}: <span class='mono'>${fmt(p.v, 1)} ${cfg.unit}</span>`;
-        svg += `<circle class="chart-hit" data-tip="${esc(tip)}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="${c}" stroke="var(--bg-elevated-solid)" stroke-width="2" />`;
+        svg += `<circle class="chart-hit" data-tip="${esc(tip)}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="${c}" stroke="var(--bg-elevated-solid)" stroke-width="2" style="cursor: pointer;" />`;
       });
     });
 
@@ -1158,7 +1087,7 @@
       const barW = Math.max(4, scale(wall));
 
       const tip = `<strong>${esc(r.engine_display)}</strong><br>Median wall: <span class='mono'>${fmt(wall, 2)} s</span><br>Max visible gap: <span class='mono'>${fmt(gap, 2)} s</span>${inc ? "<br><em>Incomplete visible stream</em>" : ""}`;
-      return `<rect class="chart-hit" data-tip="${esc(tip)}" x="${left}" y="${y0 + 6}" width="${barW}" height="18" rx="4" fill="${c}" opacity="${inc ? "0.55" : "0.9"}" />` +
+      return `<rect class="chart-hit" data-tip="${esc(tip)}" x="${left}" y="${y0 + 6}" width="${barW}" height="18" rx="4" fill="${c}" opacity="${inc ? "0.55" : "0.9"}" style="cursor: pointer;" />` +
         `<text x="${left + barW + 8}" y="${y0 + 19}" fill="var(--text-muted)" font-size="11" font-family="var(--font-mono)">${fmt(wall, 2)}s${inc ? "*" : ""} <tspan fill="var(--text-dim)">(gap ${fmt(gap, 2)}s)</tspan></text>`;
     });
     legend.innerHTML = `<span class="legend-item">Lower is better · 4×16K cold arrivals staggered 1s apart</span>`;
@@ -1231,7 +1160,7 @@
     }
 
     if (r.is_current_best === false && r.superseded_by) {
-      const best = state.data.runs.find((x) => x.id === r.superseded_by);
+      const best = findRun(r.superseded_by);
       if (best) {
         sections.push(`<div class="superseded-banner">
           <span><strong>Historical measurement</strong> — superseded on the main list by <strong>${esc(best.engine_display)}</strong> (${fmt(best.composite?.total, 1)}).</span>
@@ -1495,7 +1424,10 @@
 
   async function boot() {
     initTheme();
-    $("leaderboardRoot").addEventListener("click", handleLeaderboardClick);
+    const leaderboard = $("leaderboardRoot");
+    leaderboard.addEventListener("click", handleLeaderboardClick);
+    leaderboard.addEventListener("mousemove", showTooltip);
+    leaderboard.addEventListener("mouseout", hideTooltip);
     $("drawerClose").addEventListener("click", () => closeDrawer(true));
     $("drawerBackdrop").addEventListener("click", () => closeDrawer(true));
     $("openAboutBtn").addEventListener("click", () => openAboutModal(false));
@@ -1508,15 +1440,7 @@
       brandLink.addEventListener("click", (e) => {
         if (!state.data) return;
         e.preventDefault();
-        state.tier = "all";
-        state.model = "all";
-        state.fidelity = "all";
-        state.search = "";
-        state.sortKey = "composite";
-        state.sortDir = "desc";
-        state.showHistory = false;
-        state.openCharts.clear();
-        state.chartModeByModel.clear();
+        resetFilters();
         closeDrawer(false);
         syncToolbarControls();
         syncUrl(true);
@@ -1540,7 +1464,7 @@
         applyUrlParams();
         syncToolbarControls();
         render();
-        const target = state.activeRunId && state.data.runs.find((r) => r.id === state.activeRunId);
+        const target = findRun(state.activeRunId);
         if (target) openDrawer(target, false);
         else closeDrawer(false);
       }

@@ -17,6 +17,28 @@ async function readDrawers(page) {
   }));
 }
 
+async function checkTooltipMovement(page) {
+  const samples = await page.evaluate(() => {
+    const mark = document.querySelector('.chart-hit');
+    const tip = document.getElementById('tooltip');
+    let first;
+    return Array.from({ length: 32 }, (_, i) => {
+      const x = (i * 173) % (innerWidth + 1);
+      const y = i % 2 ? innerHeight - 1 : (i * 97) % innerHeight;
+      mark.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: y }));
+      first ||= tip.firstElementChild;
+      const box = tip.getBoundingClientRect();
+      return { same: tip.firstElementChild === first, visible: !tip.hidden,
+        dx: box.x - Math.max(14, Math.min(x + 14, innerWidth - box.width - 14)),
+        dy: box.y - Math.max(14, Math.min(y + 14, innerHeight - box.height - 14)) };
+    });
+  });
+  for (const s of samples) {
+    assert.ok(s.same && s.visible, 'moving within one chart mark preserves tooltip content');
+    assert.ok(Math.abs(s.dx) < 1 && Math.abs(s.dy) < 1, 'tooltip follows pointer and stays inside viewport');
+  }
+}
+
 // Compare identical rows under the table-width fix and today's styles. The
 // reference adapts to available fonts and to new or unusually long names.
 async function checkTableLayout(page, url) {
@@ -147,6 +169,10 @@ async function checkTableLayout(page, url) {
     assert.equal(await page.locator('[data-chart-svg]').innerHTML(), firstChart);
     await page.locator('.chart-hit').first().hover();
     assert.ok(await page.locator('#tooltip').isVisible(), 'restored charts retain working tooltips');
+    await checkTooltipMovement(page);
+    await page.evaluate(() => document.querySelector('#historyToggle').click());
+    assert.ok(await page.locator('#tooltip').isHidden(), 'changing membership hides a detached mark');
+    await page.locator('#historyToggle').click();
     const count = await page.locator('tr[data-id]').count();
     await page.locator('#historyToggle').click();
     assert.ok(await page.locator('tr[data-id]').count() > count);
@@ -193,6 +219,20 @@ async function checkTableLayout(page, url) {
       await page.goto(harness.url + '/?' + new URLSearchParams({ run: probe.id }));
       const bucket = page.locator('#detailDrawer').getByRole('cell', { name: /^Short mixed/ });
       assert.equal(await bucket.innerText(), expected, `corpus ${digest}`);
+    }
+    const families = ['constructor', '__proto__', 'toString', '10', '2', 'A-4', 'A4', 'β', '星河'];
+    fixture.model_families = families;
+    fixture.runs.forEach((r, i) => { r.model_family = families[i % families.length]; });
+    await page.goto(harness.url + '/?chart=0');
+    await page.waitForSelector('tr[data-id]');
+    for (const history of [false, true]) {
+      if (history) await page.locator('#historyToggle').click();
+      const visible = fixture.runs.filter(r => history || r.is_current_best !== false);
+      const expected = new Map([['all', visible.length]]);
+      for (const run of visible) expected.set(run.model_family, (expected.get(run.model_family) || 0) + 1);
+      const tabs = await page.locator('#modelTabs [data-model]').evaluateAll(items =>
+        items.map(t => [t.dataset.model, Number(t.querySelector('.tab-count').textContent)]));
+      assert.deepEqual(tabs, [...expected], 'all visible families have accurate counts in first-seen order');
     }
     await page.unroute('**/data/leaderboard.json');
     await checkTableLayout(page, harness.url);

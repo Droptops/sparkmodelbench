@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { execFileSync } = require('node:child_process');
 
 const seed = Number(process.env.FRONTEND_TEST_SEED || 0x5a17c0de) >>> 0;
 function property(count, check) {
@@ -19,7 +20,9 @@ function property(count, check) {
 
 function app() {
   const filename = path.join(__dirname, '../site/app.js');
-  const source = fs.readFileSync(filename, 'utf8');
+  const source = process.env.FRONTEND_APP_REF ? execFileSync('git',
+    ['show', process.env.FRONTEND_APP_REF + ':site/app.js'], { cwd: path.join(__dirname, '..'), encoding: 'utf8' })
+    : fs.readFileSync(filename, 'utf8');
   assert.match(source, /\n  boot\(\);\s*\}\)\(\);\s*$/);
   const context = vm.createContext({
     URLSearchParams, console,
@@ -30,6 +33,7 @@ function app() {
     state, buildShareUrl, applyUrlParams, resolveModelQuery, resolveTier,
     visibleBaseRuns, filteredRuns, packageHistoryFor, sortRuns, getSortValue,
     fmt, fmtInt, esc, drawModelChart, VALID_SORT_KEYS, VALID_FIDELITIES, VALID_CHART_MODES,
+    drawModelTabs: typeof renderTabs === "function" ? () => renderTabs("model") : renderModelTabs,
   };`), context, { filename });
   context.app.state.data = JSON.parse(fs.readFileSync(path.join(__dirname, '../site/data/leaderboard.json')));
   return { ...context.app, window: context.window, document: context.document };
@@ -133,6 +137,45 @@ test('exact and punctuation-insensitive family links resolve and incompatible ti
       assert.ok(a.filteredRuns().length > 0, `${family}/${tier.id}`);
     }
   }
+});
+
+test('literal family links round-trip even when another name has the same slug', () => {
+  const a = app();
+  property(180, ({ i, pick }) => {
+    const first = 'A-' + i;
+    const names = [first, 'A' + i, 'a' + i, pick(['星河', 'β', '★', '機械']), 'constructor', '__proto__'];
+    a.state.data.model_families = names;
+    a.state.data.runs = names.map(model_family => ({ model_family, model_display: model_family, tp_tier: 'tp1' }));
+    for (const model of names) {
+      const url = a.buildShareUrl({ model, tier: 'all', search: '', chart: '0' });
+      a.window.location = new URL(url);
+      a.applyUrlParams();
+      assert.equal(a.state.model, model);
+      assert.deepEqual(Array.from(a.filteredRuns(), r => r.model_family), [model]);
+    }
+  });
+});
+
+test('model tabs count eligible rows in first-seen order for every family key', () => {
+  const a = app(), container = {};
+  a.document.getElementById = () => container;
+  property(200, ({ random, pick }) => {
+    const names = ['constructor', '__proto__', 'toString', '2', '10', 'Model A', '星河'];
+    const runs = Array.from({ length: Math.floor(random() * 28) }, () => ({
+      model_family: pick(names), tp_tier: pick(['one', 'two']), is_current_best: pick([true, false]),
+    }));
+    a.state.data.runs = runs;
+    a.state.tier = pick(['all', 'one', 'two']);
+    a.state.showHistory = pick([true, false]);
+    a.drawModelTabs();
+    const visible = runs.filter(r => (a.state.showHistory || r.is_current_best) &&
+      (a.state.tier === 'all' || r.tp_tier === a.state.tier));
+    const families = [...new Set(visible.map(r => r.model_family))];
+    const expected = [['all', visible.length], ...families.map(f => [f, visible.filter(r => r.model_family === f).length])];
+    const actual = Array.from(container.innerHTML.matchAll(/data-model="([^"]+)"[^>]*>[^<]*<span class="tab-count">(\d+)</g),
+      ([, name, count]) => [name, Number(count)]);
+    assert.deepEqual(actual, expected);
+  });
 });
 
 test('sorting is nonmutating, stable, idempotent, monotone and null-last', () => {
