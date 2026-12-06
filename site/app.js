@@ -109,14 +109,10 @@
     const { tier = state.tier, model = state.model, fidelity = state.fidelity, search = state.search,
       sortKey = state.sortKey, sortDir = state.sortDir, showHistory = state.showHistory,
       runId = state.activeRunId } = overrides;
-    let chartMode = overrides.chart;
-    if (chartMode === undefined && model !== "all") {
-      chartMode = state.openCharts.has(model) ? state.chartModeByModel.get(model) || "composite" : "0";
-    }
-
     const params = new URLSearchParams();
     if (tier && tier !== "all") params.set("tier", tier);
-    if (model && model !== "all") params.set("model", model);
+    // A bare run link selects its family. Preserve an explicitly aggregate table under the drawer.
+    if (model && (model !== "all" || runId)) params.set("model", model);
     if (fidelity && fidelity !== "all") params.set("fidelity", fidelity);
     if (search && search.trim()) params.set("q", search.trim());
     const sort = sortKey || "composite";
@@ -125,9 +121,21 @@
       if (sortDir && sortDir !== (LOWER_IS_BETTER_SORTS.has(sort) ? "asc" : "desc")) params.set("dir", sortDir);
     }
     if (showHistory) params.set("history", "1");
-    if (chartMode && chartMode !== "composite") {
-      params.set("chart", chartMode);
+    const modeFor = family => state.chartModeByModel.get(family) || "composite";
+    let chart = overrides.chart;
+    if (chart === undefined) {
+      if (model !== "all") chart = state.openCharts.has(model) ? modeFor(model) : "0";
+      else if (state.openCharts.size) {
+        const families = state.data?.model_families || [];
+        const open = families.filter(family => state.openCharts.has(family)).sort();
+        if (open.length) {
+          const firstMode = modeFor(open[0]);
+          if (open.length === families.length && open.every(family => modeFor(family) === firstMode)) chart = firstMode;
+          else for (const family of open) params.append("panel", modeFor(family) + ":" + family);
+        }
+      }
     }
+    if (chart && (model === "all" || chart !== "composite")) params.set("chart", chart);
     if (runId) params.set("run", runId);
 
     const qs = params.toString();
@@ -200,10 +208,9 @@
     }
 
     // If a specific run is requested, ensure it isn't hidden by mismatched tier/model
-    const rawRun = (params.get("run") || "").trim();
-    const matchedRun = rawRun
-      ? state.data.runs.find((r) => r.id.toLowerCase() === rawRun.toLowerCase())
-      : null;
+    const rawRun = params.get("run") || "";
+    const foldedRun = rawRun.trim().toLowerCase();
+    const matchedRun = findRun(rawRun) || (foldedRun && state.data.runs.find(r => r.id.toLowerCase() === foldedRun));
     if (matchedRun) {
       state.activeRunId = matchedRun.id;
       if (!rawModel) state.model = matchedRun.model_family;
@@ -227,11 +234,19 @@
           state.chartModeByModel.set(state.model, rawChart);
         }
       }
-    } else if (VALID_CHART_MODES.has(rawChart)) {
-      for (const fam of state.data.model_families || []) {
-        state.openCharts.add(fam);
-        state.chartModeByModel.set(fam, rawChart);
+    } else {
+      const families = state.data.model_families || [];
+      const modes = state.chartModeByModel;
+      if (VALID_CHART_MODES.has(rawChart)) for (const family of families) modes.set(family, rawChart);
+      for (const panel of params.getAll("panel")) {
+        const colon = panel.indexOf(":");
+        if (colon < 0) continue;
+        const mode = panel.slice(0, colon), family = panel.slice(colon + 1);
+        if (!families.includes(family)) continue;
+        if (mode === "0") modes.delete(family);
+        else if (VALID_CHART_MODES.has(mode)) modes.set(family, mode);
       }
+      for (const family of modes.keys()) state.openCharts.add(family);
     }
 
     updateDocumentTitle();
@@ -745,16 +760,33 @@
   const tierViews = new WeakMap();
 
   function placeChildren(parent, children, start = 0) {
-    const keep = new Set(children);
-    for (let i = parent.children.length - 1; i >= start; i--) {
-      const old = parent.children[i];
-      if (!keep.has(old)) old.remove();
+    const index = new Map(children.map((child, i) => [child, i]));
+    const existing = Array.from(parent.children).slice(start);
+    // Retain a longest subsequence already in the requested order. Each other
+    // target needs exactly one insertion or move. Prefix elements stay put.
+    const tails = [], previous = new Map();
+    for (const child of existing) {
+      if (!index.has(child)) {
+        child.remove();
+        continue;
+      }
+      const desired = index.get(child);
+      let lo = 0, hi = tails.length;
+      while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (index.get(tails[mid]) < desired) lo = mid + 1;
+        else hi = mid;
+      }
+      previous.set(child, tails[lo - 1]);
+      tails[lo] = child;
     }
-    let next = parent.children[start] || null;
-    for (const child of children) {
-      if (child === next) next = next.nextElementSibling;
+    let stable = tails.at(-1), next = null;
+    for (let i = children.length - 1; i >= 0; i--) {
+      const child = children[i];
+      if (child === stable) stable = previous.get(child);
       else if (child.parentNode === parent && parent.moveBefore) parent.moveBefore(child, next);
       else parent.insertBefore(child, next);
+      next = child;
     }
   }
 
@@ -865,7 +897,7 @@
     for (const button of $("leaderboardRoot").querySelectorAll("[data-toggle-chart]")) {
       if (button.dataset.toggleChart === model) updateChart(button);
     }
-    if (toggleChart || state.model === model) syncUrl(false);
+    syncUrl(false);
   }
 
   /* ---------------- Per-Model SVG Charts ---------------- */
@@ -1109,14 +1141,29 @@
       return values.map((value) => `<td class="num">${esc(value)}</td>`).join("");
     }
 
+    function addSection(title, content) {
+      sections.push(`<div class="drawer-section"><h3>${title}</h3>${content}</div>`);
+    }
+
     function addTable(title, headers, rows) {
-      sections.push(`<div class="drawer-section">
-        <h3>${title}</h3>
-        <table class="sub-table">
-          <thead><tr>${headers}</tr></thead>
-          <tbody>${rows.join("")}</tbody>
-        </table>
-      </div>`);
+      addSection(title, `<table class="sub-table"><thead><tr>${headers}</tr></thead>
+        <tbody>${rows.join("")}</tbody></table>`);
+    }
+
+    function badgeCell(tone, label) {
+      return `<td><span class="badge badge-${tone}">${esc(label)}</span></td>`;
+    }
+
+    function mutedCells(count, label) {
+      return `<td colspan="${count}" style="color:var(--text-dim)">${esc(label)}</td>`;
+    }
+
+    function depthRows(records, remainingColumns, render) {
+      return Object.keys(records).sort((a, b) => Number(a) - Number(b)).map((key) => {
+        const record = records[key];
+        const cells = record.skip ? mutedCells(remainingColumns, `Skipped: ${record.skip}`) : render(record);
+        return `<tr>${numberCells(fmtInt(key))}${cells}</tr>`;
+      });
     }
 
     const sub = r.composite.subscores || {};
@@ -1159,23 +1206,20 @@
       </div>`);
     }
 
-    if (r.is_current_best === false && r.superseded_by) {
-      const best = findRun(r.superseded_by);
-      if (best) {
-        sections.push(`<div class="superseded-banner">
-          <span><strong>Historical measurement</strong> — superseded on the main list by <strong>${esc(best.engine_display)}</strong> (${fmt(best.composite?.total, 1)}).</span>
-          <button class="btn btn-ghost" data-open-run="${esc(best.id)}" type="button">View current best →</button>
-        </div>`);
-      }
+    const best = r.is_current_best === false && findRun(r.superseded_by);
+    if (best) {
+      sections.push(`<div class="superseded-banner">
+        <span><strong>Historical measurement</strong> — superseded on the main list by <strong>${esc(best.engine_display)}</strong> (${fmt(best.composite?.total, 1)}).</span>
+        <button class="btn btn-ghost" data-open-run="${esc(best.id)}" type="button">View current best →</button>
+      </div>`);
     }
 
     const links = [
-      `<button id="drawerCopyLink" class="btn btn-ghost share-link-btn" type="button">Copy Run Link ↗</button>`,
-    ];
-    if (r.card_url) links.push(`<a class="btn btn-ghost" href="${esc(r.card_url)}" target="_blank" rel="noopener">View Scorecard (CARD.md) ↗</a>`);
-    if (r.source_url) links.push(`<a class="btn btn-ghost" href="${esc(r.source_url)}" target="_blank" rel="noopener">Source Repo &amp; Receipts ↗</a>`);
-    links.push(`<a class="btn btn-ghost" href="https://github.com/Enntity/sparkmodelbench/tree/main/leaderboard/runs/${esc(r.id)}" target="_blank" rel="noopener">Raw result.json ↗</a>`);
-    sections.push(`<div class="drawer-links">${links.join("")}</div>`);
+      [r.card_url, "View Scorecard (CARD.md)"], [r.source_url, "Source Repo & Receipts"],
+      [`https://github.com/Enntity/sparkmodelbench/tree/main/leaderboard/runs/${r.id ?? ""}`, "Raw result.json"],
+    ].filter(([url]) => url).map(([url, label]) =>
+      `<a class="btn btn-ghost" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`);
+    sections.push(`<div class="drawer-links"><button id="drawerCopyLink" class="btn btn-ghost share-link-btn" type="button">Copy Run Link ↗</button>${links.join("")}</div>`);
 
     const pkgRuns = packageHistoryFor(r);
     if (pkgRuns.length > 1) {
@@ -1185,16 +1229,15 @@
         pkgRuns.map((pr) => {
           const isThis = pr.id === r.id;
           const isBest = pr.is_current_best !== false;
-          const stBadge = isBest
-            ? `<span class="badge badge-pass">${isThis ? "Current · Viewing" : "Current best"}</span>`
-            : `<span class="badge ${isThis ? "badge-history" : "badge-archived"}">${isThis ? "Viewing" : "Historical"}</span>`;
+          const status = isBest ? badgeCell("pass", isThis ? "Current · Viewing" : "Current best")
+            : badgeCell(isThis ? "history" : "archived", isThis ? "Viewing" : "Historical");
           return `<tr class="history-row-clickable ${isThis ? "history-row-current" : ""}" data-open-run="${esc(pr.id)}">
             <td class="mono">${esc(pr.date)}</td>
             <td>${esc(pr.engine_display)}</td>
             <td class="num mono">${fmt(pr.composite?.total, 1)}</td>
             ${numberCells(`${pr.metrics.quality.passed}/${pr.metrics.quality.total}`,
               fmt(pr.metrics.decode.code?.tokens_s, 1), fmt(pr.metrics.concurrency["8"]?.aggregate_tokens_s, 1))}
-            <td>${stBadge}</td>
+            ${status}
           </tr>`;
         })
       );
@@ -1206,65 +1249,46 @@
         '<th>Task</th><th>Passed</th><th>Finished</th><th class="num">Seconds</th><th class="num">Output tokens</th>',
         m.quality.tasks.map((t) => `<tr>
           <td class="mono">${esc(t.task)}</td>
-          <td><span class="badge ${t.passed ? "badge-pass" : "badge-fail"}">${t.passed ? "Pass" : "Fail"}</span></td>
+          ${badgeCell(t.passed ? "pass" : "fail", t.passed ? "Pass" : "Fail")}
           <td>${t.finished ? "Yes" : esc(t.failure || "No")}</td>
           ${numberCells(fmt(t.wall_s, 2), fmtInt(t.tokens))}
         </tr>`)
       );
     }
 
-    if (m.needles && m.needles.depths) {
-      const nKeys = Object.keys(m.needles.depths).sort((a, b) => Number(a) - Number(b));
+    if (m.needles?.depths) {
       addTable(
         `Long-Context 2-Hop Needles (${m.needles.passed}/${m.needles.total} passed · ${fmt(m.needles.wall_s, 1)} s)`,
         '<th class="num">Target Depth</th><th class="num">Prompt Tokens</th><th>Passed</th><th class="num">Seconds</th>',
-        nKeys.map((k) => {
-          const d = m.needles.depths[k];
-          if (d.skip) {
-            return `<tr><td class="num">${fmtInt(k)}</td><td colspan="3" style="color:var(--text-dim)">Skipped: ${esc(d.skip)}</td></tr>`;
-          }
-          const cls = d.passed === d.total ? "badge-pass" : d.passed > 0 ? "badge-partial" : "badge-fail";
-          return `<tr>
-            ${numberCells(fmtInt(k), fmtInt(d.prompt_tokens_median))}
-            <td><span class="badge ${cls}">${d.passed}/${d.total}</span></td>
-            <td class="num">${fmt(d.wall_s, 1)}</td>
-          </tr>`;
+        depthRows(m.needles.depths, 3, (d) => {
+          const tone = d.passed === d.total ? "pass" : d.passed > 0 ? "partial" : "fail";
+          return numberCells(fmtInt(d.prompt_tokens_median)) +
+            badgeCell(tone, `${d.passed}/${d.total}`) + numberCells(fmt(d.wall_s, 1));
         })
       );
     }
 
-    if (m.fidelity) {
-      const f = m.fidelity;
-      if (f.supported) {
-        const shortChunks = SHORT_CORPUS_CHUNKS.get(f.corpus_sha256);
-        const lRow = f.long_32k_status === "verified"
-          ? `<tr>
-              <td>Long 32K (codebase)</td>
-              ${numberCells(fmtInt(f.long_32k_tokens), fmt(f.long_32k_nll, 4),
-                fmt(f.long_32k_ppl, 3), fmtSigned(f.long_32k_delta_nll, 4))}
-              <td><span class="badge badge-pass">Verified</span></td>
-            </tr>`
-          : `<tr>
-              <td>Long 32K (codebase)</td>
-              <td colspan="4" style="color:var(--text-dim)">${esc(f.long_32k_note || f.long_32k_status)}</td>
-              <td><span class="badge badge-partial">${esc(f.long_32k_status)}</span></td>
-            </tr>`;
-        addTable(
-          `Distribution Fidelity · Prompt Logprobs (API: <code>${esc(f.api_mode)}</code> · corpus <code>${esc(f.corpus_sha256)}</code>)`,
-          '<th>Bucket</th><th class="num">Scored Tokens</th><th class="num">Mean NLL</th><th class="num">PPL</th><th class="num">ΔNLL vs Ref</th><th>Status</th>',
-          [`<tr>
-            <td>Short mixed${shortChunks ? ` (${shortChunks} chunks)` : ""}</td>
-            ${numberCells(fmtInt(f.short_tokens), fmt(f.short_nll, 4),
-              fmt(f.short_ppl, 3), fmtSigned(f.short_delta_nll, 4))}
-            <td><span class="badge badge-pass">${f.short_non_finite ? `${f.short_non_finite} NaN` : "Verified"}</span></td>
-          </tr>`, lRow]
-        );
-      } else {
-        sections.push(`<div class="drawer-section">
-          <h3>Distribution Fidelity · Prompt Logprobs</h3>
-          <div class="note-box">Prompt logprobs unavailable on this endpoint (45% conservative credit applied): <code>${esc(f.reason || "unsupported")}</code></div>
-        </div>`);
+    const f = m.fidelity;
+    if (f?.supported) {
+      const shortChunks = SHORT_CORPUS_CHUNKS.get(f.corpus_sha256);
+      const longVerified = f.long_32k_status === "verified";
+      function bucketRow(key, label, verified, status) {
+        const measurements = verified
+          ? numberCells(fmtInt(f[`${key}_tokens`]), fmt(f[`${key}_nll`], 4),
+                        fmt(f[`${key}_ppl`], 3), fmtSigned(f[`${key}_delta_nll`], 4))
+          : mutedCells(4, f.long_32k_note || status);
+        return `<tr><td>${label}</td>${measurements}${badgeCell(verified ? "pass" : "partial", status)}</tr>`;
       }
+      addTable(
+        `Distribution Fidelity · Prompt Logprobs (API: <code>${esc(f.api_mode)}</code> · corpus <code>${esc(f.corpus_sha256)}</code>)`,
+        '<th>Bucket</th><th class="num">Scored Tokens</th><th class="num">Mean NLL</th><th class="num">PPL</th><th class="num">ΔNLL vs Ref</th><th>Status</th>',
+        [bucketRow("short", `Short mixed${shortChunks ? ` (${shortChunks} chunks)` : ""}`, true,
+                   f.short_non_finite ? `${f.short_non_finite} NaN` : "Verified"),
+         bucketRow("long_32k", "Long 32K (codebase)", longVerified, longVerified ? "Verified" : f.long_32k_status)]
+      );
+    } else if (f) {
+      addSection("Distribution Fidelity · Prompt Logprobs",
+        `<div class="note-box">Prompt logprobs unavailable on this endpoint (45% conservative credit applied): <code>${esc(f.reason || "unsupported")}</code></div>`);
     }
 
     const decRows = ["code", "prose", "structured"].filter((k) => m.decode[k]);
@@ -1283,28 +1307,17 @@
       );
     }
 
-    const pfKeys = Object.keys(m.prefill).sort((a, b) => Number(a) - Number(b));
-    if (pfKeys.length) {
+    if (Object.keys(m.prefill).length) {
       addTable(
         "RigMark Prefill (Cold vs Immediate Replay)",
         '<th class="num">Prompt</th><th class="num">Cold TTFT (s)</th><th class="num">Cold tok/s</th><th class="num">Replay TTFT (s)</th><th class="num">Replay tok/s</th><th>Cold cache</th>',
-        pfKeys.map((k) => {
-          const p = m.prefill[k];
-          if (p.skip) {
-            return `<tr><td class="num">${fmtInt(k)}</td><td colspan="5" style="color:var(--text-dim)">Skipped: ${esc(p.skip)}</td></tr>`;
-          }
-          return `<tr>
-            ${numberCells(fmtInt(k), fmt(p.cold_ttft_s, 2), fmt(p.cold_tokens_s, 1),
-              fmt(p.replay_ttft_s, 3), fmtInt(p.replay_tokens_s))}
-            <td>${p.cold_cache_verified ? `<span class="badge-verified-sm">0 cached ✓</span>` : `<span class="badge badge-partial">unverified</span>`}</td>
-          </tr>`;
-        })
+        depthRows(m.prefill, 5, (p) => numberCells(fmt(p.cold_ttft_s, 2), fmt(p.cold_tokens_s, 1),
+          fmt(p.replay_ttft_s, 3), fmtInt(p.replay_tokens_s)) + (p.cold_cache_verified
+          ? '<td><span class="badge-verified-sm">0 cached ✓</span></td>' : badgeCell("partial", "unverified")))
       );
     } else if (r.errors?.prefill) {
-      sections.push(`<div class="drawer-section">
-        <h3>RigMark Prefill</h3>
-        <div class="note-box">Harness error on prefill lane: <code>${esc(r.errors.prefill)}</code></div>
-      </div>`);
+      addSection("RigMark Prefill",
+        `<div class="note-box">Harness error on prefill lane: <code>${esc(r.errors.prefill)}</code></div>`);
     }
 
     if (m.c4?.rounds?.length) {
@@ -1316,7 +1329,7 @@
           <td class="num">${fmt(rd.wall_s, 2)}</td>
           <td class="mono">${rd.ttfts_s.map((t) => fmt(t, 2)).join(", ")}</td>
           <td class="num">${fmt(rd.max_gap_s, 2)}</td>
-          <td><span class="badge ${rd.complete ? "badge-pass" : "badge-partial"}">${rd.complete ? "4/4" : "Partial"}</span></td>
+          ${badgeCell(rd.complete ? "pass" : "partial", rd.complete ? "4/4" : "Partial")}
         </tr>`)
       );
     }
@@ -1348,18 +1361,10 @@
       ["Scheduler / Profile", app.scheduler, true],
     ].filter(([, v]) => v);
 
-    sections.push(`<div class="drawer-section">
-      <h3>Hardware &amp; Serving Stack Disclosure</h3>
-      <div class="meta-grid">
-        ${metaFields
-          .map(
-            ([k, v, full]) => `<div class="meta-item ${full ? "full" : ""}">
-          <div class="meta-k">${esc(k)}</div>
-          <div class="meta-v">${esc(v)}</div>
-        </div>`
-          )
-          .join("")}
-      </div>
+    addSection("Hardware &amp; Serving Stack Disclosure", `<div class="meta-grid">
+      ${metaFields.map(([label, value, full]) => `<div class="meta-item ${full ? "full" : ""}">
+        <div class="meta-k">${esc(label)}</div><div class="meta-v">${esc(value)}</div>
+      </div>`).join("")}
     </div>`);
 
     $("drawerBody").innerHTML = sections.join("");

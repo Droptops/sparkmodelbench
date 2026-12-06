@@ -136,6 +136,62 @@ test('unknown URL values normalize idempotently and stale state is cleared', () 
   });
 });
 
+test('aggregate chart URLs round-trip exact open families and modes in a stable order', () => {
+  const a = app(), modes = [...a.VALID_CHART_MODES];
+  property(300, ({ i, pick }) => {
+    const families = ['name:' + i, 'A:B&+ ?#', '機械', 'constructor', '__proto__'];
+    a.state.data.model_families = i % 2 ? families : [...families].reverse();
+    a.state.openCharts.clear();
+    a.state.chartModeByModel.clear();
+    const common = pick(modes);
+    const expected = [];
+    for (const family of families) {
+      const mode = [null, 'composite', common, pick([null, ...modes])][i % 4];
+      if (mode) {
+        a.state.openCharts.add(family);
+        a.state.chartModeByModel.set(family, mode);
+        expected.push([family, mode]);
+      }
+    }
+    const url = new URL(a.buildShareUrl());
+    const ordered = [...expected].sort(([a], [b]) => a < b ? -1 : 1);
+    const uniform = expected.length === families.length && expected.every(([, mode]) => mode === expected[0][1]);
+    assert.equal(url.searchParams.get('chart'), uniform ? expected[0][1] : null);
+    assert.deepEqual(url.searchParams.getAll('panel'), uniform ? [] : ordered.map(([name, mode]) => mode + ':' + name));
+    a.window.location = url;
+    a.applyUrlParams();
+    assert.deepEqual([...a.state.openCharts].sort(), ordered.map(([family]) => family));
+    for (const [family, mode] of expected) assert.equal(a.state.chartModeByModel.get(family), mode);
+    assert.equal(a.buildShareUrl(), url.href);
+  });
+  const params = new URLSearchParams({ chart: 'prefill' });
+  for (const value of ['invalid', 'decode:unknown', 'c4:機械', '0:機械', 'unknown:constructor']) params.append('panel', value);
+  a.window.location.search = params.toString();
+  a.applyUrlParams();
+  assert.equal(a.state.openCharts.has('機械'), false);
+  assert.equal(a.state.chartModeByModel.get('constructor'), 'prefill');
+});
+
+test('literal receipt IDs take priority over case-insensitive run aliases', () => {
+  const a = app(), sample = a.state.data.runs[0];
+  property(160, ({ i, pick }) => {
+    const suffix = pick([' +:', '&?', '機械', '-']) + i, upper = 'Run' + suffix, lower = 'run' + suffix;
+    const ids = [upper, lower, ' ' + lower + ' '];
+    a.state.data.runs = (i % 2 ? ids : [...ids].reverse()).map(id => ({ ...sample, id }));
+    for (const id of ids) {
+      a.window.location = new URL(a.buildShareUrl({ model: 'all', runId: id }));
+      a.applyUrlParams();
+      assert.equal(a.state.activeRunId, id);
+      assert.equal(a.state.model, 'all');
+    }
+    a.state.data.runs = [{ ...sample, id: upper }];
+    a.window.location.search = new URLSearchParams({ run: lower }).toString();
+    a.applyUrlParams();
+    assert.equal(a.state.activeRunId, upper);
+    assert.equal(a.state.model, sample.model_family);
+  });
+});
+
 test('exact and punctuation-insensitive family links resolve and incompatible tiers reconcile', () => {
   const a = app();
   for (const family of a.state.data.model_families) {
