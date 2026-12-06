@@ -5,6 +5,7 @@ import http.client
 import json
 import math
 from pathlib import Path
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -67,7 +68,7 @@ def _extract_echo_logprobs(data):
         if isinstance(lp.get("token_logprobs"), list):
             return lp["token_logprobs"]
         if isinstance(lp.get("content"), list):
-            return [row.get("logprob") for row in lp["content"] if isinstance(row, dict)]
+            return [row.get("logprob") if isinstance(row, dict) else None for row in lp["content"]]
     return None
 
 
@@ -171,11 +172,15 @@ def _score_chunk(base, model, key, text, skip_tokens, api_mode="echo", timeout=9
         raw_lps = _extract_sglang_generate_logprobs(data)
     if not raw_lps:
         return {"unsupported": f"server response omitted {api_mode} prompt logprobs"}
-    usage = data.get("usage") or {}
-    prompt_tokens = usage.get("prompt_tokens")
+    usage = data.get("usage")
+    if usage is not None and not isinstance(usage, dict):
+        return {"unsupported": "usage must be an object"}
+    prompt_tokens = (usage or {}).get("prompt_tokens")
     if prompt_tokens is None and isinstance(data.get("meta_info"), dict):
         prompt_tokens = data["meta_info"].get("prompt_tokens")
-    if isinstance(prompt_tokens, int) and prompt_tokens > 0 and len(raw_lps) >= prompt_tokens:
+    if prompt_tokens is not None and (type(prompt_tokens) is not int or prompt_tokens <= 0):
+        return {"unsupported": "prompt_tokens must be a positive integer when supplied"}
+    if prompt_tokens is not None and len(raw_lps) >= prompt_tokens:
         prompt_lps = raw_lps[:prompt_tokens]
     elif api_mode in ("prompt_logprobs", "sglang_generate"):
         prompt_lps = raw_lps
@@ -192,20 +197,19 @@ def _score_chunk(base, model, key, text, skip_tokens, api_mode="echo", timeout=9
     for val in tail:
         if val is None:
             continue
-        if not isinstance(val, (int, float)) or not math.isfinite(val):
-            non_finite += 1
-            continue
-        # Clamp tiny positive float noise (e.g. +1e-6) to 0.0; reject absurd positive values.
-        if val > 0.01:
+        # Keep representable logprobs, allowing tiny positive noise that rounds to zero.
+        if type(val) not in (int, float) or not -sys.float_info.max <= val <= 0.01:
             non_finite += 1
             continue
         nll_sum += -min(0.0, float(val))
         scored += 1
     if scored < 32:
         return {"unsupported": f"too few finite prompt logprobs ({scored})"}
+    if not math.isfinite(nll_sum):
+        return {"unsupported": "prompt negative log-likelihood sum exceeds the measurement range"}
     mean_nll = nll_sum / scored
     return {
-        "prompt_tokens": int(prompt_tokens) if isinstance(prompt_tokens, int) else len(prompt_lps),
+        "prompt_tokens": prompt_tokens if prompt_tokens is not None else len(prompt_lps),
         "scored_tokens": scored,
         "nll_sum": round(nll_sum, 6),
         "mean_nll": round(mean_nll, 6),
@@ -221,6 +225,8 @@ def _aggregate(rows):
     non_finite = sum(r["non_finite"] for r in rows)
     wall_s = sum(r["wall_s"] for r in rows)
     mean_nll = (nll_sum / scored) if scored else None
+    if scored and math.isinf(nll_sum):
+        mean_nll = math.fsum(r["nll_sum"] / scored for r in rows)
     return {
         "chunks": len(rows),
         "scored_tokens": scored,

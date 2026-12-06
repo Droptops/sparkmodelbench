@@ -98,6 +98,54 @@ class NeedlesProperties(unittest.TestCase):
 
 
 class FidelityProperties(unittest.TestCase):
+    def score_response(self, mode, values, usage, generated=-999, skip=0):
+        if mode == 'echo':
+            data = {'choices': [{'logprobs': {'token_logprobs': [*values, generated]}}]}
+        elif mode == 'prompt_logprobs':
+            data = {'prompt_logprobs': [{'7': {'logprob': value}} for value in values]}
+        else:
+            data = {'meta_info': {'input_token_logprobs': [[value, 7] for value in values]}}
+        data['usage'] = usage
+        with patch.object(fidelity.urllib.request, 'urlopen', return_value=io.BytesIO(json.dumps(data).encode())):
+            return fidelity._score_chunk('http://fixture', 'm', '', 'text', skip, api_mode=mode)
+
+    @given(st.sampled_from(['echo', 'prompt_logprobs', 'sglang_generate']), st.integers(0, 64),
+           st.sampled_from([False, True, '0', -(10**400), 10**400]))
+    @example('echo', 0, False)
+    def test_only_numeric_representable_logprobs_contribute(self, mode, good, invalid):
+        result = self.score_response(mode, [-1] * good + [invalid] * (64 - good), {'prompt_tokens': 64})
+        if good < 32:
+            self.assertIn('unsupported', result)
+        else:
+            self.assertEqual((result['scored_tokens'], result['non_finite'], result['mean_nll']), (good, 64 - good, 1))
+
+    @given(st.integers(0, 63), st.sampled_from([None, False, 'missing']), st.integers(2, 1000))
+    @example(63, None, 100)
+    def test_malformed_echo_slot_cannot_shift_generated_tokens_into_the_prompt(self, position, malformed, loss):
+        content = [{'logprob': -1} for _ in range(64)]
+        content[position] = malformed
+        data = {'choices': [{'logprobs': {'content': [*content, {'logprob': -loss}]}}], 'usage': {'prompt_tokens': 64}}
+        with patch.object(fidelity.urllib.request, 'urlopen', return_value=io.BytesIO(json.dumps(data).encode())):
+            result = fidelity._score_chunk('http://fixture', 'm', '', 'text', 0)
+        self.assertEqual((result['scored_tokens'], result['mean_nll']), (63, 1.0))
+
+    @given(st.sampled_from(['echo', 'prompt_logprobs', 'sglang_generate']),
+           st.sampled_from([{'prompt_tokens': -8}, {'prompt_tokens': False}, {'prompt_tokens': 0},
+                            {'prompt_tokens': 64.0}, 'bad', [], False]))
+    def test_malformed_prompt_usage_cannot_certify_a_fidelity_chunk(self, mode, usage):
+        self.assertIn('unsupported', self.score_response(mode, [-1] * 64, usage))
+
+    @given(st.integers(2, 10), st.sampled_from(['echo', 'prompt_logprobs', 'sglang_generate']), st.booleans())
+    def test_overflow_cannot_publish_an_infinite_fidelity_measurement(self, chunks, mode, overflows_chunk):
+        loss = 1e308 if overflows_chunk else 2e306
+        row = self.score_response(mode, [-loss] * 64, {'prompt_tokens': 64})
+        if overflows_chunk:
+            self.assertIn('unsupported', row)
+            return
+        summary = fidelity._aggregate([row] * chunks)
+        json.dumps(summary, allow_nan=False)
+        self.assertTrue(math.isclose(summary['mean_nll'], loss, rel_tol=1e-12))
+
     def test_readme_short_chunk_counts_match_frozen_corpus(self):
         count = len(json.loads((ROOT / 'fidelity_corpus.json').read_bytes())['short'])
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
@@ -124,16 +172,7 @@ class FidelityProperties(unittest.TestCase):
     @given(st.lists(LOGPROB, min_size=64, max_size=160), LOGPROB,
            st.sampled_from(['echo', 'prompt_logprobs', 'sglang_generate']))
     def test_score_uses_prompt_tokens_and_excludes_generated_suffix(self, values, generated, mode):
-        if mode == 'echo':
-            data = {'choices': [{'logprobs': {'token_logprobs': values + [generated]}}]}
-        elif mode == 'prompt_logprobs':
-            data = {'prompt_logprobs': [{'7': {'logprob': v}} for v in values]}
-        else:
-            data = {'meta_info': {'input_token_logprobs': [[v, 7, 'x'] for v in values]}}
-        data['usage'] = {'prompt_tokens': len(values)}
-        with patch.object(fidelity.urllib.request, 'urlopen',
-                          return_value=io.BytesIO(json.dumps(data).encode())):
-            result = fidelity._score_chunk('http://fixture', 'm', '', 'text', 32, api_mode=mode)
+        result = self.score_response(mode, values, {'prompt_tokens': len(values)}, generated, skip=32)
         self.assertEqual(result['scored_tokens'], len(values) - 32)
         self.assertAlmostEqual(result['mean_nll'], -sum(values[32:]) / (len(values) - 32), places=5)
         self.assertGreaterEqual(result['mean_nll'], 0)
