@@ -179,8 +179,9 @@ def main():
         write(summary, result)
     (out / "CARD.md").write_text(render(result), encoding="utf-8")
     files = sorted(f for f in out.rglob("*") if f.is_file())
-    (out / "SHA256SUMS").write_text("".join(
-        f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(out).as_posix()}\n" for f in files), encoding="utf-8")
+    manifest = "".join(
+        f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(out).as_posix()}\n" for f in files)
+    (out / "SHA256SUMS").write_bytes(manifest.encode("utf-8"))
     print(summary)
     return int(bool(result["errors"]))
 
