@@ -21,7 +21,7 @@ from zipfile import ZipFile
 
 from hypothesis import example, given, settings, strategies as st
 
-from card import render
+import card
 import fidelity
 import field_guide
 from leaderboard import build as lb
@@ -363,9 +363,9 @@ class RunnerProperties(unittest.TestCase):
         result = dict(model='fixture', appliance=dict(hardware='cpu', serving_engine='fixture'),
                       suite='abc', comparison_id='one', portable=True, errors={},
                       lanes={'prefill': {str(d): {'skip': 'chat-only mode'} for d in depths}})
-        card = render(result)
-        self.assertIn('Skipped on this chat-only endpoint', card)
-        self.assertNotIn('Outside the declared context limit', card)
+        rendered = card.render(result)
+        self.assertIn('Skipped on this chat-only endpoint', rendered)
+        self.assertNotIn('Outside the declared context limit', rendered)
 
 
 class ReceiptProperties(unittest.TestCase):
@@ -586,7 +586,7 @@ class SubmissionProperties(unittest.TestCase):
         if phase == 'cold':
             result = dict(model='test', appliance=dict(hardware='cpu', serving_engine='fixture'),
                           suite='abc', comparison_id='one', portable=False, errors={}, lanes={'prefill': prefill})
-            self.assertIn('unverified', render(result))
+            self.assertIn('unverified', card.render(result))
 
 
 class PublishedSnapshotTest(unittest.TestCase):

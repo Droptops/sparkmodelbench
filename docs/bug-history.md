@@ -22,6 +22,24 @@ compiler is not on `PATH`. Missing compilers produce an explicit skipped test.
 Locally all six runner/grader properties passed using Go 1.26.11, including the
 unchanged pinned acceptance grader against generated candidate behavior.
 
+To replay the Go grader correction, set `GO_BINARY` to a Go 1.26+ executable
+and run the same property on each historical pin. Both Git objects must be
+present in the initialized submodule. The fixture reads their sources with
+`git show` and compiles only in a temporary directory.
+
+```sh
+RIGMARK_LEDGER_PIN=parent .venv/bin/python -m unittest test_runner_properties.PinnedLedgerGraderProperties
+RIGMARK_LEDGER_PIN=fixed  .venv/bin/python -m unittest test_runner_properties.PinnedLedgerGraderProperties
+```
+
+On Go 1.26.11 the parent (`ea6788ff`) failed with exit 1 on an empty source
+account returning unwrapped `ErrMissingAccount` with no state change.
+The fixed pin (`452be9d2`) accepted the identical candidate and its suite
+exited 0. Returning `ErrInvalid` with no state change passed on both pins.
+Two negative controls on the fixed grader each exited 1. Creating the empty
+account produced `empty account created`, and updating an existing account
+produced `alice balance mutated`.
+
 Hypothesis uses a deterministic profile (60 examples per property by default), shrinks
 failures, and stores local replay information in `.hypothesis/`. Tests exercise production
 functions; protocol endpoints are mocked to vary responses without requiring a GPU.
@@ -34,12 +52,12 @@ the pinned submodules. Generated tests are empirical evidence, not formal proofs
 |---|---|---|
 | `385992b` table width | On identical rows, horizontal travel stays within one CSS pixel of the corrected stylesheet. Overflowing tables allow scrolling and expose the entire final column. | `checkTableLayout` in `tests/frontend-browser.cjs` compares every model route at 12 viewport widths from 360 to 1600 CSS pixels. |
 | `2f7eb7c`: incomplete C4 streams incorrectly considered complete | Vary DONE marker, visible output, prompt usage, finish reason, and output-token count independently; retain all four distinct receipts | `C4Properties.test_incomplete_streams_keep_receipts_and_cannot_be_complete`; actual scheduling checked only for nonnegative delay |
-| `2f7eb7c`: repeated lane names and portable comparisons | Duplicate lane names fail before output/network; arbitrary portable prefill depths retain the chat-only skip label | Both `RunnerProperties` properties; existing protocol integration test preserves partial streams across lanes |
-| `a859954`, `9a1004e`: report cache evidence and correct portable reporting | Empty/missing/nonzero cache observations cannot become verified cold-cache evidence | `SubmissionProperties.test_cold_cache_verification_requires_observed_zeroes`; original card example remains in `test_protocol.py` |
+| `2f7eb7c`: repeated lane names and portable comparisons | Duplicate lane names fail before output or network activity | `RunnerProperties.test_duplicate_lanes_are_rejected_before_any_network_or_output`. The original integration test preserves partial streams across lanes. |
+| `a859954` introduced cache reporting. `9a1004e` corrected the portable prefill label. | Verified cold-cache evidence requires observations of zero cached tokens. A skipped portable prefill lane is labeled chat-only. | The cache property in `SubmissionProperties` and portable reporting property in `RunnerProperties` cover the two cases. The portable property fails on the parent of `9a1004e`. |
 | `f2784ff`: cap prefill at 256K and preserve output reserve | Generate contexts around every configured depth + eight output tokens and arbitrary large contexts; exact prefill requests stay within 256K; portable mode never calls the token-ID endpoint | Three `RunnerBoundaryProperties` prefill properties execute the real orchestration with a recording upstream |
 | `185193b` / merge `2b9ce8c`: increase task budget 180→300 seconds | Actual default run forwards 300 seconds/8192 tokens; generated budgets and effort modes reach the quality CLI unchanged | `RunnerBoundaryProperties.test_quality_forwards_budget_and_output_cap_to_real_cli_boundary` and the default-run property; this proves forwarding, not model completion |
 | `3347a31`: run fidelity last by default | Run every default lane, injecting a failure into each lane in turn; fidelity is always last and optional concurrency stays absent | `RunnerBoundaryProperties.test_default_run_uses_300_second_budget_and_fidelity_last_despite_lane_failure` |
-| `a6eaf61` / merge `144d125`: allow `ErrMissingAccount` alongside `ErrInvalid` for empty account names | Compile unchanged pinned Go evaluator/API with a reference-derived candidate; generate error identity, wrapping depth and illegal state mutation; accept only permitted errors with unchanged ledger state | `PinnedLedgerGraderProperties.test_actual_grader_accepts_both_error_identities_only_without_mutation`; pin `452be9d`, actual Go execution, no Docker/GPU |
+| `a6eaf61` / merge `144d125`: allow `ErrMissingAccount` alongside `ErrInvalid` for empty account names | Compile the pinned Go evaluator/API with a reference-derived candidate. Vary error identity, wrapping depth and state mutation. | The historical replay above fails on the old grader and passes at the corrected pin. The fixed grader still rejects each mutation. |
 | `82d04aa`: needles context check omitted output reserve | Generate depths, reserve sizes and context limits immediately above/below the boundary; no request if depth + reserve exceeds limit | `NeedlesProperties.test_output_reserve_is_included_at_context_boundary` |
 | `8d1730b`: echo logprobs unsupported by some engines | First supported mode wins; later chunks reuse it without repeated failed attempts | `FidelityProperties.test_fallback_selects_first_supported_mode_and_reuses_it` |
 | `6a1c9a7`: short chunks exceeded 1,024 prompt-logprob tokens | Every frozen short prompt fits 1,024 tokens under the pinned Qwen3-4B-Instruct-2507 tokenizer | The offline token-cap check below measures both corpus revisions. |
@@ -56,16 +74,17 @@ the pinned submodules. Generated tests are empirical evidence, not formal proofs
 | `d0a2fcd`: published leaderboard omitted newly merged results | Every current source entry appears exactly once in the compiled leaderboard | The publication-history test finds both missing rows on the parent and passes at the rebuild. The packaging property also varies input cardinality. |
 | New validation fixes in this branch | Reject missing required fields, nonfinite/negative measurements, impossible counts and invalid overrides | Four generated submission rejection properties |
 
-### Replaying seven historical fixes
+### Replaying historical fixes
 
 Run `python verification/replay_bug_fixes.py` in a checkout containing the
-historical commits. The five protocol cases use examples from generated properties.
+historical commits. The protocol and scorecard cases use examples from generated properties.
 The two publication cases check the complete sets of IDs in the actual Git snapshots.
 Each check failed on the parent of the named fix, then passed at the fix and
 in the current tree. The protocol tests use local fixtures for HTTP and memory readings.
 
 | Fix | Input | Observation on the parent |
 |---|---|---|
+| `9a1004e` | Two skipped prefill depths on a chat-only endpoint. | The scorecard blamed the declared context limit and displayed a measurement header. The corrected scorecard identifies the chat-only skip. |
 | `2f7eb7c` | A stream finishes at 400 tokens with visible output and a DONE marker. Its reported prompt count is zero. | The capture marked all four streams complete. The earlier 40 generated examples missed this case. The example now runs every time. |
 | `82d04aa` | Depth 128, eight tokens reserved, context limit 135. | The needles lane sent one request. |
 | `8d1730b` | Three short chunks, only prompt-logprobs supported at the completions endpoint. | Fidelity reported the lane unsupported. |
@@ -73,6 +92,15 @@ in the current tree. The protocol tests use local fixtures for HTTP and memory r
 | `0272c09` | Local SGLang, 16 GiB available, short and long chunks eligible by context. | Both chunks reached the scorer. After the fix only the short chunk reached it and the long receipt recorded a skip. |
 | `59de0fd` | Compare retained source entries with every earlier leaderboard snapshot on the first-parent history. | Atlas PR483, Nosia, Runtime Notes DFlash and Runtime Notes MTP had disappeared from source. The fix restored all four. |
 | `d0a2fcd` | Compare every current source entry with the ID counts in the compiled leaderboard. | The submitted Nosia v2 and CoolCriSyS runs were missing from the published rows. |
+
+The same replay runs each revision's `run.py` with its own `protocol.json` and records the
+upstream requests. With a 1,048,576-token context, the parent of `f2784ff` requested five
+depths through 262,144 by default. Adding `--extended` sent two more at 524,288 and
+1,048,568, with three pairs per depth. The fixed and current runners send the five default
+requests and reject `--extended` before making a request. The quality command received
+`--seconds 180` on the parent of `185193b` and `--seconds 300` at the fix and in the
+current tree. All three passed `--max-output-tokens 8192`. The fixture records the
+grader command without running a model.
 
 For the NLL feature, deliberately removing `abs` in the working scorer made an
 equal 0.06-nat drift above and below 1.0 earn 2.5 and 4.0 points respectively.

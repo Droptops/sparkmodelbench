@@ -20,7 +20,7 @@ import types
 import unittest
 from unittest.mock import patch
 
-from hypothesis import given, settings, strategies as st
+from hypothesis import example, given, settings, strategies as st
 
 import run as runner
 
@@ -111,7 +111,7 @@ class RunnerFixture:
                 return value if kwargs.get('text') else value.encode()
             with patch.object(sys, 'argv', argv), patch.object(sys, 'path', sys.path.copy()), \
                  patch.dict(sys.modules, {'bench': self.bench}), \
-                 patch.dict(runner.os.environ, {'OPENAI_API_KEY': ''}), \
+                 patch.object(runner.os, 'environ', {**runner.os.environ, 'OPENAI_API_KEY': ''}), \
                  patch.object(runner.subprocess, 'check_output', side_effect=git_read), \
                  patch.object(runner.subprocess, 'run', side_effect=self.command), \
                  patch.object(runner, 'capture', side_effect=self.c4), \
@@ -121,7 +121,7 @@ class RunnerFixture:
                  contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 status = runner.main()
             result = json.loads((output / 'result.json').read_text())
-            files = {p.name: p.read_text(encoding='utf-8') for p in output.iterdir() if p.is_file()}
+            files = {p.name for p in output.iterdir() if p.is_file()}
         return status, result, files
 
 
@@ -212,9 +212,20 @@ class PinnedLedgerGraderProperties(unittest.TestCase):
                 raise RuntimeError('GO_BINARY does not name a working Go compiler')
             raise unittest.SkipTest('The available go executable is not a Go compiler; set GO_BINARY')
 
+        pin = None
+        if mode := os.environ.get('RIGMARK_LEDGER_PIN'):
+            revisions = {'parent': 'a6eaf61^', 'fixed': 'a6eaf61'}
+            if mode not in revisions:
+                raise ValueError('RIGMARK_LEDGER_PIN must be parent or fixed')
+            pin = subprocess.check_output(
+                ['git', '-C', runner.ROOT, 'rev-parse', f'{revisions[mode]}:upstream/rigmark-quality'],
+                text=True).strip()
+
         def constants(path):
+            source = path.read_bytes() if pin is None else subprocess.check_output(
+                ['git', '-C', runner.QUALITY, 'show', f'{pin}:{path.relative_to(runner.QUALITY).as_posix()}'])
             values = {}
-            for node in ast.parse(path.read_bytes()).body:
+            for node in ast.parse(source).body:
                 if isinstance(node, ast.Assign):
                     for target in node.targets:
                         if isinstance(target, ast.Name) and target.id.startswith('GO_LEDGER_'):
@@ -269,6 +280,7 @@ func (l *Ledger) fixtureEmptyError() error {
 
     @given(kind=st.sampled_from(['invalid', 'missing', 'nil', 'unrelated']),
            wraps=st.integers(0, 5), mutation=st.sampled_from(['none', 'empty', 'balance']))
+    @example(kind='missing', wraps=0, mutation='none')
     @settings(max_examples=72, deadline=None, derandomize=True)
     def test_actual_grader_accepts_both_error_identities_only_without_mutation(self, kind, wraps, mutation):
         env = dict(os.environ, RIGMARK_EMPTY_ERROR=kind, RIGMARK_EMPTY_WRAPS=str(wraps),
