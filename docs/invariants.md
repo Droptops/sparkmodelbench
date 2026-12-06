@@ -26,8 +26,8 @@ bug must persist. Neither command contacts a model endpoint.
 ## What is formally proved
 
 [`verification/prove_invariants.py`](../verification/prove_invariants.py) asks
-Z3 4.15.4.0 to find a counterexample to each contract. All **16** checks return
-`unsat`. Fourteen use exact real or integer arithmetic. Two apply IEEE-754
+Z3 4.15.4.0 to find a counterexample to each contract. All **17** checks return
+`unsat`. Fifteen use exact real or integer arithmetic. Two apply IEEE-754
 binary64 with round-to-nearest, ties-to-even. The quality and weighted concurrency
 proofs call the same functions that score submissions. The other equations use
 a manually reviewed model and check production constants.
@@ -40,6 +40,7 @@ a manually reviewed model and check production constants.
 | Binary64 weighted concurrency is finite and nonnegative | Both measured rates are finite, nonnegative binary64 values, including subnormals. Z3 checks the production multiplications and addition. |
 | Needle contribution is in [0,12] | Recall and capped depth coverage are in [0,1]. |
 | An NLL fidelity bucket is in [0,4] | Finite nonnegative absolute drift and a finite fraction in [0,1]. |
+| The finite-token fraction is positive, at most one, and equals one minus the rejected fraction | At least one scored token and nonnegative rejected tokens, in exact arithmetic. With one scored and 2⁵⁴ rejected, binary64 subtraction used to lose the whole fraction. Direct division preserves it in this case. |
 | The NLL deadband earns four points | Drift is at most .015 nats and every scored token is finite. |
 | NLL drift of at least .135 earns zero | Finite drift; the finite-token penalty cannot be negative. |
 | Positive and negative NLL shifts have equal drift | Exact-real absolute value. |
@@ -63,7 +64,7 @@ display rounding hides the difference. The binary64 contract permits that result
 
 ### Family links, tab counts and tooltip bounds
 
-For a nonempty family name with no surrounding whitespace whose lowercase value
+For a nonempty, well-formed Unicode family name with no surrounding whitespace whose lowercase value
 differs from `all`, an exact model link resolves to that family. URL encoding
 and decoding preserve the name. After trimming, `resolveModelQuery` checks
 literal membership before case folding, slug conversion or a fuzzy lookup.
@@ -92,6 +93,49 @@ viewport provides a counterexample when that precondition is dropped. The
 browser checks both axes at 32 positions and verifies that moving across one
 mark preserves the tooltip content node until the mark changes.
 [Positioning](../site/app.js) · [Box dimensions](../site/styles.css) · [Browser checks](../tests/frontend-browser.cjs)
+
+### Restoring aggregate charts and run drawers
+
+On a fixed catalogue with distinct, well-formed Unicode family names, a canonical
+All Models URL restores the same open families and their displayed chart modes.
+There are three cases. An empty set omits chart parameters and the reader opens
+none. When every family is open in one mode, `chart=<mode>` applies that mode to
+every family, including `composite`. Otherwise each open family occurs once as
+`panel=<mode>:<family>`, in sorted family-name order. Modes contain no colon,
+so splitting at the first colon recovers the complete literal name. Query
+encoding preserves embedded colons, spaces, ampersands and Unicode. Restoring
+those pairs reconstructs the original map and writing it again gives the same
+query. A closed panel's last-used mode is local UI state. A lone UTF-16 surrogate
+falls outside the encoding domain because `URLSearchParams` replaces it with
+U+FFFD. [Implementation](../site/app.js) · [Generated round trips](../tests/frontend-properties.test.cjs)
+
+Selecting a receipt from All Models records `model=all` alongside `run`.
+A standalone link that supplies only `run` still selects the receipt's family.
+Literal receipt IDs win over case-insensitive aliases. Four generated Chromium
+traces compare each restored history entry with its earlier URL, title, filters,
+ordered rows, displayed charts and drawer. The default seed exercises 152 native
+Back/Forward traversals. A separate reload compares SVG, caption and legend for
+two open families with different modes. [Browser history test](../tests/frontend-history-browser.cjs)
+
+### Token preservation in the compact Pages dataset
+
+For a syntactically valid UTF-8 JSON document within the parser's resource
+limits, `compact_json` removes exactly the space, tab, CR and LF bytes outside
+string tokens. It preserves every other byte, including numeric spellings,
+escaped quotes, escaped backslashes, Unicode escapes and literal UTF-8 text.
+
+**Proof.** In the JSON grammar an unescaped quote terminates a string. Starting
+at its opening quote, the stager's string pattern consumes each ordinary byte
+or a backslash and the following byte. For a Unicode escape the four hex digits
+are ordinary bytes in this scan. UTF-8 continuation bytes cannot equal an ASCII
+quote or backslash. The match therefore ends at precisely the closing quote,
+and substitution copies the entire token. Outside strings the other pattern
+deletes only JSON whitespace. A scalar's token is preserved. Inductively, an
+array or object keeps its brackets, braces, commas, colons, keys and child
+values while losing the optional whitespace between them. The grammar requires
+punctuation between consecutive values, so their tokens remain distinct.
+The result has no whitespace outside strings, so a second pass is identical.
+[Stager](../scripts/stage_pages.py) · [Generated token property](../test_properties.py)
 
 ### Atomic publication of the compiled leaderboard
 
@@ -153,28 +197,42 @@ moves, and no callback or other writer changing the children during the call.
 It concerns element order. Text nodes, focus and transient connection state have
 separate browser semantics. [Renderer](../site/app.js)
 
-**Proof.** The removal loop visits the suffix backwards, so removing an element
-leaves every unvisited index intact. The survivors after the prefix are exactly
-the members of `S` that occur in `D`, in their original order. After placing
-the first `k` targets, write the tree as `P + D[:k] + R`. The cursor is the
-first member of the unplaced suffix `R`, or null if it is empty. This holds at
-`k = 0`. If the next target is the cursor, advancing the cursor extends the
-placed prefix by one. Otherwise the target occurs later in `R` or comes from
-outside the parent. Moving or inserting it immediately before the cursor
-(appending at null) extends the prefix and leaves the cursor at the first
-remaining element. Distinctness prevents taking an earlier target, and
-disjointness protects `P`. At `k = |D|` every survivor has been placed, so
-`R` is empty.
+**Minimum placements.** Count calls that insert a new target or move an
+existing target inside the parent. Removing an obsolete child is separate.
+Let `L` be the longest common subsequence of the current suffix and the
+requested targets. Any elements that stay in place retain their relative
+order, so at most `L` targets can remain stationary. At least `|D| - L`
+placements are necessary.
 
-The Chromium property compares the production helper to the independent array
-expectation `[...prefix, ...desired]`. Four distinct nodes have 65 ordered
-subsets, including the empty one. Crossing every initial and desired subset
-with prefix lengths 0, 1 and 2 yields 12,675 cases with native `moveBefore`
-and another 12,675 with the `insertBefore` fallback. The test also checks
-removal of obsolete nodes and observes mutations to detect any move of a header.
-Empty targets and consecutive obsolete siblings exercise cases that public
-leaderboard routes can bypass. Run `node --test tests/frontend-element-order.test.cjs`.
-[Executable property](../tests/frontend-element-order.test.cjs)
+The implementation maps each target to its desired index, then walks the old
+suffix in order. It removes obsolete children and maintains the smallest
+attainable final target index for each length of increasing subsequence.
+Binary search finds the first tail greater than or equal to the current
+index. Appending the current element to the preceding length gives a valid
+subsequence of the next length. No longer subsequence ending at this index
+can exist because the next tail is already at least this index. Recording
+each predecessor reconstructs an increasing subsequence of length `L`.
+Uniqueness of the target nodes makes this precisely a longest common
+subsequence of the two element lists.
+
+Walk the target order backwards, keeping that subsequence in place and moving
+or inserting each other target immediately before its already-positioned
+successor. In the projection that omits as-yet unplaced, nonstationary
+elements, each step extends the correct suffix by one. The retained
+subsequence is already in relative order and the protected prefix is never
+visited. When all targets have been processed the projection is the actual
+tree. This constructs the requested order using exactly `|D| - L`
+placements. The bound concerns DOM operations. Layout and paint have
+additional costs.
+
+At `2a67199`, changing `[a,b,c]` to `[b,c,a]` moves two rows. Moving only
+`a` to the end is sufficient. The Chromium property enumerates every subset
+of potentially stationary nodes to obtain an independent minimum. It checks
+the actual mutation records, protected headers, removals, and final node
+identities across 25,350 cases using both movement APIs. To replay the old
+result set `FRONTEND_APP_REF=2a67199` and run
+`node --test tests/frontend-element-order.test.cjs`. Clear the variable to
+check the shipping implementation. [Executable property](../tests/frontend-element-order.test.cjs)
 
 For each tier and model, `cachedCard` keeps exactly the three most recently
 requested distinct row sets, or all of them if fewer than three have been
@@ -244,6 +302,65 @@ The seven executable witnesses in
    1.8. Each of the eight display names in the 51-run baseline belongs to one
    family. The example uses synthetic receipts to demonstrate the boundary.
 
+### Quality task token totals
+
+The runner publishes a quality task's completion-token total when its event
+list is nonempty and each model turn reports a nonnegative JSON integer. Zero
+is a valid count. An empty log or a missing or malformed turn count produces
+`null`. The accumulator starts at zero. Each accepted turn adds exactly its
+reported integer, so after any valid prefix it equals the sum of that prefix.
+The first invalid turn returns before a partial sum can be published.
+
+At `2a67199` the actual runner published 9 for turn counts `[true, 8]`
+and 7 for `[-1, 8]`. A non-object usage field raised `AttributeError`.
+The generated CLI test retains every valid task verdict in these cases and
+checks both incomplete and fully measured logs. The total describes the
+usage reported by the endpoint. [Runner](../run.py) · [Generated test](../test_runner_properties.py)
+
+For a C4 capture that returns successfully, the runner writes the raw round
+before reviewing its streams. Non-object usage or a present prompt/completion
+count of the wrong type or sign records a transport error. The runner finishes
+the remaining rounds before returning failure. A valid zero count records an
+incomplete measurement, and a nonempty usage object with an absent count key
+retains its previous incomplete status. An absent or null usage field on a
+stream event leaves the last report in place. A present empty object, empty
+string, empty array, false or zero replaces it. On the earlier truthiness
+check, each of those five updates left an earlier 400-token report intact,
+yielding a false completion. The HTTP stream fixture checks two rounds with
+four streams each and reads the final reported usage back from disk.
+[C4 runner regression](../test_runner_properties.py)
+
+The compiler accepts JSON booleans for status flags and nonnegative integers
+for measured token counts. A missing legacy count can carry the round's
+declared completion when an actual stream record exists. A measured zero
+contradicts completion, and a measured output count must equal the receipt's
+declared C4 cap when both are present. A warmup alone cannot establish
+measured completion. In the 52-run snapshot, all 208 rounds carry boolean
+statuses, and all 832 streams carry integer prompt and completion counts.
+[Compiler properties](../test_properties.py)
+
+### Prompt-only fidelity measurements
+
+Echo content has one position per returned token. An unreadable position must
+stay in the list through the prompt slice. For a 64-token prompt with 63
+logprobs of −1, one missing slot and a generated logprob of −100, dropping the
+missing slot changed the mean NLL from 1.0 to 2.546875. A separate response
+with 64 JSON `false` values yielded a fictitious mean of zero. The score
+now counts representable numeric observations, preserves missing positions
+and rejects malformed declared prompt counts.
+
+A chunk must have a finite representable loss sum to be recorded. When only
+the sum across chunks overflows, dividing each finite sum by the total count
+before addition preserves the pooled mean. Two 64-token chunks with per-token
+loss 2×10³⁰⁶ reproduce the latter case. The tests cover all three endpoint
+formats. A prompt boundary reported by the endpoint still depends on the
+endpoint's accuracy. For stored submissions a finite mean with no recorded
+token count remains acceptable legacy evidence. An explicitly zero count
+contradicts a measured mean, and a null 32K mean cannot establish verified
+status. Of 52 stored runs, 36 report supported fidelity. The recorded summaries
+cannot reconstruct the endpoints' original per-token arrays.
+[Endpoint](../fidelity.py) · [Measurement and compiler properties](../test_properties.py)
+
 ### Needle context counterexample
 
 All 24 configured needle requests pass the nominal context check at their
@@ -272,6 +389,28 @@ arithmetic still leaves the configured reserve, and the real server's tokenizer,
 template and context limit determine whether the request fits.
 
 ## Remaining invariant inventory
+
+The snapshot mirror publishes one complete generation per successful import.
+At PostgreSQL's default isolation level, cooperating importers serialize on
+one transaction-scoped lock before schema creation or data writes. Every
+read statement sees the previously committed generation or the next one
+after commit. Republishing an older generation can move the pointer back.
+On a fresh schema the old implementation lost a competing writer with
+SQLSTATE 23505. Separately, JSONB round trips can change the Python value
+of `1e23` or the serialized sign of `-0.0`. The original input digest is
+stable even where export and reimport would produce a different digest.
+[Mirror tests and numeric witnesses](neon.md)
+
+Family anchors can be computed in one traversal. After each run, the decode
+and concurrency maxima and the minimum positive C4 wall equal those of the
+prefix. Each eligible official C4 result increments the vote denominator and
+increments the numerator exactly when it meets the existing no-gap and
+completion conditions. Comparing twice the numerator with a positive
+denominator gives the same majority decision. For each observed cold depth
+the dictionary holds its prefix maximum, retaining the depth's insertion
+order. The only storage that grows with the input records the distinct depths.
+An independent oracle matched 2,400 generated one-pass iterables, including
+empty and sparse families. [Measurements](../artifacts/family-anchors-windows.json)
 
 | Area | Invariant or precondition | Evidence / limitation |
 |---|---|---|

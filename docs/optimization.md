@@ -1,5 +1,78 @@
 # Optimization and verification report
 
+## Results on the supplied Qwen4 route
+
+On the frozen 51-run dataset, the supplied route shows 23 current Qwen rows.
+Local Chrome 158 ran four warm-ups and 31 measured trials per version. The
+times below sum synthetic input handlers through forced layout. The original
+comparison uses the public JavaScript at `d0a2fcd`. Historical and revised
+scripts use the same stylesheet in each experiment.
+
+| Interaction | Public median | Previous revision `2a67199` | Revised median | Public → revised p95 | Public speedup |
+|---|---:|---:|---:|---:|---:|
+| 30 sorts | 411.7 ms | 206.4 ms | 194.8 ms | 569.6 → 253.2 ms | 2.11× |
+| 18 actions across sorting, filters, history, models and charts | 311.8 ms | 148.6 ms | 154.7 ms | 398.0 → 176.2 ms | 2.02× |
+
+The public sort path rebuilt 690 rows. The previous and revised paths retained
+all rows and moved 561 and 498 respectively on every trial. The revised sorter
+beat the previous one in 22 of 31 paired trials, with a median paired saving
+of 11.1 ms. It keeps a longest increasing subsequence of already ordered rows.
+An exhaustive browser check compared its placements with the minimum for
+25,350 generated cases. In the mixed journey all 18 steps preserved the
+checked URLs, visible content and ordered rows. Its revised median was
+6.1 ms slower than the previous revision. Timing differences between reports
+come from separate browser sessions. Repeat these rows with
+`node scripts/benchmark-navigation.cjs result.json --sorts 2a67199` and
+`--navigation` in place of `--sorts`.
+[Sort trials](../artifacts/minimum-row-moves-windows.json) ·
+[Navigation trials](../artifacts/navigation-sequence-windows.json) ·
+[Minimum-placement proof](invariants.md)
+
+Separately, the staged Pages build delivers the 52-run dataset as compact JSON.
+On a simulated 10 Mbps gzip connection, the median cold visit to first table
+fell from 264.9 to 253.4 ms (1.05×). At that rate the 77,551-byte response
+body alone requires at least 62.0 ms. A 100× target against 264.9 ms allows
+2.649 ms for the entire visit. These measurements keep all 52 runs available
+to the page, including their drawer and chart data. The canonical data file
+retains every byte. [Delivery experiment](#pages-dataset-delivery)
+
+Sharing drawer markup and stylesheet declarations removed 51 physical lines
+from those two parts of the application. The drawer comparison matched
+52 published runs, 72 synthetic records and 24 history clicks. The stylesheet
+comparison matched 39 screenshot pairs and 7,847 computed style and geometry
+observations, including light and dark themes and both sides of the mobile
+breakpoint. [Drawer comparison](../artifacts/drawer-equivalence-windows.json) ·
+[Style comparison](../artifacts/style-equivalence-windows.json)
+
+The family-anchor builder now retains running extrema and vote counts. On the
+largest real family (31 rows), peak Python allocation for the reducer fell
+from 4,328 to 1,848 bytes. Repeating those rows to 3,100 reduced peak
+allocation from 254,552 to 1,880 bytes. Isolated timings on the seven real
+families were 0.1335 and 0.1305 ms. Both implementations produced the same
+anchors on 2,400 generated groups and byte-identical 51- and 52-run datasets.
+[Allocation and timing trials](../artifacts/family-anchors-windows.json)
+
+### Source size and verification at the PR checkpoint
+
+The ten original production files now total 5,028 lines, down 351 from
+5,379 (6.53%). The optional mirror adds 129 runtime lines. The Pages stager
+adds 54 release-time lines, giving 5,211 across those components. Including
+all tracked first-party Python, JavaScript, HTML, CSS and SQL, the baseline
+was 5,754 lines and the revised tree contains 10,173. That count includes
+tests, proof scripts and benchmark drivers. The 50% deletion target and
+100× overall speed target remain open.
+
+Windows passed 80 of 81 core Python tests. All six atomic-publication tests
+passed on Linux, including the POSIX permission case skipped on Windows.
+Seventeen frontend property groups passed alongside 270 differential sort
+transitions and 152 native Back/Forward traversals. The Windows history
+replay reproduced 68 old failures. Z3 discharged 17 scoped contracts,
+including two binary64 contracts. All nine mirror tests passed on local
+PostgreSQL 17.12. Both frozen cohorts rebuilt byte-for-byte. The cold
+delivery experiment above isolates the change to dataset delivery. The
+complete staged release and public page still need a matched cold comparison.
+[History replay](bug-history.md) · [Proofs and witnesses](invariants.md) · [Mirror scope](neon.md)
+
 ## Qwen4 controls and chart hover after `6244d5f`
 
 On the supplied route, the sum of 18 control handlers and their layouts fell
@@ -433,6 +506,41 @@ it is not wired into the static frontend or represented as a speed improvement.
 It preserves every run and all compiled metadata. Live Neon remains unconnected;
 account provisioning, TLS and service latency have not been tested.
 
-The GitHub connector reports read access without push permission on
-`Enntity/sparkmodelbench`. Changes are available in the local checkout for review;
-the public site has not been deployed or modified.
+The measurements in this report use local builds. Public deployment is a
+separate step following review.
+
+## Pages dataset delivery
+
+The Pages workflow stages the compiled site in a new directory. Its HTML fetches
+a whitespace-compacted copy of the full dataset. The Raw JSON link and
+`data/leaderboard.json` retain the canonical bytes. Serving the checked-out
+`site/` directory directly continues to use the canonical file. The stager
+derives both representations from one copied snapshot and rejects invalid JSON
+before publishing the directory.
+
+The Qwen route showed 24 rows from the 52-run dataset at `2a67199`.
+Chrome loaded a fresh document and HTTP cache for each observation on loopback,
+with 40 ms emulated latency and a 10 Mbps download limit. The timer stopped
+after all 24 rows had nonzero table layout. Each encoding had three warm-up
+pairs followed by 31 alternating pairs with identical JS and CSS.
+
+| Data encoding | Canonical → compact bytes | First table p50 (ms) | First table p95 (ms) | Median paired savings (ms) |
+|---|---:|---:|---:|---:|
+| gzip level 6 | 90,507 → 77,551 | 264.9 → 253.4 | 284.8 → 267.2 | 9.4 |
+| Brotli quality 5 | 64,563 → 59,104 | 243.4 → 235.9 | 259.8 → 256.6 | 7.1 |
+| Uncompressed HTTP | 677,815 → 416,958 | 729.8 → 518.8 | 754.3 → 534.9 | 211.3 |
+
+On December 6, 2026, a public HEAD request offering Brotli and gzip received
+gzip and a 95,030-byte content length. The site's compression settings may
+differ from the local encoder. [Public dataset](https://enntity.github.io/sparkmodelbench/data/leaderboard.json)
+
+The release test independently compiles two generations of receipts. Fresh
+loads, cache revalidation and forward upgrades each make one data request.
+If previously staged HTML encounters an unmodified site that returns HTTP 404
+or 410 for the compact file, it recovers with a second request for the
+canonical file. Malformed JSON and HTTP 500 remain visible errors.
+
+Run `node scripts/benchmark-data-delivery.cjs result.json` with the repository's
+Playwright dependencies installed. The saved measurements include every trial,
+source hashes and compressed sizes for both frozen datasets.
+[Raw delivery measurements](../artifacts/data-delivery-windows.json)
