@@ -26,8 +26,8 @@ bug must persist. Neither command contacts a model endpoint.
 ## What is formally proved
 
 [`verification/prove_invariants.py`](../verification/prove_invariants.py) asks
-Z3 4.15.4.0 to find a counterexample to each contract. All **15** checks return
-`unsat`. Thirteen use exact real or integer arithmetic. Two apply IEEE-754
+Z3 4.15.4.0 to find a counterexample to each contract. All **16** checks return
+`unsat`. Fourteen use exact real or integer arithmetic. Two apply IEEE-754
 binary64 with round-to-nearest, ties-to-even. The quality and weighted concurrency
 proofs call the same functions that score submissions. The other equations use
 a manually reviewed model and check production constants.
@@ -49,6 +49,7 @@ a manually reviewed model and check production constants.
 | Sum of six pillars is in [0,100] | Each pillar satisfies its own bounds. |
 | An admitted context target leaves the output reserve | Nonnegative integer target and reserve, positive context limit, target + reserve <= limit. |
 | Pooled NLL stays between chunk means | Nonnegative token weights summing to one; valid chunk means. |
+| The tooltip box fits between 14 px margins on each axis | The rendered box plus 28 CSS px fits in the viewport on that axis. The exact-real proof models the translate clamp. Browser checks exercise its CSS interpretation and subpixel rounding. |
 
 Randomized tests in [`test_properties.py`](../test_properties.py) connect these
 contracts to executable Python behavior, including protocol boundaries, NLL
@@ -59,6 +60,86 @@ The proof script also reproduces a limit of the exact-real concurrency result.
 With equal binary64 inputs of 0.11 tok/s, the production calculation returns
 0.11000000000000001 tok/s, one representable value above both inputs. Ordinary
 display rounding hides the difference. The binary64 contract permits that result.
+
+### Family links, tab counts and tooltip bounds
+
+For a nonempty family name with no surrounding whitespace whose lowercase value
+differs from `all`, an exact model link resolves to that family. URL encoding
+and decoding preserve the name. After trimming, `resolveModelQuery` checks
+literal membership before case folding, slug conversion or a fuzzy lookup.
+Thus the position of another family with the same slug cannot change this result.
+At `6244d5f`, the ordered names `A-0`, `A0` made a link to `A0` select
+`A-0`. The generated test covers 180 sets of names. The URL reserves `all`
+case-insensitively, so a family named `all` is a counterexample to an
+unqualified claim about every possible family name.
+[Resolver](../site/app.js) · [Generated checks](../tests/frontend-properties.test.cjs)
+
+For the model tabs, the count for any nonreserved family equals the number of
+eligible rows bearing its name. Before iteration each count is zero. Processing
+a row adds one to exactly its key in a JavaScript Map. Insertion order also
+preserves the first occurrence of each family. A plain object used in the
+earlier version inherited names such as `constructor` and omitted those tabs.
+A 200-case property varies the keys, tiers and archive status. An actual
+historical replay rendered only the integer-named tab and dropped two rows
+from the `toString` tab. A browser regression checks both archive states.
+[Tab implementation](../site/app.js) · [Browser checks](../tests/frontend-browser.cjs)
+
+For a chart tooltip of size `s` in a viewport of size `v`, the lower and upper
+position bounds on one axis are 14 and `v - s - 14` CSS pixels. When
+`s + 28 <= v`, clamping the pointer offset to that interval keeps both edges
+within their margins for any pointer coordinate. A 100 px box in a 120 px
+viewport provides a counterexample when that precondition is dropped. The
+browser checks both axes at 32 positions and verifies that moving across one
+mark preserves the tooltip content node until the mark changes.
+[Positioning](../site/app.js) · [Box dimensions](../site/styles.css) · [Browser checks](../tests/frontend-browser.cjs)
+
+### Atomic publication of the compiled leaderboard
+
+For cooperating builders on a local filesystem that supports atomic same-directory
+replacement, opening the public JSON once yields the preceding bytes or one
+complete new serialization. A failed validation or pre-commit I/O operation
+cannot change the published path. With no earlier file, the path first appears
+at a successful commit. With concurrent builders the last successful replacement
+wins. [Builder](../leaderboard/build.py) · [Replacement semantics](https://docs.python.org/3/library/os.html#os.replace)
+
+**Proof by induction over filesystem operations.** Let `P` be the file named by
+the public path, initially absent or the preceding file. Validation, scoring and
+strict JSON serialization never write `P`. Each publisher exclusively creates
+a staging file in the same directory. Writing a prefix, flushing, syncing,
+closing, or removing that file cannot change `P`. The sole transition that
+changes `P` is a successful `os.replace`. Reaching it requires a full-length
+write and successful flush, sync and close. It therefore installs the complete
+UTF-8 serialization with its final LF in one operation. These cases preserve
+the invariant under any interleaving of publishers. A reader that already opened
+the old file retains it, or the OS refuses the replacement until the reader
+closes. `--check` returns before staging.
+
+At `6244d5f`, a simulated disk-full error after seven bytes left a seven-byte
+public file from a 361-byte fixture. A short write at the same offset returned
+success. Both now return failure and the previous 361 bytes remain readable.
+An overlapping-build test pauses one writer after seven bytes while another
+publishes a different generation. A Windows reader holding the old file open
+also exercised a real sharing violation and a successful retry after close.
+The 51- and 52-run frozen builds still match their Git artifacts byte for byte.
+Run `python -m unittest test_snapshot_publication`. To replay the negative
+control, run the following from the repository root.
+
+```sh
+python -c "import unittest, test_snapshot_publication as t; from verification.counterexamples import module_at; t.lb=module_at('leaderboard/build.py',False,'6244d5f'); unittest.main(module=t)"
+```
+
+The claim concerns bytes at one pathname. A coherent input generation requires
+stable receipts during each build. A hard kill can leave a staging file, and
+the containing directory is not synced for power-loss durability. The builder
+preserves existing POSIX mode bits and uses the process umask for new files.
+All six publication tests passed on Linux tmpfs with CPython 3.11.14 and
+Hypothesis 6.151.9, including ordinary creation permissions and a rebuild of
+a file with mode `0640`. The run used Astral's stripped x86-64 musl archive
+with SHA-256 `a98969ae89f5d61e534e76496a98c729d46d365dcd2e8b846457c02433c660f3`.
+[Interpreter release](https://github.com/astral-sh/python-build-standalone/releases/tag/20251014)
+The Windows checkout's public file inherited all its access rules and retained
+the same security descriptor after replacement. Deployments with per-file ACLs,
+different owners, or extended attributes need a separate metadata policy.
 
 ### DOM order and retained leaderboard elements
 
@@ -214,6 +295,7 @@ template and context limit determine whether the request fits.
 | Package retention | Every input run remains present; one current winner per `(family, tier, package)`; ties use descending `(date,id)`. | Generated build properties. Chronological date ordering assumes ISO date strings; arbitrary date formats are not validated as dates. Highest *final* score is disproved above. |
 | Cache claims | Cold cache is verified only with a nonempty array of integer zeroes. | Generated properties cover missing, zero, positive and malformed observations. Previously JSON `false` in a cache sample received verified credit through Python's numeric equality. The validator rejects the malformed count and the card labels it unverified. Server cache reports remain trusted. |
 | Display rounding | Total is rounded once from unrounded pillars. | Consequently the displayed pillars need not sum exactly to the displayed total: baseline `qwen4-35b-a3b-alssndr0-vllm` shows 91.9 total but pillars sum to 91.8. |
+| Raw receipt timings | With finite nonnegative wall times and finite aggregates, C4 takes the median of recorded non-warmup walls before rounding to two decimals. Quality adds raw task walls in receipt order before rounding the total to one decimal. | The loader property includes empty task lists, untimed rounds and durations recorded to a tenth of a millisecond. C4 walls of 0.1249 and 0.1349 seconds yield 0.13 seconds. Three 0.016-second quality tasks yield 0.0 seconds. Rounding each input first gives 0.12 and 0.1 respectively. |
 | Frontend state | URL filters, sorting, chart and selected detail should survive copying/reloading. | Frontend regression checks; browser rendering is outside Z3 proof scope. |
 
 These findings support concrete contracts and expose counterexamples. They do

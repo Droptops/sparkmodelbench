@@ -8,6 +8,7 @@ assertions cover runner policy, not engine correctness or execution speed.
 import ast
 import contextlib
 import copy
+import hashlib
 import io
 import json
 import os
@@ -36,6 +37,8 @@ class RunnerFixture:
         self.calls = []
         self.commands = []
         self.prefills = []
+        self.quality_failure = None
+        self.quality_files = {}
         self.bench = types.SimpleNamespace(
             load_metadata=lambda path: dict(hardware='cpu', serving_engine='fixture',
                                             context_limit=context_limit),
@@ -78,10 +81,14 @@ class RunnerFixture:
             tasks = [command[i + 1] for i, value in enumerate(command) if value == '--task']
             for task in tasks:
                 (output / f'{model.replace("/", "-")}-{task}.json').write_text(json.dumps({
-                    'artefact_passed': True, 'conversation_finished': True,
-                    'elapsed_seconds': 0.1, 'failure': None,
+                    'artefact_passed': self.quality_failure is None, 'conversation_finished': True,
+                    'elapsed_seconds': 0.1, 'failure': self.quality_failure,
                     'events': [{'usage': {'completion_tokens': 123}}],
-                }))
+                }, ensure_ascii=False), encoding='utf-8')
+            for relative, content in self.quality_files.items():
+                path = output / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
         return subprocess.CompletedProcess(command, 0)
 
     def c4(self, *args):
@@ -98,8 +105,9 @@ class RunnerFixture:
         self.record('fidelity')
         return dict(supported=False, reason='fixture'), {}
 
-    def execute(self, extra=(), plan=None):
-        with tempfile.TemporaryDirectory() as tmp:
+    def execute(self, extra=(), plan=None, *, workspace=None):
+        directory = tempfile.TemporaryDirectory() if workspace is None else contextlib.nullcontext(workspace)
+        with directory as tmp:
             output = Path(tmp) / 'out'
             argv = ['run.py', '--base-url', 'http://fixture.invalid', '--model', 'org/fixture',
                     '--metadata', str(Path(tmp) / 'metadata.json'), '--out', str(output),
@@ -126,6 +134,43 @@ class RunnerFixture:
 
 
 class RunnerBoundaryProperties(unittest.TestCase):
+    def assert_receipt_bundle(self, label, failure, components, payload, *, require_lf):
+        model = 'org/' + label
+        fixture = RunnerFixture()
+        fixture.quality_failure = failure
+        nested = Path('artifacts', *(f'step {part}' for part in components), 'raw bytes.bin')
+        fixture.quality_files[nested] = payload
+        with tempfile.TemporaryDirectory() as workspace:
+            status, result, _ = fixture.execute(
+                ['--model', model, '--lanes', 'quality'], {**runner.PLAN, 'quality_tasks': ['task']},
+                workspace=workspace)
+            self.assertEqual(status, 0, result['errors'])
+            self.assertEqual(result['lanes']['quality']['task']['failure'], failure)
+            out = Path(workspace) / 'out'
+            self.assertIn('# ' + model + ' · SparkModelBench', (out / 'CARD.md').read_text(encoding='utf-8'))
+            self.assertEqual((out / 'quality' / nested).read_bytes(), payload)
+            manifest = (out / 'SHA256SUMS').read_bytes()
+            expected = []
+            for path in out.rglob('*'):
+                if path.is_file() and path != out / 'SHA256SUMS':
+                    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                    expected.append(f'{digest}  {path.relative_to(out).as_posix()}')
+            self.assertCountEqual(manifest.decode('utf-8').splitlines(), expected)
+            if require_lf:
+                self.assertNotIn(b'\r', manifest)
+                self.assertTrue(manifest.endswith(b'\n'))
+                if checker := shutil.which('sha256sum'):
+                    checked = subprocess.run([checker, '-c', 'SHA256SUMS'], cwd=out, capture_output=True)
+                    self.assertEqual(checked.returncode, 0, checked.stderr)
+
+    @given(label=st.text(alphabet='ABéΔ漢🧪', min_size=1, max_size=6),
+           components=st.lists(st.text(alphabet='abßΩ猫', min_size=1, max_size=5), min_size=1, max_size=3),
+           payload=st.binary(max_size=128))
+    @example(label='漢', components=['β', '猫'], payload=b'\x00\xff\r\n')
+    @settings(max_examples=24, deadline=None, derandomize=True)
+    def test_unicode_receipt_bundle_verifies_exact_bytes_and_nested_paths(self, label, components, payload):
+        self.assert_receipt_bundle(label, 'receipt Δ' + label, components, payload, require_lf=True)
+
     @given(depth=st.sampled_from(PREFILL_DEPTHS), offset=st.integers(-9, 9))
     @settings(max_examples=60, deadline=None, derandomize=True)
     def test_prefill_includes_exact_eight_token_output_reserve(self, depth, offset):

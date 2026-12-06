@@ -8,6 +8,7 @@ import copy
 import io
 import json
 import math
+import os
 from pathlib import Path
 import random
 import shutil
@@ -15,6 +16,8 @@ import subprocess
 import sys
 import re
 import tempfile
+import threading
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -202,6 +205,24 @@ class FidelityProperties(unittest.TestCase):
 
 
 class C4Properties(unittest.TestCase):
+    @given(interval=st.integers(1, 8), eighths=st.integers(1, 7))
+    def test_stream_receipts_respect_schedule_after_early_wake(self, interval, eighths):
+        clock = threading.local()
+
+        def elapsed():
+            return getattr(clock, 'elapsed', 0)
+
+        def sleep(duration):
+            # Each real worker returns early from its first sleep. The next sleep
+            # completes the rest of the requested interval.
+            clock.elapsed = elapsed() + duration * (eighths / 8 if elapsed() == 0 else 1)
+
+        with patch.object(field_guide, 'time', SimpleNamespace(monotonic=elapsed, sleep=sleep)), \
+             patch.object(field_guide.urllib.request, 'urlopen', side_effect=lambda *a, **kw: io.BytesIO(b'')):
+            result = field_guide.capture('http://fixture', 'm', '', 'salt',
+                                         dict(depth=12, interval_s=interval, output=400), False)
+        self.assertEqual([r['start_s'] for r in result['requests']], [i * interval for i in range(4)])
+
     @given(epoch=st.integers(0, 2**32), scheduled=st.integers(1, 128),
            early_ticks=st.lists(st.integers(0, 127), min_size=2, max_size=8),
            late_ticks=st.integers(0, 16))
@@ -401,6 +422,50 @@ class ReceiptProperties(unittest.TestCase):
                                      (sum(task['passed'] for task in quality.values()), len(quality)))
 
 
+class SocialCardProperties(unittest.TestCase):
+    generator_path = ROOT / "docs" / "assets" / "make_cards.py"
+
+    @settings(max_examples=10)
+    @given(st.text(alphabet="aA09éΔ漢𐐀<&", min_size=1, max_size=16),
+           st.sampled_from(["banner", "social"]))
+    @example("Δ漢<&", "banner")
+    @example("𐐀<&", "social")
+    def test_utf8_leaderboard_labels_reach_the_browser(self, family, variant):
+        import html
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder) / "data.json"
+            output = Path(folder) / "input.html"
+            data.write_text(json.dumps({"tiers": [], "run_count": 1, "runs": [{
+                "id": "sample", "model_family": family, "engine_display": family,
+                "tp_tier": "tp1", "composite": {"total": 1, "pillars": {}}
+            }]}, ensure_ascii=False), encoding="utf-8")
+            # Capture the real staged HTML at the browser boundary. A C locale
+            # and disabled UTF-8 mode expose reliance on implicit text encodings.
+            probe = """
+import shutil, sys
+from pathlib import Path
+from unittest.mock import patch
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
+source, data, out, variant = sys.argv[1:]
+sys.path.insert(0, str(Path(source).parent))
+import make_cards as cards
+cards.DATA_PATH = Path(data)
+def capture(cmd, **kwargs):
+    shutil.copyfile(url2pathname(urlsplit(cmd[-1]).path), out)
+with patch('subprocess.run', capture):
+    document = cards.render_html(variant, cards.load_summary(), 'data:,')
+    cards.screenshot('chrome', document, out, 1280, 640)
+"""
+            env = dict(os.environ, PYTHONUTF8="0", PYTHONCOERCECLOCALE="0", LC_ALL="C")
+            result = subprocess.run([sys.executable, "-c", probe, str(self.generator_path),
+                                     str(data), str(output), variant], env=env, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr.decode("ascii", errors="backslashreplace"))
+            document = output.read_bytes().decode("utf-8")
+            self.assertIn(f'<strong class="lb-fam">{html.escape(family)}</strong>', document)
+            self.assertIn("Needles &amp; ΔNLL", document)
+
+
 class SubmissionProperties(unittest.TestCase):
     def check_submission(self, mutate_entry=lambda x: None, mutate_result=lambda x: None):
         exemplar = json.loads(next((ROOT / 'leaderboard/runs').glob('*/entry.json')).read_text())
@@ -416,6 +481,28 @@ class SubmissionProperties(unittest.TestCase):
             (path / 'entry.json').write_text(json.dumps(entry))
             (path / 'result.json').write_text(json.dumps(result))
             return lb.load_and_validate_run(path)
+
+    @given(st.lists(st.integers(0, 100_000), max_size=12),
+           st.lists(st.integers(0, 100_000), max_size=12))
+    @example([1249, 1349], [160, 160, 160])
+    @example([], [])
+    def test_c4_median_and_quality_total_use_raw_wall_times(self, round_ticks, task_ticks):
+        from statistics import median
+
+        round_walls = [ticks / 10_000 for ticks in round_ticks]
+        task_walls = [ticks / 10_000 for ticks in task_ticks]
+        c4 = {'warmup': {'wall_s': 1000}, 'untimed': {}}
+        c4.update({str(i): {'wall_s': wall} for i, wall in enumerate(round_walls)})
+        quality = {str(i): {'wall_s': wall} for i, wall in enumerate(task_walls)}
+        run, errors = self.check_submission(mutate_result=lambda r: r['lanes'].update(c4=c4, quality=quality))
+        self.assertFalse(errors)
+
+        expected_median = round(median(round_walls), 2) if round_walls else None
+        total = 0.0
+        for wall in task_walls:
+            total += wall
+        self.assertEqual(run['metrics']['c4']['median_wall_s'], expected_median)
+        self.assertEqual(run['metrics']['quality']['total_wall_s'], round(total, 1) if task_walls else None)
 
     @given(st.lists(st.tuples(st.booleans(), st.booleans()), min_size=1, max_size=16))
     def test_artifact_verdicts_are_independent_of_conversation_completion(self, outcomes):
@@ -461,7 +548,7 @@ class SubmissionProperties(unittest.TestCase):
         self.assertEqual(payload['runs'][0]['hardware_short'], label)
         self.assertEqual(raw, (json.dumps(payload, indent=2, allow_nan=False) + '\n').encode('utf-8'))
 
-    @given(st.sampled_from(lb.REQUIRED_ENTRY_FIELDS), st.sampled_from([None, '', False]))
+    @given(st.sampled_from(lb.REQUIRED_ENTRY_FIELDS), st.sampled_from([None, '', ' \t', False, True, 1]))
     def test_required_fields_cannot_be_empty(self, field, value):
         compiled, errors = self.check_submission(lambda e: e.update({field: value}))
         self.assertIsNone(compiled)
@@ -473,6 +560,16 @@ class SubmissionProperties(unittest.TestCase):
                        lambda e: e.update(notes={'nested': value})):
             compiled, errors = self.check_submission(mutate)
             self.assertIsNone(compiled)
+            self.assertTrue(errors)
+
+    @given(st.one_of(st.integers(-1024, 1024), st.floats(-1024, 1024), st.booleans(), st.none(), st.text()))
+    def test_memory_tier_requires_positive_numeric_capacity(self, capacity):
+        run, errors = self.check_submission(lambda entry: entry.update(min_memory_gb=capacity))
+        if type(capacity) in (int, float) and capacity > 0:
+            self.assertFalse(errors)
+            self.assertEqual(run['min_memory_gb'], capacity)
+        else:
+            self.assertIsNone(run)
             self.assertTrue(errors)
 
     @given(st.one_of(st.floats(max_value=-0.0001, allow_nan=False, allow_infinity=False),
@@ -561,6 +658,20 @@ class SubmissionProperties(unittest.TestCase):
             self.assertIsNone(compiled)
             self.assertTrue(errors)
 
+    @given(st.sets(st.integers(0, 9), min_size=1), st.sets(st.integers(0, 10)))
+    def test_quality_override_task_names_must_exist(self, task_ids, selected):
+        tasks = {f'task-{i}': {'passed': False} for i in task_ids}
+        run, errors = self.check_submission(
+            lambda entry: entry.update(quality_passed_tasks=[f'task-{i}' for i in sorted(selected)]),
+            lambda result: result['lanes'].update(quality=tasks))
+        if selected <= task_ids:
+            self.assertFalse(errors)
+            effective = {row['task'] for row in run['metrics']['quality']['tasks'] if row['passed']}
+            self.assertEqual(effective, {f'task-{i}' for i in selected})
+        else:
+            self.assertIsNone(run)
+            self.assertTrue(errors)
+
     @given(st.lists(st.one_of(st.none(), st.integers(0, 100)), max_size=8))
     def test_cold_cache_verification_requires_observed_zeroes(self, cached):
         row = dict(tokens_s=100, ttft_s=1, cached_tokens=cached)
@@ -570,13 +681,15 @@ class SubmissionProperties(unittest.TestCase):
         self.assertEqual(compiled['metrics']['cold_cache_verified'],
                          bool(cached) and all(value == 0 for value in cached))
 
-    @given(st.booleans(), st.sampled_from(['cold', 'warm_replay']),
-           st.sampled_from([False, [False], [0.0], '0', {}]))
-    def test_measurements_and_cache_counts_are_type_checked(self, boolean, phase, bad_counts):
+    @given(st.booleans())
+    def test_boolean_measurements_are_rejected(self, boolean):
         run, errors = self.check_submission(mutate_result=lambda r: r['lanes'].update(
             decode={'code': {'tokens_s': boolean}}))
         self.assertIsNone(run)
         self.assertTrue(errors)
+
+    @given(st.sampled_from(['cold', 'warm_replay']), st.sampled_from([False, [False], [0.0], '0', {}]))
+    def test_cache_counts_are_type_checked(self, phase, bad_counts):
         row = dict(ttft_s=1.2, tokens_s=123, cached_tokens=[0])
         prefill = {'8192': {'cold': dict(row), 'warm_replay': dict(row)}}
         prefill['8192'][phase]['cached_tokens'] = bad_counts

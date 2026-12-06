@@ -19,7 +19,7 @@ parsing, and real receipt/card/checksum writing. They do not modify benchmark pi
 protocol settings on disk, or serving requests. The Go property requires Go 1.26 or
 newer and initialized submodules; set `GO_BINARY=/absolute/path/to/go` when the
 compiler is not on `PATH`. Missing compilers produce an explicit skipped test.
-Locally all six runner/grader properties passed using Go 1.26.11, including the
+Locally all seven runner/grader tests passed using Go 1.26.11, including the
 unchanged pinned acceptance grader against generated candidate behavior.
 
 To replay the Go grader correction, set `GO_BINARY` to a Go 1.26+ executable
@@ -177,7 +177,8 @@ against the publisher's manifest at that source revision.
 | `fidelity.json` | `8c4efae290bb24daed31803e7799a21a7a450e73ccdf01a07f0b44bd69bc3992` |
 | `needles.json` | `811481ae34dbf90aa4dc8db26edcafc318422ba54d9a799291220899a6457f9d` |
 
-The sidecar comparison now passes for all 50 available pairs in each lane.
+The 51-run baseline has 50 available sidecar/primary pairs in each lane.
+The current 52-run snapshot has 51 per lane, and every available pair agrees.
 The 51-run build matches `d0a2fcd:site/data/leaderboard.json` byte for byte.
 For the Spark replacement at `0e679b4`, the primary result, fidelity and needle
 files all match their original source and SHA-256 manifest. A coherent older
@@ -188,6 +189,72 @@ In Atlas PR #483, nine of twelve artifacts passed. Six of those conversations
 finished. The other three passing artifacts came from `python-expiry`,
 `go-worker-pool` and `go-transfer-ledger`. The revised annotation agrees with
 the recorded flags. Independent re-grading would require the task artifacts and grader.
+
+## Changes after the 51-run baseline
+
+`git rev-list d0a2fcd..6244d5f` returns 17 reachable commits, including the
+Vade submission and its two integration merges. The following audit covers the first-party fixes in
+that range. Run `python verification/replay_bug_fixes.py` for the builder,
+scorecard, schedule and sampler examples. It executes each historical parent,
+the fixing commit and the working implementation. It also runs the Windows
+encoding example on Windows.
+
+| Change | Property and observed historical behavior |
+|---|---|
+| Submission metadata and thresholds, `fc7d132` | `SubmissionProperties` generates blank or non-string required fields, invalid memory capacities, nonfinite metadata and measurements, impossible counts and overrides. The parent compiled a whitespace-only display label, zero GiB of memory, nested infinity, negative decode speed, and two passes out of one. It accepted one quality pass with zero tasks and a claimed passed task absent from the grade. The fixed and working builders reject these examples. Valid selected task names still annotate their matching grades. |
+| Missing counts, grouping and derived overflow, `aa3c022` | On the parent, the loader accepted a string pass count without a total, a fractional fidelity token count and an array as the package name. Two individually finite NLLs of `1e308` overflowed their median, yet `--check` returned success. The same generated contracts reject these inputs at the fix and in the working tree. Both build modes return failure on the overflowing median and leave the previous output intact. |
+| Windows executable paths, pin lookup and test server, `45dbf4b` | On Windows, the parent's Git tree path used a backslash and exited 128. Its two extensionless executable commands both returned WinError 193 on `--help`. The fixed and working path expressions resolved the pin, and both CLI prefixes ran their real help commands. Requests to `/`, `/app.js`, `/data/leaderboard.json` and a missing file returned 403/403/403/403 on the parent test server and 200/200/200/404 on both successors. The generated receipt-bundle property below exercises the runner's filesystem boundary. |
+| Canonical build bytes and staggered starts, `bfb41b0` | The real CLI property writes UTF-8 metadata and compares the entire output against LF-terminated UTF-8 JSON. With UTF-8 mode disabled on Windows, the parent failed for `Δ漢`. The fix and working tree passed. The end-to-end C4 property uses four real worker threads with independent clocks and generated early returns from sleep. For deadlines 0/1/2/3 seconds, a half-duration first sleep produced receipt starts 0/0.5/1/1.5 on the parent and 0/1/2/3 on both successors. |
+| Receipt mismatch, boolean speeds and cache evidence, `4ac18cb` | The Strict provenance check above identifies the two mismatched historical sidecars. Independent properties now exercise boolean decode speed, typed counts on both cold and replay samples, and scorecard evidence. The parent accepted `false` speed and replay counts `[0.0]`. Its scorecard called cold counts `[false]` verified. The fixed and working loaders reject the malformed lane and the scorecard calls that evidence unverified. |
+| Unique-token domain, `2505e63` | The parent accepted a negative requested count as an empty result. Asking for two tokens from a one-token range reached the random sampler. The fix and working code raise `ValueError` before any draw in both cases. A recording sampler stops the invalid historical experiment on its first draw. |
+| Wrong chart panel and tooltip text, `fc7d132` | The current frontend properties vary engine text across all five modes and render the same family into two panels. In a compatible VM running the historical decode chart, the benign label `Engine <em>v2</em>` became markup after decoding the SVG attribute. Drawing the second tier overwrote the first and left the second empty. The fix and working code preserved literal text and both panels. |
+| Retained charts and navigation, `4e613dc`, `be5ac72` | The browser checks preserve table identity across chart switches, restore tooltips after reopening, and invalidate chart data on history changes. The sort differential compares 270 transitions across nine routes with the earlier renderer. The DOM ordering property enumerates 25,350 cases across both move APIs, including retained headers, removals and previously detached nodes. These are equivalence checks for performance changes. There is no historical claim that every sort or filter produced incorrect rows. |
+| Fetch and cache upgrade, `523efcc`, `6244d5f` | The HTTP fixture checks conditional requests, published updates, unchanged content, errors, and the project subpath. A preload-only experimental variant served an old marker after the data changed. The shipped revalidating fetch showed the new marker. A verified warm cache containing the older unversioned script loaded the new script and requested the changed data once after the versioned-URL fix. The artifact records this upgrade and the stale preload control separately. [HTTP transcripts](../artifacts/early-data-windows.json) |
+
+`ae55fea`, `6857d72` and `95c1b64` add or merge the 52nd submission.
+`d31407b` pins timed comparisons to the original 51 runs while browser smoke
+expectations follow the active rows in the supplied data. `aae113d` adds
+timing evidence. `458203b` adds historical regressions. The optional mirror in
+`fc7d132` adds a new backend with six local properties and integration tests.
+The scoring consolidation in `95418b7` has generated arithmetic contracts
+and a byte-identical snapshot check. The fidelity consolidation in `2505e63`
+preserves recorded behavior. These changes establish compatibility or add a
+capability. They do not identify a distinct earlier production error.
+
+### Windows receipt encoding and checksum verification
+
+`RunnerBoundaryProperties.test_unicode_receipt_bundle_verifies_exact_bytes_and_nested_paths`
+runs the production quality orchestration with local grader receipts. It varies model
+labels, UTF-8 failure text, nested directory names and binary artifact contents. On
+Windows with Python UTF-8 mode disabled, the parent of `45dbf4b` misread the quality
+field `Δ漢`, could not write a card for model `org/漢`, and could not encode a manifest
+containing a nested CJK filename. With ASCII names, the old manifest used backslashes.
+The fix preserved UTF-8 and recorded forward-slash relative paths. The property
+compares every listed digest with the corresponding original file bytes.
+
+The separate fix in `60dd09b` covers the manifest's line endings. GNU coreutils 8.32
+on Windows read the carriage return in each CRLF record as part of the filename.
+The README's `sha256sum -c SHA256SUMS` returned 1 on three generated bundles at
+`45dbf4b`; converting only the manifest to LF returned 0 for all three. On
+`60dd09b` and the working runner the original manifests verified directly. Run
+`python -X utf8=0 verification/replay_bug_fixes.py` on Windows for both historical
+controls. The property also invokes `sha256sum` when it is on `PATH`.
+
+## Additional regressions reproduced after `6244d5f`
+
+| Fixed behavior | Negative control and executable check |
+|---|---|
+| Exact family links and complete family tabs (`99cd889`) | `6244d5f` selected `A-0` for a literal link to `A0`. It omitted the `toString` tab even with two eligible runs. Both generated Node properties fail on that source and pass on the revised renderer. The browser also checks the real tab elements in both history states. [Frontend properties](../tests/frontend-properties.test.cjs) |
+| A failed build preserves the previous public JSON (`f2f6e59`) | A short write of seven bytes at `6244d5f` reported success and truncated a 361-byte public fixture. Generated offsets, injected exceptions, a real open reader and two overlapping writers exercise the build entry point. [Publication tests](../test_snapshot_publication.py) · [Publication proof and historical replay](invariants.md#atomic-publication-of-the-compiled-leaderboard) |
+| UTF-8 data and staged social-card HTML (`fca77e6`) | Under the default Windows code page the normal generator raised `UnicodeEncodeError` before Chrome started. The generated test varies Unicode labels and verifies the bytes passed to the browser. With the real logo and the 52-run data, both revised PNGs matched the original UTF-8-mode PNGs byte for byte. [Card export property](../test_properties.py) |
+| Portable checksum manifests (`60dd09b`) | GNU `sha256sum -c` rejected a Windows-generated CRLF manifest despite correct file hashes. The generated runner property compares every digest against the original nested file bytes. The historical replay checks encoding and path separators at `45dbf4b` and tests the separate LF fix at `60dd09b`. [Runner properties](../test_runner_properties.py) |
+
+Run `python verification/replay_bug_fixes.py` for 30 concrete historical
+cases on Windows. The old/fixed Go grader and the frontend properties also
+have independent replay controls. To run the two new frontend properties on
+their previous source, set `FRONTEND_APP_REF=6244d5f`, then run
+`node --test --test-name-pattern="model tabs count|literal family links" tests/frontend-properties.test.cjs`.
+Clear the variable to check the current code.
 
 ## Limits of verification
 

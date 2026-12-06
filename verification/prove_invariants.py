@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Prove scoped scoring contracts over exact numbers and IEEE-754 binary64.
+"""Prove scoped leaderboard contracts over exact numbers and IEEE-754 binary64.
 
 Each proof checks the negation of its contract under explicit assumptions.
 """
@@ -113,7 +113,15 @@ def main():
     weight = Real("token_weight")
     pooled = weight * n1 + (1 - weight) * n2
     prove("pooled NLL lies between chunk means", [interval(weight), interval(n1, lo, hi), interval(n2, lo, hi)], interval(pooled, lo, hi))
-    print("15 contracts proved (13 exact arithmetic, 2 binary64).")
+    # One axis of the CSS translate(clamp(...)) in site/app.js showTooltip.
+    # When both margins fit, CSS clamp and the ordered-bounds clamp agree.
+    pointer, size, viewport = Reals("pointer tooltip_size viewport")
+    margin = 14
+    position = clamp(pointer + margin, margin, viewport - size - margin)
+    prove("tooltip fits between both viewport margins on either axis",
+          [size >= 0, size + 2 * margin <= viewport],
+          And(position >= margin, position + size <= viewport - margin))
+    print("16 contracts proved (14 exact arithmetic, 2 binary64).")
 
 
 if __name__ == "__main__":

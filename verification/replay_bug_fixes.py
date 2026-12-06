@@ -4,6 +4,7 @@
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -26,7 +27,85 @@ CASES = [
      'test_fallback_selects_first_supported_mode_and_reuses_it', ('sglang_generate', 3)),
     ('0272c09', 'fidelity', properties.FidelityProperties,
      'test_memory_guard_only_applies_to_local_sglang_under_threshold', (16, True, 'localhost')),
+    ('bfb41b0', 'field_guide', properties.C4Properties,
+     'test_stream_receipts_respect_schedule_after_early_wake', (1, 4)),
+    ('2505e63', 'needles', properties.NeedlesProperties,
+     'test_unique_tokens_validate_capacity_before_sampling', (0, 1, 1)),
+    ('4ac18cb', 'card', properties.SubmissionProperties, 'test_cache_counts_are_type_checked', ('cold', [False])),
 ]
+
+BUILDER_CASES = [
+    ('fc7d132', 'test_required_fields_cannot_be_empty', ('model_display', ' \t')),
+    ('fc7d132', 'test_nonfinite_metadata_cannot_pass_check_then_fail_serialization', (float('inf'),)),
+    ('fc7d132', 'test_memory_tier_requires_positive_numeric_capacity', (0,)),
+    ('fc7d132', 'test_nonfinite_or_negative_measurements_are_rejected', (-1.0,)),
+    ('fc7d132', 'test_pass_count_cannot_exceed_total', (1, 1)),
+    ('fc7d132', 'test_quality_override_is_bounded_integer_or_absent', (1,)),
+    ('fc7d132', 'test_quality_override_task_names_must_exist', ({0}, {1})),
+    ('aa3c022', 'test_missing_totals_and_string_counts_cannot_create_credit', (1, True)),
+    ('aa3c022', 'test_fidelity_counts_are_typed_before_scoring', ('scored_tokens', 1.5)),
+    ('aa3c022', 'test_group_keys_cannot_crash_package_selection', ('package', [])),
+    ('aa3c022', 'test_check_and_write_reject_derived_overflow_without_touching_output', (1e308, True)),
+    ('4ac18cb', 'test_boolean_measurements_are_rejected', (False,)),
+    ('4ac18cb', 'test_cache_counts_are_type_checked', ('warm_replay', [0.0])),
+]
+
+
+def replay_windows_encoding():
+    if sys.platform != 'win32':
+        return
+    test = properties.SubmissionProperties()
+    example = test.test_cli_preserves_utf8_metadata_and_writes_canonical_lf_bytes.hypothesis.inner_test
+    for revision in ('bfb41b0^', 'bfb41b0', None):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'build.py'
+            if revision:
+                source = subprocess.check_output(['git', 'show', f'{revision}:leaderboard/build.py'], cwd=ROOT)
+            else:
+                source = (ROOT / 'leaderboard/build.py').read_bytes()
+            path.write_bytes(source)
+            with patch.object(properties.lb, '__file__', str(path)):
+                if revision == 'bfb41b0^':
+                    with test.assertRaises(AssertionError):
+                        example(test, '\u0394\u6f22')
+                    print('bfb41b0 parent rejected canonical Windows CLI output')
+                else:
+                    example(test, '\u0394\u6f22')
+                    print(f'{revision or "working tree"} passed canonical Windows CLI output')
+
+    runner_test = runner_tests.RunnerBoundaryProperties()
+    for fix, require_lf in [('45dbf4b', False), ('60dd09b', True)]:
+        for revision in (fix + '^', fix, None):
+            runner = module_at('run.py', revision is None, revision)
+            with patch.object(runner_tests, 'runner', runner):
+                args = ('漢', 'receipt Δ', ['β', '猫'], b'\x00\xff\r\n')
+                if revision == fix + '^':
+                    with runner_test.assertRaises((AssertionError, UnicodeError)):
+                        runner_test.assert_receipt_bundle(*args, require_lf=require_lf)
+                    print(f'{fix} parent rejected Windows receipt bundle')
+                else:
+                    runner_test.assert_receipt_bundle(*args, require_lf=require_lf)
+                    print(f'{revision or "working tree"} passed Windows receipt bundle (require_lf={require_lf})')
+
+
+def replay_card_export():
+    test = properties.SocialCardProperties()
+    example = test.test_utf8_leaderboard_labels_reach_the_browser.hypothesis.inner_test
+    for revision in ('fca77e6^', 'fca77e6', None):
+        with tempfile.TemporaryDirectory() as tmp:
+            if revision:
+                test.generator_path = Path(tmp) / 'make_cards.py'
+                test.generator_path.write_bytes(subprocess.check_output(
+                    ['git', 'show', revision + ':docs/assets/make_cards.py'], cwd=ROOT))
+            else:
+                test.generator_path = properties.SocialCardProperties.generator_path
+            if revision == 'fca77e6^':
+                with test.assertRaises(AssertionError):
+                    example(test, 'Δ漢<&', 'banner')
+                print('fca77e6 parent failed Unicode card export')
+            else:
+                example(test, 'Δ漢<&', 'banner')
+                print(f'{revision or "working tree"} passed Unicode card export')
 
 
 def replay_runner(fix):
@@ -70,21 +149,27 @@ def replay_runner(fix):
 
 
 def main():
-    for fix, module_name, test_class, method, args in CASES:
+    cases = CASES + [(fix, 'lb', properties.SubmissionProperties, method, args)
+                     for fix, method, args in BUILDER_CASES]
+    for fix, module_name, test_class, method, args in cases:
         test = test_class(method)
         example = getattr(test, method).hypothesis.inner_test
         for revision in (fix + '^', fix, None):
-            module = module_at(module_name + '.py', revision is None, revision)
+            path = 'leaderboard/build.py' if module_name == 'lb' else module_name + '.py'
+            module = module_at(path, revision is None, revision)
             with patch.object(properties, module_name, module):
                 if revision == fix + '^':
                     with test.assertRaises(AssertionError) as failure:
                         example(test, *args)
-                    print(f'{fix} parent rejected: {str(failure.exception).splitlines()[0]}')
+                    message = str(failure.exception).splitlines()[0][:160]
+                    print(f'{fix} parent rejected {method}: {message}')
                 else:
                     example(test, *args)
                     print(f'{revision or "working tree"} passed {method}')
     for fix in ('f2784ff', '185193b'):
         replay_runner(fix)
+    replay_windows_encoding()
+    replay_card_export()
     publication = properties.PublishedSnapshotTest()
     for fix in ('59de0fd', 'd0a2fcd'):
         with publication.assertRaises(AssertionError) as failure:
