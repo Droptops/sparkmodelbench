@@ -32,9 +32,11 @@ The original source denominator is 5,379 lines across ten production files. Half
 
 > Optimize the end-to-end Qwen4 leaderboard journey against the public baseline. Keep 100× as the goal, publish matched raw timings, and report the speedup for first visits and revisits. Reduce maintained production source toward half its baseline size while preserving the public leaderboard, benchmark protocol, archived runs and canonical output. For each discoverable historical defect, write a generated property and show it fails on the old behavior. For each proposed invariant, state its domain and preconditions, then provide a source-linked proof or a reproducible counterexample. Record open claims wherever the available evidence runs out.
 
-On the matched 18-action journey, the public JavaScript took 254.3 ms and the revised
-implementation took 114.3 ms at the median. The first table layout on loopback took
-91.7 ms and 86.4 ms respectively. Before-and-after replays now catch
+On the latest matched 18-action journey, the public JavaScript took 411.8 ms
+and the revised implementation took 188.0 ms at the median. The first table
+layout on loopback took 93.3 ms and 87.6 ms respectively. The first trusted
+click to open a chart took 40 ms and 16 ms through the next paint.
+Before-and-after replays now catch
 historical defects, including the loss of four source receipts. The context check
 provides a concrete example of the value of stating the theorem precisely. The
 nominal depth leaves an output reserve by arithmetic, but the pinned Qwen3 chat

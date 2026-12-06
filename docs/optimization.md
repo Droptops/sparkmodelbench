@@ -1,6 +1,85 @@
 # Optimization and verification report
 
-## Final matched Qwen4 measurements
+## Qwen4 controls and chart hover after `6244d5f`
+
+On the supplied route, the sum of 18 control handlers and their layouts fell
+from **411.8 to 188.0 ms (2.19×)** against the public implementation. The
+preceding branch measured 186.7 ms in the same run. Its advantage over the
+public version was already present before the tooltip and tab changes.
+
+| Local Chrome 158, 51 frozen runs, 23 visible rows | Public median | Previous branch median | Revised median | Public p95 | Revised p95 |
+|---|---:|---:|---:|---:|---:|
+| Navigation to first complete table layout | 93.3 ms | 88.8 ms | 87.6 ms | 104.8 ms | 103.5 ms |
+| Sum of 18 control handlers through layout | 411.8 ms | 186.7 ms | 188.0 ms | 464.2 ms | 224.6 ms |
+| 128 mouse moves on one chart mark through layout | 14.8 ms | 15.6 ms | 5.0 ms | 24.8 ms | 6.5 ms |
+
+Each row uses 31 measured rounds per version, four warm-ups, six rotating
+orders, and a foreground browser page on loopback. For initial layout, each
+version served its matching HTML and JS. The control benchmark compares all
+18 steps for visible rows, URL, sort headers, cells and charts. The hover test
+dispatches synthetic moves and reads tooltip geometry after each move. It
+excludes next paint. Tooltip content writes fell from 128 to one in every
+trial. That count is distinct from the 2.96× public-to-revised latency gain.
+Absolute times varied between sessions. Compare revisions within the same
+row. [First layout](../artifacts/first-view-controls-windows.json) ·
+[18 controls](../artifacts/navigation-controls-windows.json) ·
+[Chart hover](../artifacts/chart-hover-windows.json)
+
+A separate trusted-pointer experiment measured click through next paint. The
+first chart open improved from **40 to 16 ms** at the median and from **64 to
+32 ms** at p95. The first decode-mode switch measured 24 ms at the public
+median. Of 31 revised first switches, 24 fell below Chrome's 16 ms reporting
+threshold, so the revised median has no exact duration in this instrument.
+[Trusted click trials](../artifacts/chart-input-controls-windows.json)
+
+The first-layout result uses the shipping script and stylesheet URLs. The
+interaction runs use the same application code and CSS fresh on every page.
+A separate upgrade test populated Chrome's cache with the previous stylesheet.
+At `99cd889`, the browser kept that sheet and placed the hovered tooltip at
+y = 3,788 px in a 1,000 px viewport. With the new stylesheet URL, it fetched
+the revised bytes once and placed the tooltip at y = 428 px. A test checks
+the Git content prefix in both asset URLs on every run.
+[Warm-cache upgrade and old-source replay](../artifacts/style-upgrade-windows.json)
+
+To repeat a row, run `node scripts/benchmark-navigation.cjs result.json MODE 6244d5f`.
+Use `--first-view`, `--navigation` or `--hover` for `MODE`.
+
+Further layout experiments used the newer 52-run dataset as well. The two CSS
+finalists changed the median 18-action total from 144.5 ms to 142.6 or
+141.7 ms. The fastest changed six of 24 screenshot hashes and increased
+first-view time. Applying `content-visibility` to cards shortened the initial
+mobile page from 6,946 px to 4,283 px. A separate SVG background prototype
+removed 257 elements and layout entries from the Qwen table, but changed
+2,643–3,602 decoration pixels across four theme/history combinations. These
+experiments left production table rendering in place.
+[Layout trials, geometry, hashes and traces summary](../artifacts/css-layout-windows.json)
+
+The card generator now shares its badge, glow and typography definitions.
+Ten rendered card pairs across five datasets matched byte for byte. Running
+the normal generator with the real logo and current data also produced identical
+banner and social PNGs against `6244d5f` when the Windows default encoding
+changed from UTF-8 to code page 1252. The earlier code raised a Unicode
+encoding error with code page 1252. The runner now writes LF checksum
+manifests, and the leaderboard builder publishes complete snapshots with an
+atomic replacement. [Regression inventory](bug-history.md) · [Proofs and assumptions](invariants.md)
+
+The ten original production files fell from **5,379 to 4,982 lines**, a net
+reduction of **397 lines (7.38%)**. Adding the new Python/SQL mirror gives
+**5,106 runtime lines**. Including all first-party Python, JavaScript, CSS,
+HTML and SQL, the total rose from **5,754 to 9,115** with the tests, proofs
+and benchmark drivers. Generated data, vendor code and submodules are
+excluded on both sides. At most 2,689 lines in the original ten files would
+meet the requested half-size target. The measured 18-action journey remains
+well short of 100×.
+
+The final Windows run passed 66 of 67 core Python tests. The one POSIX-only
+permission test passed in a separate Linux run of all six publication tests.
+The 15 frontend checks passed, as did 270 differential sort transitions,
+16 scoped Z3 contracts and all six mirror tests against PostgreSQL 17.12.
+The targeted Windows CI commands also passed locally. Hosted CI and a live
+Neon connection remain unverified.
+
+## Earlier matched Qwen4 measurements at `523efcc`
 
 The comparison uses public JavaScript `d0a2fcd` and revised code `523efcc` on
 the same frozen 51-run dataset. The supplied route starts with 23 visible Qwen4

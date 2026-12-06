@@ -1,0 +1,2815 @@
+{
+  "browser": "158.0.8127.108",
+  "platform": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7700 8-Core Processor",
+  "dataset": {
+    "commit": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+    "path": "site/data/leaderboard.json",
+    "sha256": "33a1d41c8216a205b349e7eca11dd9d63e8ea9ba27510f93f0167b6e97da6d2c",
+    "runs": 51
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "route": "/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0",
+  "original": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+  "baseline": "6244d5f",
+  "warmups": 4,
+  "samples": 31,
+  "sourceHashesLF": {
+    "original": "61b021b1a12c0dc9e3003e77cc3a0cbf5a1b65db1fc06e2d6a154fbb08604e1f",
+    "baseline": "294ba68efde7a8d4e031fb85b2c299a80f9bd1b367766d24209ed1174f0c158c",
+    "current": "ed5df7fd7f53f557ef40883f4dbe924273d64b30ea199513557811014cd551a3"
+  },
+  "historicalHtmlRef": "be5ac721f48d36739bbe932cb33cd058ef474c56",
+  "htmlHashesLF": {
+    "historic": "b0356df2164c0bd65f3ae6beeb83afd364ae8a849c1cfb0575f436aa5b0c7d0b",
+    "current": "8030d782d9b173b42865c3fbcd2f8e5bacface4c96ae78ce74da1798368eb87d"
+  },
+  "sharedAssetsLF": {
+    "site/styles.css": "059e9eab571fd98f270c19083c21c5de9b81f33b9088d171a0349c89714559be"
+  },
+  "steps": [
+    [
+      "sortEngineAsc",
+      "click",
+      "th[data-sort=\"engine\"]"
+    ],
+    [
+      "sortScore",
+      "click",
+      "th[data-sort=\"composite\"]"
+    ],
+    [
+      "returnEngineAsc",
+      "click",
+      "th[data-sort=\"engine\"]"
+    ],
+    [
+      "returnEngineDesc",
+      "click",
+      "th[data-sort=\"engine\"]"
+    ],
+    [
+      "filterLossless",
+      "change",
+      "#fidelityFilter",
+      "lossless"
+    ],
+    [
+      "clearFidelity",
+      "change",
+      "#fidelityFilter",
+      "all"
+    ],
+    [
+      "searchPackage",
+      "input",
+      "#searchInput",
+      "TensorFold"
+    ],
+    [
+      "narrowSearch",
+      "input",
+      "#searchInput",
+      "TensorFold Native"
+    ],
+    [
+      "clearSearch",
+      "input",
+      "#searchInput",
+      ""
+    ],
+    [
+      "showHistory",
+      "click",
+      "#historyToggle"
+    ],
+    [
+      "hideHistory",
+      "click",
+      "#historyToggle"
+    ],
+    [
+      "allModels",
+      "click",
+      "#modelTabs [data-model=\"all\"]"
+    ],
+    [
+      "tierTwo",
+      "click",
+      "#tierTabs [data-tier=\"tp2-256gb\"]"
+    ],
+    [
+      "tierOne",
+      "click",
+      "#tierTabs [data-tier=\"tp1-128gb\"]"
+    ],
+    [
+      "allTiers",
+      "click",
+      "#tierTabs [data-tier=\"all\"]"
+    ],
+    [
+      "qwenModel",
+      "click",
+      "#modelTabs [data-model=\"Qwen4-35B-A3B\"]"
+    ],
+    [
+      "chartHistory",
+      "click",
+      "#historyToggle"
+    ],
+    [
+      "chartCurrent",
+      "click",
+      "#historyToggle"
+    ]
+  ],
+  "method": "Fresh document for each trial, historical HTML for historical JS, current HTML for current JS and shared CSS. Fixed 18-transition sequence, including first membership and sort changes and returns. Six rotating variant orders. Synthetic events through normal control handlers plus forced layout in milliseconds. External HTTPS blocked. No direct render() calls, input delay or next paint.",
+  "verification": "Compared URL, card text, sort header classes, row/cell markup/ranks, chart SVG/legend after each step against branch baseline. Public revision checked for visible text, ordered IDs and URL. New/reused DOM card counts recorded in a separate initial correctness round.",
+  "originalMarkupDifferences": [],
+  "cacheCheck": {
+    "queries": [
+      "",
+      "TensorFold",
+      "vLLM",
+      "llama.cpp"
+    ],
+    "visibleRows": [
+      23,
+      4,
+      8,
+      2
+    ],
+    "retainedRecent": true,
+    "evictedOldest": true,
+    "focusAndSelectionPreserved": true,
+    "chartNavigation": {
+      "coldOpen": true,
+      "rows": [
+        23,
+        30,
+        23
+      ],
+      "modeRestored": "decode",
+      "compositeFrameRestored": true
+    }
+  },
+  "cardCounts": {
+    "original": [
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 23
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 23
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 23
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 23
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 1
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 23
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 4
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 3
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 23
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 30
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 23
+      },
+      {
+        "newCards": 7,
+        "reusedCards": 0,
+        "rows": 43
+      },
+      {
+        "newCards": 3,
+        "reusedCards": 0,
+        "rows": 7
+      },
+      {
+        "newCards": 4,
+        "reusedCards": 0,
+        "rows": 36
+      },
+      {
+        "newCards": 7,
+        "reusedCards": 0,
+        "rows": 43
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 23
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 30
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 23
+      }
+    ],
+    "baseline": [
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 1
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 4
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 3
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 30
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 6,
+        "reusedCards": 1,
+        "rows": 43
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 3,
+        "rows": 7
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 4,
+        "rows": 36
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 7,
+        "rows": 43
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 30
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      }
+    ],
+    "current": [
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 1
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 4
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 3
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 1,
+        "reusedCards": 0,
+        "rows": 30
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 6,
+        "reusedCards": 1,
+        "rows": 43
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 3,
+        "rows": 7
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 4,
+        "rows": 36
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 7,
+        "rows": 43
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 30
+      },
+      {
+        "newCards": 0,
+        "reusedCards": 1,
+        "rows": 23
+      }
+    ]
+  },
+  "summary": {
+    "original": {
+      "sortEngineAsc": {
+        "p50": 20.5,
+        "p95": 24
+      },
+      "sortScore": {
+        "p50": 19.4,
+        "p95": 21.6
+      },
+      "returnEngineAsc": {
+        "p50": 19.5,
+        "p95": 21.6
+      },
+      "returnEngineDesc": {
+        "p50": 19.3,
+        "p95": 21.5
+      },
+      "filterLossless": {
+        "p50": 3.4,
+        "p95": 4.6
+      },
+      "clearFidelity": {
+        "p50": 18.7,
+        "p95": 21.2
+      },
+      "searchPackage": {
+        "p50": 5.5,
+        "p95": 6.4
+      },
+      "narrowSearch": {
+        "p50": 4.1,
+        "p95": 5.2
+      },
+      "clearSearch": {
+        "p50": 19,
+        "p95": 23.5
+      },
+      "showHistory": {
+        "p50": 25.8,
+        "p95": 33.1
+      },
+      "hideHistory": {
+        "p50": 20.1,
+        "p95": 26.2
+      },
+      "allModels": {
+        "p50": 40.2,
+        "p95": 48.5
+      },
+      "tierTwo": {
+        "p50": 9.9,
+        "p95": 11.4
+      },
+      "tierOne": {
+        "p50": 30.6,
+        "p95": 36.9
+      },
+      "allTiers": {
+        "p50": 39.4,
+        "p95": 49.5
+      },
+      "qwenModel": {
+        "p50": 40.5,
+        "p95": 49.3
+      },
+      "chartHistory": {
+        "p50": 41.3,
+        "p95": 51.1
+      },
+      "chartCurrent": {
+        "p50": 31.8,
+        "p95": 46.1
+      },
+      "all18Sum": {
+        "p50": 411.8,
+        "p95": 464.2
+      }
+    },
+    "baseline": {
+      "sortEngineAsc": {
+        "p50": 10.3,
+        "p95": 13.8
+      },
+      "sortScore": {
+        "p50": 9.7,
+        "p95": 12.2
+      },
+      "returnEngineAsc": {
+        "p50": 9.4,
+        "p95": 11.5
+      },
+      "returnEngineDesc": {
+        "p50": 8.8,
+        "p95": 10.6
+      },
+      "filterLossless": {
+        "p50": 3.1,
+        "p95": 3.9
+      },
+      "clearFidelity": {
+        "p50": 9.7,
+        "p95": 11.8
+      },
+      "searchPackage": {
+        "p50": 4.3,
+        "p95": 5.3
+      },
+      "narrowSearch": {
+        "p50": 3.1,
+        "p95": 4
+      },
+      "clearSearch": {
+        "p50": 9.7,
+        "p95": 11.2
+      },
+      "showHistory": {
+        "p50": 17.8,
+        "p95": 24
+      },
+      "hideHistory": {
+        "p50": 11.3,
+        "p95": 14.3
+      },
+      "allModels": {
+        "p50": 16.8,
+        "p95": 20.7
+      },
+      "tierTwo": {
+        "p50": 2.3,
+        "p95": 3.2
+      },
+      "tierOne": {
+        "p50": 18.5,
+        "p95": 24
+      },
+      "allTiers": {
+        "p50": 5.9,
+        "p95": 7.7
+      },
+      "qwenModel": {
+        "p50": 13.5,
+        "p95": 16.6
+      },
+      "chartHistory": {
+        "p50": 18.9,
+        "p95": 23
+      },
+      "chartCurrent": {
+        "p50": 13.1,
+        "p95": 16.5
+      },
+      "all18Sum": {
+        "p50": 186.7,
+        "p95": 229.4
+      }
+    },
+    "current": {
+      "sortEngineAsc": {
+        "p50": 10.2,
+        "p95": 13.6
+      },
+      "sortScore": {
+        "p50": 9.8,
+        "p95": 12.3
+      },
+      "returnEngineAsc": {
+        "p50": 9.2,
+        "p95": 10.2
+      },
+      "returnEngineDesc": {
+        "p50": 9.2,
+        "p95": 13.2
+      },
+      "filterLossless": {
+        "p50": 3.1,
+        "p95": 3.8
+      },
+      "clearFidelity": {
+        "p50": 9.8,
+        "p95": 12.1
+      },
+      "searchPackage": {
+        "p50": 4.4,
+        "p95": 5.3
+      },
+      "narrowSearch": {
+        "p50": 3.2,
+        "p95": 3.8
+      },
+      "clearSearch": {
+        "p50": 9.8,
+        "p95": 12.8
+      },
+      "showHistory": {
+        "p50": 18,
+        "p95": 24.8
+      },
+      "hideHistory": {
+        "p50": 12,
+        "p95": 13.6
+      },
+      "allModels": {
+        "p50": 16.8,
+        "p95": 20.6
+      },
+      "tierTwo": {
+        "p50": 2.4,
+        "p95": 3.1
+      },
+      "tierOne": {
+        "p50": 17.7,
+        "p95": 23.2
+      },
+      "allTiers": {
+        "p50": 5.7,
+        "p95": 6.9
+      },
+      "qwenModel": {
+        "p50": 13.7,
+        "p95": 15.9
+      },
+      "chartHistory": {
+        "p50": 19.3,
+        "p95": 27.2
+      },
+      "chartCurrent": {
+        "p50": 13,
+        "p95": 18.3
+      },
+      "all18Sum": {
+        "p50": 188,
+        "p95": 224.6
+      }
+    }
+  },
+  "trials": [
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": [
+          8,
+          7.7,
+          7.1,
+          8.7,
+          2.6,
+          7.2,
+          3.5,
+          2.6,
+          8.3,
+          13.9,
+          10.6,
+          16.8,
+          2.2,
+          16.8,
+          5.7,
+          11.9,
+          15.6,
+          11.7
+        ],
+        "original": [
+          18.3,
+          18.1,
+          18.3,
+          18,
+          3.4,
+          17.1,
+          5,
+          4.2,
+          19,
+          25.3,
+          19,
+          40.2,
+          10.2,
+          31.8,
+          38.1,
+          34.7,
+          35.1,
+          28.1
+        ],
+        "baseline": [
+          10.2,
+          9.7,
+          9.5,
+          9.7,
+          3.2,
+          9.7,
+          4.6,
+          2.9,
+          9.7,
+          18.7,
+          11.7,
+          17,
+          2.1,
+          15.6,
+          4.5,
+          12.1,
+          18.9,
+          12.6
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": [
+          9.6,
+          9.3,
+          8.2,
+          7.4,
+          2.9,
+          8.1,
+          3.9,
+          2.7,
+          9.3,
+          14.3,
+          12,
+          18,
+          2.6,
+          17,
+          6.3,
+          13.2,
+          16.4,
+          11.3
+        ],
+        "baseline": [
+          8.1,
+          8.3,
+          7.3,
+          8.7,
+          3.1,
+          9.1,
+          4.3,
+          2.5,
+          8,
+          14,
+          11.2,
+          17.8,
+          2.1,
+          18.9,
+          5.1,
+          11.5,
+          16.5,
+          11.8
+        ],
+        "original": [
+          19,
+          19.3,
+          20.3,
+          17.2,
+          3.1,
+          16.2,
+          4.9,
+          3.5,
+          15.3,
+          22.2,
+          17.9,
+          35.1,
+          9.8,
+          30.5,
+          39.5,
+          40,
+          45.8,
+          27.8
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": [
+          17.3,
+          15.6,
+          16.5,
+          18.2,
+          2.7,
+          17.8,
+          4,
+          3.7,
+          17.9,
+          20.4,
+          18.5,
+          37.7,
+          7.8,
+          26,
+          34.7,
+          38.3,
+          36.3,
+          29.6
+        ],
+        "baseline": [
+          10.4,
+          10.8,
+          9.8,
+          10,
+          3.7,
+          11.2,
+          4.4,
+          3,
+          10.3,
+          17.5,
+          13.1,
+          18.9,
+          2.5,
+          21.2,
+          5.9,
+          13.8,
+          18.9,
+          12.4
+        ],
+        "current": [
+          10.4,
+          9.7,
+          9.3,
+          9.4,
+          3.1,
+          11.3,
+          4,
+          3,
+          9.8,
+          16.6,
+          12.1,
+          15.9,
+          2.4,
+          21.8,
+          5.8,
+          15.5,
+          17.5,
+          11.6
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": [
+          20,
+          18.7,
+          18.8,
+          17.3,
+          3.4,
+          18.7,
+          7,
+          4,
+          19.6,
+          21.3,
+          17.3,
+          32.7,
+          8.3,
+          27.4,
+          38.3,
+          32.6,
+          36.2,
+          27.3
+        ],
+        "current": [
+          9.6,
+          7.6,
+          9,
+          7.2,
+          2.8,
+          7.4,
+          3.8,
+          2.8,
+          8.5,
+          14.1,
+          12.3,
+          16.6,
+          2.6,
+          20.7,
+          6.2,
+          12.9,
+          17.1,
+          12.7
+        ],
+        "baseline": [
+          11.3,
+          8.6,
+          8.1,
+          8,
+          3.1,
+          9.8,
+          4.3,
+          2.9,
+          9.1,
+          15.3,
+          9.4,
+          16.6,
+          2.4,
+          19.7,
+          7.2,
+          14.1,
+          21.3,
+          10.8
+        ]
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": [
+          9.1,
+          7.6,
+          7.2,
+          9.4,
+          3.1,
+          9.6,
+          4.2,
+          2.7,
+          9.8,
+          17.8,
+          10.3,
+          15.1,
+          2.3,
+          17.6,
+          6.1,
+          12.8,
+          17.8,
+          13
+        ],
+        "original": [
+          18.4,
+          19,
+          14.9,
+          15.6,
+          3.1,
+          18.1,
+          5.2,
+          3.7,
+          15.4,
+          22.2,
+          17,
+          34.6,
+          8.9,
+          28.9,
+          35.5,
+          42.3,
+          33.3,
+          28.2
+        ],
+        "current": [
+          10,
+          9.8,
+          8.4,
+          9,
+          2.8,
+          8.6,
+          4,
+          2.8,
+          9.6,
+          17.4,
+          11.6,
+          19.1,
+          3.1,
+          20.6,
+          6.5,
+          12.1,
+          18.6,
+          12.3
+        ]
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": [
+          9.4,
+          9.4,
+          7.9,
+          8.8,
+          2.9,
+          8.1,
+          3.5,
+          2.7,
+          8.2,
+          17,
+          11.2,
+          15.6,
+          2.3,
+          16.3,
+          6.8,
+          13.6,
+          22.9,
+          14.2
+        ],
+        "current": [
+          12.4,
+          9.7,
+          10,
+          10.7,
+          3,
+          8.9,
+          4.1,
+          3.1,
+          10.9,
+          20.6,
+          13.1,
+          20.6,
+          2.5,
+          17.4,
+          4.9,
+          13.1,
+          18.2,
+          12.7
+        ],
+        "original": [
+          21.5,
+          19.1,
+          19.5,
+          17.8,
+          3.3,
+          19,
+          6.2,
+          4.4,
+          16.5,
+          28.4,
+          19.4,
+          39.1,
+          8.3,
+          28.6,
+          36.8,
+          37.2,
+          41.3,
+          40.3
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": [
+          11,
+          10.2,
+          9.6,
+          13.2,
+          3.9,
+          12.1,
+          5,
+          3.8,
+          12.4,
+          18.8,
+          10.9,
+          15.6,
+          2.1,
+          13.9,
+          4.6,
+          12.9,
+          26.8,
+          13.2
+        ],
+        "original": [
+          17.5,
+          16.8,
+          16.4,
+          17.8,
+          3.2,
+          16.5,
+          6,
+          3.9,
+          17.2,
+          22.7,
+          19.2,
+          33.7,
+          9.1,
+          24.3,
+          39.4,
+          35,
+          39.2,
+          32
+        ],
+        "baseline": [
+          8.9,
+          8.7,
+          7,
+          8,
+          2.5,
+          8.9,
+          3.9,
+          2.8,
+          8.6,
+          15.9,
+          10,
+          14.4,
+          2.2,
+          15.9,
+          5.9,
+          13.4,
+          19.4,
+          12.9
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": [
+          9.1,
+          7.8,
+          9.5,
+          9.8,
+          2.8,
+          9.2,
+          4.1,
+          2.7,
+          11.6,
+          15.2,
+          9.7,
+          16.9,
+          2.6,
+          16.9,
+          6.1,
+          13.2,
+          17.4,
+          12.2
+        ],
+        "baseline": [
+          12,
+          12.2,
+          9.7,
+          10.6,
+          3.9,
+          13.1,
+          5.3,
+          4,
+          11.8,
+          20.8,
+          14.3,
+          19.4,
+          3.2,
+          21.9,
+          7.3,
+          15.7,
+          27.7,
+          16.5
+        ],
+        "original": [
+          21.8,
+          21,
+          20.6,
+          21.2,
+          3.6,
+          19.4,
+          5.9,
+          4.3,
+          20.4,
+          28.7,
+          21.2,
+          43.7,
+          11.1,
+          32.5,
+          46.2,
+          43.7,
+          41.9,
+          30.3
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": [
+          21.2,
+          18.6,
+          19.6,
+          20.5,
+          3.7,
+          21.2,
+          6.3,
+          4.5,
+          21.4,
+          29.4,
+          26.2,
+          44.3,
+          10.1,
+          28.7,
+          35.4,
+          37.3,
+          36.6,
+          46.1
+        ],
+        "baseline": [
+          9.4,
+          9.2,
+          8.4,
+          8.4,
+          3,
+          10.1,
+          4.5,
+          3.1,
+          10.7,
+          17.3,
+          10.1,
+          16.4,
+          1.9,
+          24,
+          7.4,
+          16,
+          23,
+          15.5
+        ],
+        "current": [
+          11.6,
+          10.3,
+          9.1,
+          13.6,
+          3.8,
+          13.3,
+          4.9,
+          3.7,
+          10.7,
+          26,
+          13.3,
+          20.5,
+          3.1,
+          23.2,
+          5.5,
+          15.1,
+          22.4,
+          14.5
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": [
+          21.1,
+          19.4,
+          19.6,
+          20.4,
+          3.6,
+          19.2,
+          6,
+          4,
+          21.5,
+          31.5,
+          25.5,
+          45.6,
+          10.4,
+          38.6,
+          46.1,
+          42.3,
+          51.1,
+          33.3
+        ],
+        "current": [
+          10.1,
+          9.7,
+          9.3,
+          9.1,
+          3.2,
+          10.8,
+          4.9,
+          3.4,
+          12.8,
+          21.9,
+          12.8,
+          14.9,
+          2.1,
+          16.9,
+          6,
+          14,
+          20.2,
+          14.5
+        ],
+        "baseline": [
+          10.4,
+          10,
+          9,
+          8.8,
+          3,
+          9.2,
+          4.3,
+          2.9,
+          9,
+          18.9,
+          13.1,
+          19.9,
+          2.7,
+          17.7,
+          5.1,
+          13.5,
+          17.4,
+          13.1
+        ]
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": [
+          11.3,
+          10.2,
+          9.8,
+          10.6,
+          3.6,
+          10.3,
+          4.7,
+          3,
+          9.2,
+          18.6,
+          11.8,
+          20.6,
+          4,
+          21,
+          8.5,
+          14.9,
+          20,
+          15.8
+        ],
+        "original": [
+          21.3,
+          19.9,
+          19.8,
+          20,
+          3.5,
+          19.8,
+          5.7,
+          4.3,
+          19.6,
+          31.2,
+          20.4,
+          40.2,
+          9.9,
+          28.8,
+          40.4,
+          40.6,
+          42.1,
+          33.2
+        ],
+        "current": [
+          9.3,
+          8.3,
+          9.6,
+          10,
+          3.1,
+          9.6,
+          3.8,
+          2.9,
+          9.6,
+          17.4,
+          10.8,
+          15.1,
+          1.7,
+          16.1,
+          5.1,
+          11.8,
+          15.4,
+          12.1
+        ]
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": [
+          10.3,
+          9.6,
+          8.3,
+          8.5,
+          3.1,
+          10.2,
+          4.8,
+          3.5,
+          8.6,
+          18.6,
+          14.3,
+          15.7,
+          2.1,
+          15.4,
+          6.5,
+          13.1,
+          18,
+          16.1
+        ],
+        "current": [
+          9.6,
+          9.1,
+          8.9,
+          8.5,
+          3.2,
+          8.8,
+          4,
+          3.3,
+          9.9,
+          18,
+          13.6,
+          18.5,
+          2.3,
+          15.5,
+          4.8,
+          13.9,
+          19,
+          14.5
+        ],
+        "original": [
+          20.2,
+          17.3,
+          18.5,
+          20.8,
+          3.5,
+          20.5,
+          5.4,
+          3.9,
+          19.6,
+          24.8,
+          22.1,
+          40.8,
+          10.6,
+          33.2,
+          43.9,
+          43.4,
+          35.7,
+          29.5
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": [
+          10.2,
+          9.9,
+          8,
+          7.9,
+          3.3,
+          11,
+          5.5,
+          3.5,
+          11,
+          16.3,
+          10.5,
+          16.3,
+          2.3,
+          21.6,
+          5.9,
+          14.3,
+          19.7,
+          12.9
+        ],
+        "original": [
+          19.7,
+          20.5,
+          18.8,
+          16,
+          2.5,
+          16.8,
+          6,
+          3.9,
+          15.3,
+          23.4,
+          18.4,
+          35.1,
+          8.3,
+          28.2,
+          35.2,
+          38.9,
+          44.1,
+          29.9
+        ],
+        "baseline": [
+          8.7,
+          7.6,
+          6.7,
+          7.9,
+          2.9,
+          7.8,
+          4.1,
+          2.3,
+          9.4,
+          17.8,
+          10.6,
+          14.7,
+          2.1,
+          18.6,
+          6.2,
+          13.2,
+          16.6,
+          11.9
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": [
+          8.9,
+          10.3,
+          9.1,
+          8.8,
+          2.9,
+          9.6,
+          4.4,
+          3.2,
+          9.2,
+          16.3,
+          12.3,
+          17.3,
+          2.4,
+          17.3,
+          5.4,
+          14,
+          18.9,
+          12.4
+        ],
+        "baseline": [
+          9.9,
+          9.7,
+          7.1,
+          7.7,
+          3,
+          8.2,
+          3.9,
+          2,
+          6.6,
+          15,
+          13.8,
+          14.5,
+          1.9,
+          15.7,
+          4.6,
+          13.1,
+          17.4,
+          12.6
+        ],
+        "original": [
+          19.1,
+          21.6,
+          19.3,
+          19.6,
+          3.3,
+          15,
+          4.8,
+          4,
+          18.3,
+          25,
+          17.7,
+          39.1,
+          9.5,
+          27.1,
+          37.6,
+          38.9,
+          42.3,
+          28
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": [
+          18.9,
+          19.2,
+          18.6,
+          16.2,
+          2.5,
+          16.1,
+          4,
+          3.2,
+          17,
+          24.9,
+          17.4,
+          40.8,
+          9.7,
+          28.1,
+          37.7,
+          35.6,
+          30.9,
+          23.5
+        ],
+        "baseline": [
+          8.3,
+          7.3,
+          6.1,
+          6.9,
+          2.6,
+          8.9,
+          4.2,
+          2.4,
+          7.6,
+          14,
+          9.2,
+          13.1,
+          2.2,
+          16.4,
+          5.6,
+          13.2,
+          17.6,
+          12.1
+        ],
+        "current": [
+          8.6,
+          9,
+          9,
+          9.2,
+          3.1,
+          10.2,
+          4.6,
+          6.9,
+          9.4,
+          17.8,
+          11.4,
+          16.1,
+          2,
+          15.6,
+          5.1,
+          12.7,
+          17.3,
+          12.6
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": [
+          17.1,
+          16.4,
+          19.4,
+          19.2,
+          3.4,
+          16,
+          5.2,
+          3.6,
+          18.2,
+          25,
+          20.5,
+          43.8,
+          9.8,
+          32.2,
+          41.6,
+          42.4,
+          43.1,
+          29.5
+        ],
+        "current": [
+          9.4,
+          8.3,
+          7.8,
+          9,
+          2.8,
+          9.6,
+          4.5,
+          3.1,
+          10.8,
+          14.3,
+          11,
+          13.4,
+          2.2,
+          16.9,
+          5.5,
+          13.3,
+          18.5,
+          18.3
+        ],
+        "baseline": [
+          10.5,
+          9.4,
+          8.9,
+          8,
+          3.2,
+          10.5,
+          4,
+          3,
+          9,
+          18.4,
+          10,
+          15.7,
+          2.1,
+          15.5,
+          4.9,
+          11.5,
+          13.7,
+          10.7
+        ]
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": [
+          10.1,
+          9,
+          9.5,
+          8.6,
+          2.7,
+          9.3,
+          4.2,
+          3.5,
+          9.9,
+          18,
+          10.1,
+          16,
+          2.4,
+          21.1,
+          5.9,
+          13,
+          16.7,
+          13.3
+        ],
+        "original": [
+          22.8,
+          21.6,
+          20.9,
+          36.3,
+          26.9,
+          27.9,
+          6.4,
+          5,
+          23.5,
+          36.5,
+          26.2,
+          126.6,
+          11.4,
+          36.9,
+          73.2,
+          80,
+          68.1,
+          56.3
+        ],
+        "current": [
+          16.9,
+          14.2,
+          10.2,
+          10.9,
+          3.3,
+          11.1,
+          4.8,
+          3.5,
+          11.6,
+          24.8,
+          17.5,
+          32,
+          3,
+          20.8,
+          14.5,
+          20.7,
+          27.8,
+          16.2
+        ]
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": [
+          14.1,
+          12.8,
+          16.7,
+          11.1,
+          9.5,
+          11.7,
+          4.2,
+          3.5,
+          10.1,
+          24,
+          15.8,
+          20.7,
+          2.2,
+          25.6,
+          5.9,
+          16.6,
+          21.4,
+          16.5
+        ],
+        "current": [
+          12.9,
+          12.3,
+          10.2,
+          10.3,
+          3.2,
+          10.6,
+          4.5,
+          3.3,
+          11.2,
+          21.1,
+          12.1,
+          18.6,
+          2.3,
+          17.8,
+          5.8,
+          14.2,
+          25,
+          16.8
+        ],
+        "original": [
+          22,
+          21.7,
+          21.5,
+          20.8,
+          3.5,
+          20.4,
+          6.1,
+          4.7,
+          21.2,
+          27.1,
+          21.4,
+          41.6,
+          10.2,
+          31,
+          38,
+          38.1,
+          41.3,
+          33.2
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": [
+          11,
+          10.3,
+          9.7,
+          10.1,
+          3.4,
+          10.5,
+          4.3,
+          3.2,
+          9.3,
+          18.9,
+          11,
+          15.6,
+          2.4,
+          16.2,
+          5.3,
+          15.7,
+          19.8,
+          13.1
+        ],
+        "original": [
+          18.1,
+          16.5,
+          18.2,
+          19,
+          3.3,
+          16.3,
+          5.6,
+          4,
+          18,
+          27.1,
+          25.9,
+          38.2,
+          9.4,
+          26.2,
+          37,
+          40.5,
+          40,
+          30.2
+        ],
+        "baseline": [
+          11.8,
+          10.4,
+          9.7,
+          7.8,
+          3,
+          9.7,
+          4.4,
+          3.2,
+          10,
+          17.6,
+          11.3,
+          16.4,
+          2,
+          19.9,
+          5.4,
+          14.8,
+          17.9,
+          11.6
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": [
+          10.4,
+          9.7,
+          9.2,
+          8.3,
+          2.8,
+          8.5,
+          3.9,
+          2.6,
+          9.1,
+          15.9,
+          9.7,
+          15.4,
+          1.9,
+          17.9,
+          5.9,
+          13,
+          18.4,
+          11.4
+        ],
+        "baseline": [
+          9.3,
+          9.8,
+          9.9,
+          10.5,
+          3.1,
+          9.4,
+          3.6,
+          3.1,
+          9.2,
+          17.2,
+          13.4,
+          22.9,
+          2.2,
+          16.6,
+          4.7,
+          13.7,
+          18.9,
+          12
+        ],
+        "original": [
+          21.2,
+          18.7,
+          19.1,
+          19.3,
+          3.2,
+          18.6,
+          5.3,
+          4.9,
+          21.9,
+          24.9,
+          18.3,
+          42.2,
+          9.3,
+          31.5,
+          49.5,
+          43.3,
+          39.5,
+          31.9
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": [
+          21,
+          20.2,
+          21,
+          21.1,
+          3.5,
+          19.8,
+          5.3,
+          4.2,
+          21.5,
+          27.8,
+          20.1,
+          38.3,
+          8.9,
+          30.8,
+          38.1,
+          37.1,
+          38.1,
+          32
+        ],
+        "baseline": [
+          9.8,
+          10.6,
+          8.9,
+          8.6,
+          2.8,
+          10.6,
+          4.5,
+          3.4,
+          11,
+          25.7,
+          11.3,
+          16.5,
+          2.4,
+          18.5,
+          5,
+          13.5,
+          19.5,
+          14
+        ],
+        "current": [
+          11.2,
+          10,
+          9.7,
+          8.6,
+          3.1,
+          10.6,
+          3.8,
+          2.8,
+          9.5,
+          16.7,
+          10.1,
+          15.7,
+          2.2,
+          22.1,
+          6.9,
+          13.7,
+          18.7,
+          12.5
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": [
+          22.8,
+          20.4,
+          21.6,
+          20.2,
+          3.6,
+          18.7,
+          5.9,
+          4.9,
+          24.3,
+          27.2,
+          19.6,
+          43.8,
+          10.9,
+          33.3,
+          43,
+          42.3,
+          42.4,
+          31.5
+        ],
+        "current": [
+          11.1,
+          9.9,
+          9.2,
+          10,
+          3.6,
+          9.8,
+          4.6,
+          3.2,
+          8.9,
+          18.4,
+          11.2,
+          18.1,
+          2.4,
+          23.4,
+          5.6,
+          13.3,
+          17.4,
+          12.3
+        ],
+        "baseline": [
+          9.5,
+          8.6,
+          9.1,
+          8.2,
+          2.8,
+          9.3,
+          4.2,
+          3,
+          10.3,
+          16.1,
+          11.2,
+          16.8,
+          2.2,
+          20.5,
+          5.9,
+          13.3,
+          19.7,
+          12.8
+        ]
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": [
+          12,
+          9.9,
+          9.4,
+          9.9,
+          3.2,
+          9.7,
+          4.2,
+          3.5,
+          8.2,
+          16.3,
+          13.7,
+          17.4,
+          2.4,
+          16.4,
+          5,
+          12.7,
+          20.2,
+          12.5
+        ],
+        "original": [
+          24,
+          20.1,
+          19.6,
+          21.5,
+          3.5,
+          20.6,
+          6.1,
+          4.2,
+          21.9,
+          33.1,
+          22.2,
+          37.9,
+          9.2,
+          34.4,
+          44.7,
+          49.3,
+          46.2,
+          45.7
+        ],
+        "current": [
+          13.6,
+          11.6,
+          10.1,
+          10.4,
+          3.6,
+          11.3,
+          4.9,
+          3.7,
+          11,
+          19,
+          12.2,
+          17.6,
+          2.9,
+          20.5,
+          6.5,
+          15.9,
+          21.4,
+          15.5
+        ]
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": [
+          11.2,
+          11.3,
+          10.1,
+          10.3,
+          3.6,
+          11.4,
+          4.6,
+          3.4,
+          10.9,
+          18.9,
+          11.8,
+          18.9,
+          2.3,
+          21.5,
+          7.7,
+          15.7,
+          21.3,
+          13.8
+        ],
+        "current": [
+          10.6,
+          10.1,
+          9.3,
+          9.4,
+          3.4,
+          10.5,
+          5,
+          3.7,
+          12.8,
+          19.3,
+          12.8,
+          18.1,
+          2.4,
+          19.3,
+          5.8,
+          14.6,
+          24.9,
+          15.9
+        ],
+        "original": [
+          22,
+          21.2,
+          21.7,
+          20.7,
+          4.6,
+          20,
+          5.5,
+          4.1,
+          19,
+          26.5,
+          20.4,
+          43.4,
+          16,
+          33.4,
+          40.9,
+          44.4,
+          46.5,
+          35.3
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": [
+          11.6,
+          10.2,
+          10.8,
+          10.5,
+          3.5,
+          11.8,
+          4.9,
+          3.3,
+          10.7,
+          19.5,
+          12.2,
+          18.3,
+          2.4,
+          18.6,
+          6.6,
+          15.2,
+          27.2,
+          16.2
+        ],
+        "original": [
+          25,
+          20.5,
+          20.9,
+          19.3,
+          3.3,
+          20,
+          5.4,
+          5.2,
+          18.9,
+          26.8,
+          24.4,
+          44,
+          11.4,
+          34.3,
+          43.1,
+          43.3,
+          45.1,
+          35.7
+        ],
+        "baseline": [
+          13.6,
+          11.7,
+          11.1,
+          10,
+          3.8,
+          11.8,
+          4.1,
+          3,
+          10.6,
+          21.4,
+          13.9,
+          18.5,
+          3.2,
+          20.4,
+          6.2,
+          17.3,
+          19.7,
+          15.1
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": [
+          13.5,
+          11.9,
+          9.2,
+          10.1,
+          3.4,
+          10.2,
+          5.3,
+          3.5,
+          12,
+          18.7,
+          13.1,
+          18.3,
+          2.5,
+          18.3,
+          5.7,
+          14.4,
+          26.8,
+          14.5
+        ],
+        "baseline": [
+          10.4,
+          10.7,
+          11.5,
+          10.1,
+          3.6,
+          11.1,
+          4.8,
+          4.3,
+          11.2,
+          19,
+          11.4,
+          17.2,
+          2.4,
+          21.6,
+          6.1,
+          14.1,
+          20,
+          13.3
+        ],
+        "original": [
+          20.5,
+          20.8,
+          20.1,
+          21.1,
+          3.8,
+          20.3,
+          5.8,
+          4.9,
+          22.2,
+          29.3,
+          21.8,
+          44.4,
+          11.1,
+          35.7,
+          40.6,
+          43,
+          49.8,
+          36
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": [
+          21.4,
+          21.3,
+          20.5,
+          20.8,
+          3.7,
+          20.2,
+          5.5,
+          4.4,
+          18.4,
+          26.8,
+          19.9,
+          41.6,
+          10.9,
+          31.7,
+          38.9,
+          41.7,
+          44.3,
+          34.3
+        ],
+        "baseline": [
+          10.7,
+          10.4,
+          9.8,
+          9.4,
+          3.1,
+          10,
+          4.5,
+          3.1,
+          10.6,
+          20.7,
+          13.2,
+          18.9,
+          2.4,
+          17.5,
+          5.2,
+          13.4,
+          20.6,
+          14.6
+        ],
+        "current": [
+          8.6,
+          9.9,
+          8.5,
+          8,
+          2.9,
+          9.8,
+          3.9,
+          2.6,
+          7.9,
+          16.6,
+          9.5,
+          14.5,
+          2.1,
+          16.3,
+          4.9,
+          13,
+          22.1,
+          14.4
+        ]
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": [
+          19.9,
+          21,
+          19.7,
+          19.1,
+          3.3,
+          17.6,
+          5.3,
+          3.7,
+          20.2,
+          25.4,
+          20.7,
+          48.5,
+          11,
+          29.9,
+          38.8,
+          40.6,
+          39.8,
+          31.1
+        ],
+        "current": [
+          8.9,
+          9.1,
+          8.4,
+          8.2,
+          3.1,
+          8.7,
+          4,
+          2.8,
+          9,
+          18.4,
+          10.9,
+          15.9,
+          2.4,
+          17.7,
+          5.4,
+          13.9,
+          22.2,
+          19
+        ],
+        "baseline": [
+          11.3,
+          11.1,
+          9.5,
+          9.3,
+          3,
+          8.9,
+          4.1,
+          3.2,
+          9.9,
+          19.2,
+          9.9,
+          17.1,
+          2.4,
+          21.5,
+          6.2,
+          12.9,
+          20.1,
+          14.1
+        ]
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": [
+          10,
+          9.2,
+          9.6,
+          9.1,
+          2.3,
+          9,
+          4.1,
+          3.1,
+          8.2,
+          15.3,
+          11,
+          16.9,
+          2.4,
+          15.3,
+          5.2,
+          13.8,
+          17.9,
+          11.7
+        ],
+        "original": [
+          20,
+          18.7,
+          17.9,
+          18.8,
+          3.4,
+          18.3,
+          5.3,
+          3.8,
+          16.6,
+          24.3,
+          24.6,
+          38,
+          8,
+          26.3,
+          35,
+          36.7,
+          38.4,
+          31.8
+        ],
+        "current": [
+          8.9,
+          8.8,
+          6.6,
+          9.2,
+          3.1,
+          7.7,
+          4.3,
+          3,
+          8.4,
+          15.8,
+          10.9,
+          16.1,
+          2.2,
+          15.8,
+          4.8,
+          13.3,
+          19.3,
+          13
+        ]
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": [
+          9.9,
+          7.3,
+          8.6,
+          8.4,
+          2.6,
+          9.4,
+          5.8,
+          3.6,
+          10.3,
+          17.6,
+          10.8,
+          16.3,
+          2,
+          16.7,
+          6,
+          13.9,
+          18.9,
+          13.4
+        ],
+        "current": [
+          9,
+          9.2,
+          8.3,
+          8.2,
+          3.1,
+          8.8,
+          4.4,
+          3.2,
+          9.3,
+          18.4,
+          12.4,
+          17.3,
+          2.3,
+          17.6,
+          5.4,
+          12.4,
+          19.6,
+          12.3
+        ],
+        "original": [
+          17.9,
+          18.3,
+          18.1,
+          17.7,
+          3,
+          17.2,
+          4.8,
+          6,
+          18.9,
+          22.2,
+          18.9,
+          39.8,
+          10.3,
+          30.2,
+          42.3,
+          36.2,
+          34,
+          30.9
+        ]
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": [
+          11.4,
+          10.8,
+          9.6,
+          9.6,
+          3.2,
+          10.4,
+          4.4,
+          3.3,
+          10.2,
+          19.3,
+          12,
+          16.6,
+          2.3,
+          22.5,
+          6.3,
+          14.6,
+          19.9,
+          13.2
+        ],
+        "original": [
+          22.6,
+          21.6,
+          18.7,
+          19.1,
+          3.7,
+          18.2,
+          5.5,
+          4.1,
+          19.4,
+          25.8,
+          19,
+          38.2,
+          10.4,
+          30.6,
+          39.9,
+          40.5,
+          41.6,
+          32.9
+        ],
+        "baseline": [
+          13.8,
+          10.3,
+          9.5,
+          10.3,
+          3.3,
+          10.2,
+          4.4,
+          3.1,
+          9.6,
+          17.7,
+          12.3,
+          15.7,
+          2.1,
+          16,
+          5.1,
+          12.6,
+          17.7,
+          14
+        ]
+      }
+    }
+  ]
+}

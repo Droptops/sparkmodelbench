@@ -1,0 +1,703 @@
+{
+  "browser": "158.0.8127.108",
+  "platform": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7700 8-Core Processor",
+  "dataset": {
+    "commit": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+    "path": "site/data/leaderboard.json",
+    "sha256": "33a1d41c8216a205b349e7eca11dd9d63e8ea9ba27510f93f0167b6e97da6d2c",
+    "runs": 51
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "route": "/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0",
+  "original": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+  "baseline": "6244d5f",
+  "warmups": 4,
+  "samples": 31,
+  "sourceHashesLF": {
+    "original": "61b021b1a12c0dc9e3003e77cc3a0cbf5a1b65db1fc06e2d6a154fbb08604e1f",
+    "baseline": "294ba68efde7a8d4e031fb85b2c299a80f9bd1b367766d24209ed1174f0c158c",
+    "current": "ed5df7fd7f53f557ef40883f4dbe924273d64b30ea199513557811014cd551a3"
+  },
+  "historicalHtmlRef": "be5ac721f48d36739bbe932cb33cd058ef474c56",
+  "htmlHashesLF": {
+    "historic": "b0356df2164c0bd65f3ae6beeb83afd364ae8a849c1cfb0575f436aa5b0c7d0b",
+    "current": "8030d782d9b173b42865c3fbcd2f8e5bacface4c96ae78ce74da1798368eb87d"
+  },
+  "cssHashesLF": {
+    "current": "059e9eab571fd98f270c19083c21c5de9b81f33b9088d171a0349c89714559be",
+    "original": "22537343325e55188352ba68a103315497421bd17cb8512f0ac1eacd271409f8",
+    "baseline": "a2aafcd23cab9de9bbe8a5b6386bdb2e2724a414dee580b3628f9995e3ee19fd"
+  },
+  "method": "Milliseconds for 128 synthetic mouse moves across one composite chart mark, forcing tooltip geometry after every move. Each variant uses its own JavaScript and CSS. The child-list observer counts tooltip content writes. Excludes next paint.",
+  "trials": [
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": {
+          "ms": 4.3,
+          "writes": 1
+        },
+        "original": {
+          "ms": 12.8,
+          "writes": 128
+        },
+        "baseline": {
+          "ms": 14.9,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "ms": 5.2,
+          "writes": 1
+        },
+        "baseline": {
+          "ms": 15.7,
+          "writes": 128
+        },
+        "original": {
+          "ms": 12.9,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "ms": 15.7,
+          "writes": 128
+        },
+        "baseline": {
+          "ms": 13,
+          "writes": 128
+        },
+        "current": {
+          "ms": 3.6,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": {
+          "ms": 12.3,
+          "writes": 128
+        },
+        "current": {
+          "ms": 4,
+          "writes": 1
+        },
+        "baseline": {
+          "ms": 22.1,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 13.6,
+          "writes": 128
+        },
+        "original": {
+          "ms": 17.3,
+          "writes": 128
+        },
+        "current": {
+          "ms": 3.6,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 15.4,
+          "writes": 128
+        },
+        "current": {
+          "ms": 6.8,
+          "writes": 1
+        },
+        "original": {
+          "ms": 20.5,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": {
+          "ms": 6.4,
+          "writes": 1
+        },
+        "original": {
+          "ms": 31.7,
+          "writes": 128
+        },
+        "baseline": {
+          "ms": 15.9,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "ms": 3.8,
+          "writes": 1
+        },
+        "baseline": {
+          "ms": 14.6,
+          "writes": 128
+        },
+        "original": {
+          "ms": 12.3,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "ms": 13.8,
+          "writes": 128
+        },
+        "baseline": {
+          "ms": 19.5,
+          "writes": 128
+        },
+        "current": {
+          "ms": 5.8,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": {
+          "ms": 20.4,
+          "writes": 128
+        },
+        "current": {
+          "ms": 6.2,
+          "writes": 1
+        },
+        "baseline": {
+          "ms": 19.5,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 20.6,
+          "writes": 128
+        },
+        "original": {
+          "ms": 20.5,
+          "writes": 128
+        },
+        "current": {
+          "ms": 5.8,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 18.5,
+          "writes": 128
+        },
+        "current": {
+          "ms": 5.5,
+          "writes": 1
+        },
+        "original": {
+          "ms": 19.2,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": {
+          "ms": 6,
+          "writes": 1
+        },
+        "original": {
+          "ms": 17.9,
+          "writes": 128
+        },
+        "baseline": {
+          "ms": 18.7,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "ms": 5.8,
+          "writes": 1
+        },
+        "baseline": {
+          "ms": 18.6,
+          "writes": 128
+        },
+        "original": {
+          "ms": 16.6,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "ms": 13,
+          "writes": 128
+        },
+        "baseline": {
+          "ms": 15.6,
+          "writes": 128
+        },
+        "current": {
+          "ms": 3.7,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": {
+          "ms": 14.6,
+          "writes": 128
+        },
+        "current": {
+          "ms": 4.6,
+          "writes": 1
+        },
+        "baseline": {
+          "ms": 12.7,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 18.8,
+          "writes": 128
+        },
+        "original": {
+          "ms": 14.4,
+          "writes": 128
+        },
+        "current": {
+          "ms": 5,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 14.7,
+          "writes": 128
+        },
+        "current": {
+          "ms": 4.5,
+          "writes": 1
+        },
+        "original": {
+          "ms": 12.2,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": {
+          "ms": 4.1,
+          "writes": 1
+        },
+        "original": {
+          "ms": 13.3,
+          "writes": 128
+        },
+        "baseline": {
+          "ms": 16.1,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "ms": 4.5,
+          "writes": 1
+        },
+        "baseline": {
+          "ms": 15.6,
+          "writes": 128
+        },
+        "original": {
+          "ms": 14.1,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "ms": 14.8,
+          "writes": 128
+        },
+        "baseline": {
+          "ms": 14.5,
+          "writes": 128
+        },
+        "current": {
+          "ms": 6.5,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": {
+          "ms": 13.2,
+          "writes": 128
+        },
+        "current": {
+          "ms": 4.1,
+          "writes": 1
+        },
+        "baseline": {
+          "ms": 16.1,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 18,
+          "writes": 128
+        },
+        "original": {
+          "ms": 17.3,
+          "writes": 128
+        },
+        "current": {
+          "ms": 4.9,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 15.6,
+          "writes": 128
+        },
+        "current": {
+          "ms": 5.2,
+          "writes": 1
+        },
+        "original": {
+          "ms": 14.1,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": {
+          "ms": 5.1,
+          "writes": 1
+        },
+        "original": {
+          "ms": 13.2,
+          "writes": 128
+        },
+        "baseline": {
+          "ms": 17.5,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "ms": 5.3,
+          "writes": 1
+        },
+        "baseline": {
+          "ms": 14.5,
+          "writes": 128
+        },
+        "original": {
+          "ms": 14.5,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "ms": 16.1,
+          "writes": 128
+        },
+        "baseline": {
+          "ms": 18.1,
+          "writes": 128
+        },
+        "current": {
+          "ms": 4.6,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": {
+          "ms": 24.8,
+          "writes": 128
+        },
+        "current": {
+          "ms": 4.9,
+          "writes": 1
+        },
+        "baseline": {
+          "ms": 14.2,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 15.3,
+          "writes": 128
+        },
+        "original": {
+          "ms": 16.8,
+          "writes": 128
+        },
+        "current": {
+          "ms": 4.1,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": {
+          "ms": 14.8,
+          "writes": 128
+        },
+        "current": {
+          "ms": 5.3,
+          "writes": 1
+        },
+        "original": {
+          "ms": 15.3,
+          "writes": 128
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": {
+          "ms": 6.1,
+          "writes": 1
+        },
+        "original": {
+          "ms": 16.4,
+          "writes": 128
+        },
+        "baseline": {
+          "ms": 15,
+          "writes": 128
+        }
+      }
+    }
+  ],
+  "summary": {
+    "original": {
+      "p50": 14.8,
+      "p95": 24.8
+    },
+    "baseline": {
+      "p50": 15.6,
+      "p95": 20.6
+    },
+    "current": {
+      "p50": 5,
+      "p95": 6.5
+    }
+  }
+}
