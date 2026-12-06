@@ -14,6 +14,8 @@ import test_runner_properties as runner_tests
 from verification.counterexamples import ROOT, module_at
 
 
+RECEIPT_FIX = '95b6134'
+
 CASES = [
     ('9a1004e', 'card', properties.RunnerProperties,
      'test_portable_prefill_skip_is_not_mislabeled_as_context_failure', ([8192, 32768],)),
@@ -32,6 +34,26 @@ CASES = [
     ('2505e63', 'needles', properties.NeedlesProperties,
      'test_unique_tokens_validate_capacity_before_sampling', (0, 1, 1)),
     ('4ac18cb', 'card', properties.SubmissionProperties, 'test_cache_counts_are_type_checked', ('cold', [False])),
+    (RECEIPT_FIX, 'field_guide', properties.C4Properties,
+     'test_incomplete_streams_keep_receipts_and_cannot_be_complete', (True, True, True, 'stop', 400)),
+    (RECEIPT_FIX, 'field_guide', properties.C4Properties,
+     'test_incomplete_streams_keep_receipts_and_cannot_be_complete', (True, True, 8, 'stop', 400.0)),
+    (RECEIPT_FIX, 'lb', properties.ScoringProperties,
+     'test_nll_finite_token_credit_uses_the_observed_fraction', (1, 2**54)),
+    (RECEIPT_FIX, 'runner', runner_tests.RunnerBoundaryProperties,
+     'test_quality_token_total_requires_all_model_turn_counts', ([8], 0, {'usage': {'completion_tokens': True}})),
+    (RECEIPT_FIX, 'runner', runner_tests.RunnerBoundaryProperties,
+     'test_quality_token_total_requires_all_model_turn_counts', ([8], 1, {'usage': {'completion_tokens': -1}})),
+    ('7dcbd39', 'fidelity', properties.FidelityProperties,
+     'test_only_numeric_representable_logprobs_contribute', ('echo', 0, False)),
+    ('7dcbd39', 'fidelity', properties.FidelityProperties,
+     'test_malformed_echo_slot_cannot_shift_generated_tokens_into_the_prompt', (63, None, 100)),
+    ('7dcbd39', 'fidelity', properties.FidelityProperties,
+     'test_malformed_prompt_usage_cannot_certify_a_fidelity_chunk', ('echo', {'prompt_tokens': -8})),
+    ('7dcbd39', 'fidelity', properties.FidelityProperties,
+     'test_overflow_cannot_publish_an_infinite_fidelity_measurement', (2, 'echo', True)),
+    ('7dcbd39', 'fidelity', properties.FidelityProperties,
+     'test_overflow_cannot_publish_an_infinite_fidelity_measurement', (2, 'echo', False)),
 ]
 
 BUILDER_CASES = [
@@ -48,7 +70,41 @@ BUILDER_CASES = [
     ('aa3c022', 'test_check_and_write_reject_derived_overflow_without_touching_output', (1e308, True)),
     ('4ac18cb', 'test_boolean_measurements_are_rejected', (False,)),
     ('4ac18cb', 'test_cache_counts_are_type_checked', ('warm_replay', [0.0])),
+    (RECEIPT_FIX, 'test_status_credit_requires_boolean_evidence', ('false',)),
+    (RECEIPT_FIX, 'test_raw_token_samples_require_nonnegative_integers', (400.0,)),
+    (RECEIPT_FIX, 'test_complete_c4_rounds_distinguish_missing_and_measured_zero_counts', (True, 20, 0)),
+    (RECEIPT_FIX, 'test_complete_c4_rounds_distinguish_missing_and_measured_zero_counts', (True, 0, 20)),
+    (RECEIPT_FIX, 'test_declared_c4_completion_agrees_with_that_receipts_output_cap', (400, -1, True)),
+    (RECEIPT_FIX, 'test_declared_c4_completion_agrees_with_that_receipts_output_cap', (400, 1, True)),
+    (RECEIPT_FIX, 'test_c4_summary_requires_a_measured_stream_to_claim_completion', (True, [], True)),
+    (RECEIPT_FIX, 'test_c4_summary_requires_a_measured_stream_to_claim_completion', (False, [True], False)),
+    (RECEIPT_FIX, 'test_nll_observations_require_a_mean_and_compatible_token_evidence', ('long_32k', 0, None)),
+    *((RECEIPT_FIX, 'test_nll_observations_require_a_mean_and_compatible_token_evidence', (bucket, 0, 1.0))
+      for bucket in ('short', 'long_32k', 'overall')),
 ]
+
+
+def replay_c4_transport():
+    test = runner_tests.RunnerBoundaryProperties()
+    parent = RECEIPT_FIX + '^'
+    # Isolate the capture exception from the runner incorrectly returning success once capture is repaired.
+    for capture_rev, runner_rev in ((parent, parent), (RECEIPT_FIX, parent),
+                                    (RECEIPT_FIX, RECEIPT_FIX), (None, None)):
+        capture = module_at('field_guide.py', capture_rev is None, capture_rev)
+        runner = module_at('run.py', runner_rev is None, runner_rev)
+        with patch.multiple(runner_tests, field_guide=capture, runner=runner):
+            check = test.test_c4_transport_keeps_raw_streams_and_reports_invalid_usage
+            if capture_rev == parent:
+                with test.assertRaisesRegex(AttributeError, "'str' object has no attribute 'get'"):
+                    check()
+                print(f'{RECEIPT_FIX} parent failed capture of scalar C4 usage')
+            elif runner_rev == parent:
+                with test.assertRaisesRegex(AssertionError, '0 != 1'):
+                    check()
+                print(f'{RECEIPT_FIX} parent runner returned success for malformed C4 usage with fixed capture')
+            else:
+                check()
+                print(f'{runner_rev or "working tree"} passed C4 capture and runner error/receipt cases')
 
 
 def replay_windows_encoding():
@@ -154,10 +210,11 @@ def main():
     for fix, module_name, test_class, method, args in cases:
         test = test_class(method)
         example = getattr(test, method).hypothesis.inner_test
+        owner = runner_tests if module_name == 'runner' else properties
+        path = {'lb': 'leaderboard/build.py', 'runner': 'run.py'}.get(module_name, module_name + '.py')
         for revision in (fix + '^', fix, None):
-            path = 'leaderboard/build.py' if module_name == 'lb' else module_name + '.py'
             module = module_at(path, revision is None, revision)
-            with patch.object(properties, module_name, module):
+            with patch.object(owner, module_name, module):
                 if revision == fix + '^':
                     with test.assertRaises(AssertionError) as failure:
                         example(test, *args)
@@ -168,6 +225,7 @@ def main():
                     print(f'{revision or "working tree"} passed {method}')
     for fix in ('f2784ff', '185193b'):
         replay_runner(fix)
+    replay_c4_transport()
     replay_windows_encoding()
     replay_card_export()
     publication = properties.PublishedSnapshotTest()

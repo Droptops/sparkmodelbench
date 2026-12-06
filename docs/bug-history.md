@@ -250,12 +250,57 @@ controls. The property also invokes `sha256sum` when it is on `PATH`.
 | Portable checksum manifests (`60dd09b`) | GNU `sha256sum -c` rejected a Windows-generated CRLF manifest despite correct file hashes. The generated runner property compares every digest against the original nested file bytes. The historical replay checks encoding and path separators at `45dbf4b` and tests the separate LF fix at `60dd09b`. [Runner properties](../test_runner_properties.py) |
 | Visible tooltips after a cached stylesheet upgrade | A real upgrade to `99cd889` reused the stale CSS and positioned the hovered tooltip at y = 3,788 px in a 1,000 px viewport. The versioned stylesheet arrived once and placed the same tooltip at y = 428 px. The cache-key check also fails on the old HTML. [Warm-cache evidence](../artifacts/style-upgrade-windows.json) |
 
-Run `python verification/replay_bug_fixes.py` for 30 concrete historical
-cases on Windows. The old/fixed Go grader and the frontend properties also
+On Windows, run `python -X utf8=0 verification/replay_bug_fixes.py` with GNU
+`sha256sum` on `PATH` to reproduce 54 historical negative controls. The Go grader and the frontend properties also
 have independent replay controls. To run the two new frontend properties on
 their previous source, set `FRONTEND_APP_REF=6244d5f`, then run
 `node --test --test-name-pattern="model tabs count|literal family links" tests/frontend-properties.test.cjs`.
+
+### Aggregate drawer and chart history
+
+At `2a67199`, opening the first receipt in All Models, closing the drawer,
+and pressing Back restored ERNIE-5.5-Flash with one visible row. The original
+drawer had 44 rows behind it. The run ID and URL were identical. A second
+witness opened all seven families with `?chart=prefill`. Serializing returned
+the bare URL, which restored zero charts. With two synthetic IDs `Run-A` and
+`run-a`, a query for the exact lowercase ID could also open the first receipt.
+
+The browser history test and both generated URL properties fail on that
+revision and pass with explicit aggregate model selection, per-family chart
+encoding and exact-first receipt matching. Set `FRONTEND_APP_REF=2a67199` to
+replay the negative controls with `node tests/frontend-history-browser.cjs`
+and `node --test --test-name-pattern="aggregate chart URLs|literal receipt IDs" tests/frontend-properties.test.cjs`.
+[History traces](../tests/frontend-history-browser.cjs) · [URL properties](../tests/frontend-properties.test.cjs)
 Clear the variable to check the current code.
+
+### Receipt and scoring evidence at `95b6134`
+
+The replay runs 17 examples from the generated properties on parent `2a67199`,
+fix `95b6134`, and the working sources. All 17 failed on the parent and
+passed on both later versions. Two additional controls isolate the C4 capture
+and runner failures using the same malformed SSE response. [Historical replay](../verification/replay_bug_fixes.py)
+
+| Surface | What the historical revision did | What passes at the fix and in the working tree |
+|---|---|---|
+| Typed submission fields | Accepted the string `"false"` as a portable flag and `400.0` as a decode token sample. | Reject ill-typed status fields and raw token counts in their respective receipt lanes. [Submission properties](../test_properties.py) |
+| C4 summary | Awarded completion with a measured prompt or output count of zero, with 399 or 401 tokens against a declared cap of 400, and with only a warmup. Accepted a completed measured round with an empty stream list. | Reject contradictory measured evidence, keep warmup-only summaries incomplete, and require at least one stream in a completed round. [Submission properties](../test_properties.py) |
+| NLL evidence and arithmetic | Verified a long bucket with a null mean, accepted a mean of 1 for zero scored tokens in each of the three buckets, and scored one finite token among `2**54` rejected tokens as zero. | Check each bucket against its observations. The one-token witness earns `2.220446049250313e-16` points, matching the rational oracle rounded to binary64. [Scoring and submission properties](../test_properties.py) |
+| C4 capture and transport | Four streams completed with a boolean prompt count or float completion count. A scalar usage update raised `AttributeError` before writing receipts. With only capture fixed, the old runner incorrectly returned status 0. | The same stream counts leave capture incomplete. The runner records each malformed stream in the raw and summary receipts and returns 1 for the lane error. The transport fixture checks 22 wire cases, including omitted usage and explicit null. [Capture properties](../test_properties.py) · [Runner fixture](../test_runner_properties.py) |
+| Quality token totals | Adding a boolean or a negative count to a valid eight-token turn published totals of 9 or 7. | Preserve the artifact verdict and publish a null token total for either malformed event. [Runner properties](../test_runner_properties.py) |
+
+### Fidelity endpoint evidence at `7dcbd39`
+
+Five echo-response examples failed on parent `f69bbfb` and passed at the
+fix and in the working tree. The fixtures feed JSON to the production HTTP
+response parser. [Fidelity properties](../test_properties.py) · [Historical replay](../verification/replay_bug_fixes.py)
+
+| Input | Parent observation | Fixed observation |
+|---|---|---|
+| 64 boolean logprobs | Treated all 64 as zero loss. | The chunk is unsupported. |
+| A null entry at prompt position 63 followed by a generated token with loss 100 | Counted 64 tokens at mean loss 2.546875. | Counts the 63 valid prompt tokens at mean loss 1. |
+| Prompt usage reports −8 tokens | Accepted the chunk and scored 64 tokens. | The chunk is unsupported. |
+| A single chunk with 64 losses of `1e308` | Returned an infinite sum and mean. | The chunk is unsupported. |
+| Two chunks, each with 64 losses of `2e306` | The aggregate mean became infinite and strict JSON serialization failed. | The aggregate mean is finite, agrees with `2e306` within relative tolerance `1e-12`, and serializes as strict JSON. |
 
 ## Limits of verification
 

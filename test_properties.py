@@ -143,8 +143,9 @@ class FidelityProperties(unittest.TestCase):
             self.assertIn('unsupported', row)
             return
         summary = fidelity._aggregate([row] * chunks)
+        self.assertTrue(math.isclose(summary['mean_nll'], loss, rel_tol=1e-12),
+                        f"aggregate mean {summary['mean_nll']} for identical losses of {loss}")
         json.dumps(summary, allow_nan=False)
-        self.assertTrue(math.isclose(summary['mean_nll'], loss, rel_tol=1e-12))
 
     def test_readme_short_chunk_counts_match_frozen_corpus(self):
         count = len(json.loads((ROOT / 'fidelity_corpus.json').read_bytes())['short'])
