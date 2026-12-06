@@ -33,6 +33,15 @@ PILLARS = [
     ("concurrency", "Concurrency", 8, "#f472b6"),
 ]
 
+# The three fidelity badges and two tensor-parallel chips use the same tinted surface.
+BADGE_TONES = [
+    ("fid-lossless", "16, 185, 129", "#34d399", 0.16, 0.45),
+    ("fid-calibrated", "0, 229, 255", "#00e5ff", 0.13, 0.42),
+    ("fid-lossy", "251, 113, 133", "#fb7185", 0.15, 0.45),
+    ("tp-chip.tp2", "255, 159, 28", "#ff9f1c", 0.18, 0.42),
+    ("tp-chip.tp1", "0, 229, 255", "#00e5ff", 0.14, 0.36),
+]
+
 GITHUB_SVG = (
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
     '<path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2'
@@ -71,8 +80,7 @@ def load_summary():
     tier_order = {t["id"]: i for i, t in enumerate(data["tiers"])}
     leaders = []
     for fam, fam_runs in by_family.items():
-        fam_runs.sort(key=lambda x: (-x["composite"]["total"], x["id"]))
-        top = fam_runs[0]
+        top = min(fam_runs, key=lambda run: (-run["composite"]["total"], run["id"]))
         leaders.append({
             "family": fam,
             "tp_tier": top["tp_tier"],
@@ -106,8 +114,8 @@ def build_rows_html(leaders, compact=False):
             f'<div class="lb-row">'
             f'  <div class="lb-left">'
             f'    <div class="lb-fam-line">'
-            f'      <span class="lb-fam">{html.escape(item["family"])}</span>'
-            f'      <span class="tp-chip {tp_cls}">{item["tp_badge"]}</span>'
+            f'      <strong class="lb-fam">{html.escape(item["family"])}</strong>'
+            f'      <strong class="tp-chip {tp_cls}">{item["tp_badge"]}</strong>'
             f'    </div>'
             f'    <div class="lb-sub">'
             f'      <span class="lb-eng">{html.escape(engine_label)}</span>'
@@ -117,7 +125,7 @@ def build_rows_html(leaders, compact=False):
             f'  </div>'
             f'  <div class="lb-right">'
             f'    <div class="lb-bar-track"><div class="lb-bar">{segs}</div></div>'
-            f'    <div class="lb-score">{item["score"]:.1f}</div>'
+            f'    <strong class="lb-score">{item["score"]:.1f}</strong>'
             f'  </div>'
             f'</div>'
         )
@@ -139,6 +147,21 @@ def render_html(variant, summary, logo_data_uri):
         for _, label, pts, color in PILLARS
     )
 
+    # Separate layers preserve subpixel positioning and alpha blending in both sizes.
+    glows = "".join(
+        f'<div class="glow" style="inset:{inset};width:{w}px;height:{h}px;'
+        f'background:radial-gradient(circle,rgba({tint}),transparent {fade}%)"></div>'
+        for inset, w, h, tint, fade in [
+            ("-150px auto auto -120px", 780, 560, "0,229,255,0.25", 68),
+            ("auto -90px -160px auto", 820, 560, "255,159,28,0.22", 68),
+            ("-170px auto auto 36%", 660, 480, "167,139,250,0.19", 70),
+        ]
+    )
+    badge_styles = "\n".join(
+        f".{name} {{ color: {text}; background: rgba({rgb}, {fill}); border: 1px solid rgba({rgb}, {edge}); }}"
+        for name, rgb, text, fill, edge in BADGE_TONES
+    )
+
     def size(banner, social):
         return banner if is_banner else social
 
@@ -157,25 +180,19 @@ def render_html(variant, summary, logo_data_uri):
     overflow: hidden;
     background: #03050a;
     color: #f1f5f9;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: "JetBrains Mono", monospace;
     -webkit-font-smoothing: antialiased;
   }}
 
-  .brand-meta, .pillars-block, .badge-row, .hud-panel, .footer-bar {{
-    font-family: "JetBrains Mono", monospace;
-  }}
 
-  .canvas {{
+  body {{
     position: relative;
-    width: {w}px;
-    height: {h}px;
     padding: 16px;
-    background: #03050a;
   }}
 
   /* Cyber grid + ambient lighting from site/styles.css */
+  .bg-grid, .glow {{ position: absolute; }}
   .bg-grid {{
-    position: absolute;
     inset: 0;
     background-image:
       linear-gradient(to right, rgba(0, 229, 255, 0.08) 1px, transparent 1px),
@@ -183,31 +200,6 @@ def render_html(variant, summary, logo_data_uri):
     background-size: 42px 42px;
     mask-image: radial-gradient(ellipse 94% 90% at 52% 48%, #000 50%, transparent 100%);
     -webkit-mask-image: radial-gradient(ellipse 94% 90% at 52% 48%, #000 50%, transparent 100%);
-  }}
-
-  .glow-a {{
-    position: absolute;
-    left: -120px;
-    top: -150px;
-    width: 780px;
-    height: 560px;
-    background: radial-gradient(circle, rgba(0, 229, 255, 0.25), transparent 68%);
-  }}
-  .glow-b {{
-    position: absolute;
-    right: -90px;
-    bottom: -160px;
-    width: 820px;
-    height: 560px;
-    background: radial-gradient(circle, rgba(255, 159, 28, 0.22), transparent 68%);
-  }}
-  .glow-c {{
-    position: absolute;
-    left: 36%;
-    top: -170px;
-    width: 660px;
-    height: 480px;
-    background: radial-gradient(circle, rgba(167, 139, 250, 0.19), transparent 70%);
   }}
 
   /* Framed HUD outer shell */
@@ -258,6 +250,13 @@ def render_html(variant, summary, logo_data_uri):
     min-height: 0;
   }}
 
+  .brand-labs, .hud-title, .url-live, .pillars-head-r b {{ color: #00e5ff; }}
+  .pillars-head-r strong {{ color: #34d399; }}
+  .brand-tag, .fid-note, .lb-sub, .hud-foot, .pillars-head-r {{ color: #94a3b8; }}
+  .subtitle, .p-chip, .stat-pill, .lb-eng, .hud-foot strong {{ color: #cbd5e1; }}
+  .subtitle strong, .p-chip strong, .lb-fam {{ color: #f8fafc; }}
+  .subtitle strong, .stat-pill, .lb-eng, .url-live, .url-gh {{ font-weight: 600; }}
+
   /* Left hero column */
   .hero {{
     gap: {size("17px", "20px")};
@@ -273,8 +272,6 @@ def render_html(variant, summary, logo_data_uri):
   }}
   .brand-logo {{
     height: {size("46px", "44px")};
-    width: auto;
-    display: block;
     filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.35));
   }}
   .brand-div {{
@@ -287,15 +284,12 @@ def render_html(variant, summary, logo_data_uri):
   }}
   .brand-labs {{
     font-size: 12.5px;
-    font-weight: 700;
     letter-spacing: 0.18em;
-    color: #00e5ff;
   }}
   .brand-tag {{
     font-size: 10.5px;
     font-weight: 500;
     letter-spacing: 0.08em;
-    color: #94a3b8;
   }}
 
   .title-wrap {{
@@ -304,7 +298,6 @@ def render_html(variant, summary, logo_data_uri):
   h1 {{
     font-family: "Space Grotesk", sans-serif;
     font-size: {size("78px", "62px")};
-    font-weight: 700;
     letter-spacing: -0.035em;
     line-height: 1.0;
     display: flex;
@@ -325,21 +318,18 @@ def render_html(variant, summary, logo_data_uri):
   }}
 
   .subtitle {{
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: {size("20.5px", "18px")};
     font-weight: 500;
-    color: #cbd5e1;
     line-height: 1.38;
     max-width: 96%;
   }}
-  .subtitle strong {{
-    color: #f8fafc;
-    font-weight: 600;
-  }}
 
   /* SparkIndex pillar summary */
+  .pillars-block, .hud-head {{ padding: {size("13px 16px", "12px 14px")}; }}
+
   .pillars-block {{
     gap: 10px;
-    padding: {13 if is_banner else 12}px {16 if is_banner else 14}px;
     border-radius: 13px;
     background: rgba(15, 23, 42, 0.62);
     border: 1px solid rgba(148, 163, 184, 0.16);
@@ -350,32 +340,20 @@ def render_html(variant, summary, logo_data_uri):
     justify-content: space-between;
   }}
 
+  .pillars-head, .badge-row {{ font-size: {size("11.5px", "10.5px")}; }}
+
   .pillars-head {{
-    font-size: {11.5 if is_banner else 10.5}px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }}
-  .pillars-head-l {{
-    color: #f1f5f9;
-    font-weight: 700;
-  }}
-  .pillars-head-r {{
-    color: #94a3b8;
-  }}
-  .pillars-head-r em {{
-    font-style: normal;
-    color: #34d399;
-    font-weight: 700;
-  }}
-  .pillars-head-r b {{
-    color: #00e5ff;
-    font-weight: 700;
+
+  .prop-bar, .prop-seg, .lb-bar, .lb-bar-track, .p-chip, .fid-badge, .stat-pill {{
+    border-radius: 999px;
   }}
 
   .prop-bar, .lb-bar {{
     display: flex;
     width: 100%;
-    border-radius: 999px;
     overflow: hidden;
   }}
 
@@ -383,10 +361,6 @@ def render_html(variant, summary, logo_data_uri):
     height: 7px;
     gap: 3px;
     background: rgba(15, 23, 42, 0.9);
-  }}
-  .prop-seg {{
-    height: 100%;
-    border-radius: 999px;
   }}
 
   .pillar-chips {{
@@ -399,15 +373,14 @@ def render_html(variant, summary, logo_data_uri):
     align-items: center;
     gap: 6px;
     font-size: {size("12.5px", "11.5px")};
-    color: #cbd5e1;
     background: rgba(18, 26, 44, 0.92);
     border: 1px solid rgba(148, 163, 184, 0.18);
     padding: {size("6px 11px", "5.5px 9px")};
-    border-radius: 999px;
     white-space: nowrap;
   }}
-  .p-chip strong {{ color: #f8fafc; font-weight: 700; }}
   .p-dot {{ width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }}
+
+  {badge_styles}
 
   /* Fidelity pills row */
   .badge-row {{
@@ -418,31 +391,11 @@ def render_html(variant, summary, logo_data_uri):
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: {11.5 if is_banner else 10.5}px;
-    font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     padding: 4px 10px;
-    border-radius: 999px;
-  }}
-  .fid-lossless {{
-    background: rgba(16, 185, 129, 0.16);
-    color: #34d399;
-    border: 1px solid rgba(16, 185, 129, 0.45);
-  }}
-  .fid-calibrated {{
-    background: rgba(0, 229, 255, 0.13);
-    color: #00e5ff;
-    border: 1px solid rgba(0, 229, 255, 0.42);
-  }}
-  .fid-lossy {{
-    background: rgba(251, 113, 133, 0.15);
-    color: #fb7185;
-    border: 1px solid rgba(251, 113, 133, 0.45);
   }}
   .fid-note {{
-    font-size: {11.5 if is_banner else 10.5}px;
-    color: #94a3b8;
     margin-left: 4px;
   }}
 
@@ -464,16 +417,13 @@ def render_html(variant, summary, logo_data_uri):
   }}
 
   .hud-head {{
-    padding: {13 if is_banner else 12}px {16 if is_banner else 14}px;
     background: rgba(18, 26, 44, 0.88);
     border-bottom: 1px solid rgba(148, 163, 184, 0.16);
   }}
   .hud-title {{
     gap: 8px;
     font-size: {12.5 if is_banner else 11.5}px;
-    font-weight: 700;
     letter-spacing: 0.1em;
-    color: #00e5ff;
   }}
   .live-dot {{
     width: 8px;
@@ -487,12 +437,9 @@ def render_html(variant, summary, logo_data_uri):
   }}
   .stat-pill {{
     font-size: {11 if is_banner else 10}px;
-    font-weight: 600;
-    color: #cbd5e1;
     background: rgba(11, 16, 28, 0.9);
     border: 1px solid rgba(148, 163, 184, 0.22);
     padding: 3px 8px;
-    border-radius: 999px;
   }}
 
   .lb-row {{
@@ -513,34 +460,19 @@ def render_html(variant, summary, logo_data_uri):
   .lb-fam {{
     font-family: "Space Grotesk", sans-serif;
     font-size: {size("17.5px", "16.5px")};
-    font-weight: 700;
-    color: #f8fafc;
     letter-spacing: -0.015em;
   }}
   .tp-chip {{
     font-size: 10px;
-    font-weight: 700;
     padding: 1.5px 6px;
     border-radius: 5px;
     letter-spacing: 0.04em;
-  }}
-  .tp-chip.tp2 {{
-    background: rgba(255, 159, 28, 0.18);
-    color: #ff9f1c;
-    border: 1px solid rgba(255, 159, 28, 0.42);
-  }}
-  .tp-chip.tp1 {{
-    background: rgba(0, 229, 255, 0.14);
-    color: #00e5ff;
-    border: 1px solid rgba(0, 229, 255, 0.36);
   }}
 
   .lb-sub {{
     gap: 6px;
     font-size: {size("12.5px", "12px")};
-    color: #94a3b8;
   }}
-  .lb-eng {{ color: #cbd5e1; font-weight: 600; }}
   .lb-sep {{ color: #475569; }}
 
   .lb-right {{
@@ -550,7 +482,6 @@ def render_html(variant, summary, logo_data_uri):
   .lb-bar-track {{
     width: {size("154px", "118px")};
     height: 8px;
-    border-radius: 999px;
     background: rgba(30, 41, 59, 0.9);
     overflow: hidden;
     padding: 1px;
@@ -560,13 +491,11 @@ def render_html(variant, summary, logo_data_uri):
     gap: 1.5px;
   }}
   .p-seg {{
-    height: 100%;
     border-radius: 2px;
   }}
 
   .lb-score {{
     font-size: {size("18.5px", "17.5px")};
-    font-weight: 700;
     min-width: {58 if is_banner else 52}px;
     text-align: center;
     padding: 4px 8px;
@@ -582,9 +511,7 @@ def render_html(variant, summary, logo_data_uri):
     background: rgba(18, 26, 44, 0.72);
     border-top: 1px solid rgba(148, 163, 184, 0.14);
     font-size: {10.5 if is_banner else 9.8}px;
-    color: #94a3b8;
   }}
-  .hud-foot strong {{ color: #cbd5e1; }}
 
   /* Bottom strip */
   .footer-bar {{
@@ -596,12 +523,10 @@ def render_html(variant, summary, logo_data_uri):
   .url-live, .url-gh {{
     display: inline-flex;
     align-items: center;
-    font-weight: 600;
   }}
 
   .url-live {{
     gap: 9px;
-    color: #00e5ff;
     letter-spacing: 0.01em;
   }}
   .url-gh {{
@@ -615,71 +540,67 @@ def render_html(variant, summary, logo_data_uri):
 </style>
 </head>
 <body>
-  <div class="canvas">
-    <div class="bg-grid"></div>
-    <div class="glow-a"></div>
-    <div class="glow-b"></div>
-    <div class="glow-c"></div>
+  <div class="bg-grid"></div>
+  {glows}
 
-    <div class="frame">
-      <div class="main-grid">
-        <div class="hero">
-          <div class="brand-row">
-            <img class="brand-logo" src="{logo_data_uri}" alt="Enntity Labs" />
-            <span class="brand-div"></span>
-            <div class="brand-meta">
-              <span class="brand-labs">ENNTITY LABS</span>
-              <span class="brand-tag">PER-MODEL · TP-TIERED · SPARKINDEX 0–100</span>
-            </div>
-          </div>
-
-          <div class="title-wrap">
-            <h1><span class="t-spark">Spark</span><span class="t-rest">ModelBench</span></h1>
-            <p class="subtitle">
-              Reproducible <strong>quality, long-context recall, fidelity &amp; serving</strong> rankings for inference engines on NVIDIA DGX Spark.
-            </p>
-          </div>
-
-          <div class="pillars-block">
-            <div class="pillars-head">
-              <span class="pillars-head-l">SparkIndex 6-Pillar Breakdown</span>
-              <span class="pillars-head-r"><em>45%</em> Quality &amp; Fidelity · <b>55%</b> Serving</span>
-            </div>
-            <div class="prop-bar">{prop_segs}</div>
-            <div class="pillar-chips">{pillar_chips}</div>
-          </div>
-
-          <div class="badge-row">
-            <span class="fid-badge fid-lossless">◆ Lossless</span>
-            <span class="fid-badge fid-calibrated">◈ Calibrated</span>
-            <span class="fid-badge fid-lossy">⚠ Lossy</span>
-            <span class="fid-note">· Unedited JSON receipts</span>
+  <div class="frame">
+    <div class="main-grid">
+      <div class="hero">
+        <div class="brand-row">
+          <img class="brand-logo" src="{logo_data_uri}" alt="Enntity Labs" />
+          <span class="brand-div"></span>
+          <div class="brand-meta">
+            <strong class="brand-labs">ENNTITY LABS</strong>
+            <span class="brand-tag">PER-MODEL · TP-TIERED · SPARKINDEX 0–100</span>
           </div>
         </div>
 
-        <div class="hud-panel">
-          <div class="hud-head">
-            <span class="hud-title"><span class="live-dot"></span>LIVE LEADERBOARD</span>
-            <div class="hud-pills">
-              <span class="stat-pill">{summary["model_count"]} MODELS</span>
-              <span class="stat-pill">{summary["run_count"]} VERIFIED RUNS</span>
-            </div>
+        <div class="title-wrap">
+          <h1><span class="t-spark">Spark</span><span class="t-rest">ModelBench</span></h1>
+          <p class="subtitle">
+            Reproducible <strong>quality, long-context recall, fidelity &amp; serving</strong> rankings for inference engines on NVIDIA DGX Spark.
+          </p>
+        </div>
+
+        <div class="pillars-block">
+          <div class="pillars-head">
+            <strong>SparkIndex 6-Pillar Breakdown</strong>
+            <span class="pillars-head-r"><strong>45%</strong> Quality &amp; Fidelity · <b>55%</b> Serving</span>
           </div>
-          <div class="lb-list">
-            {rows_html}
-          </div>
-          <div class="hud-foot">
-            <span>Per-model normalized serving · absolute quality &amp; ΔNLL</span>
-            <span><strong>SparkIndex</strong> / 100</span>
-          </div>
+          <div class="prop-bar">{prop_segs}</div>
+          <div class="pillar-chips">{pillar_chips}</div>
+        </div>
+
+        <div class="badge-row">
+          <strong class="fid-badge fid-lossless">◆ Lossless</strong>
+          <strong class="fid-badge fid-calibrated">◈ Calibrated</strong>
+          <strong class="fid-badge fid-lossy">⚠ Lossy</strong>
+          <span class="fid-note">· Unedited JSON receipts</span>
         </div>
       </div>
 
-      <div class="footer-bar">
-        <span class="url-live"><span class="live-dot"></span>enntity.github.io/sparkmodelbench</span>
-        <span class="url-credit">Built on RigMark &amp; RigMark Quality (Alex Ellis)</span>
-        <span class="url-gh">{GITHUB_SVG} github.com/Enntity/sparkmodelbench</span>
+      <div class="hud-panel">
+        <div class="hud-head">
+          <strong class="hud-title"><span class="live-dot"></span>LIVE LEADERBOARD</strong>
+          <div class="hud-pills">
+            <span class="stat-pill">{summary["model_count"]} MODELS</span>
+            <span class="stat-pill">{summary["run_count"]} VERIFIED RUNS</span>
+          </div>
+        </div>
+        <div class="lb-list">
+          {rows_html}
+        </div>
+        <div class="hud-foot">
+          <span>Per-model normalized serving · absolute quality &amp; ΔNLL</span>
+          <span><strong>SparkIndex</strong> / 100</span>
+        </div>
       </div>
+    </div>
+
+    <div class="footer-bar">
+      <span class="url-live"><span class="live-dot"></span>enntity.github.io/sparkmodelbench</span>
+      <span class="url-credit">Built on RigMark &amp; RigMark Quality (Alex Ellis)</span>
+      <span class="url-gh">{GITHUB_SVG} github.com/Enntity/sparkmodelbench</span>
     </div>
   </div>
 </body>
