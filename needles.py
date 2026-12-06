@@ -10,6 +10,8 @@ import urllib.request
 
 
 def _unique_tokens(rng, count, prefix, lo, hi, width):
+    if not 0 <= count <= hi - lo + 1:
+        raise ValueError("unique token count exceeds the available range or is negative")
     seen = set()
     out = []
     while len(out) < count:

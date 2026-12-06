@@ -22,9 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 BASELINE = "d0a2fcd"
 
 
-def module_at(path, working_tree):
+def module_at(path, working_tree, revision=BASELINE):
     source = (ROOT / path).read_text(encoding="utf-8") if working_tree else subprocess.check_output(
-        ["git", "show", f"{BASELINE}:{path}"], cwd=ROOT, encoding="utf-8")
+        ["git", "show", f"{revision}:{path}"], cwd=ROOT, encoding="utf-8")
     module = types.ModuleType("audit_" + path.replace("/", "_"))
     module.__file__ = str(ROOT / path)
     exec(compile(source, module.__file__, "exec"), module.__dict__)

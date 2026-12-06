@@ -19,7 +19,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from hypothesis import given, settings, strategies as st
+from hypothesis import example, given, settings, strategies as st
 
 from card import render
 import fidelity
@@ -43,6 +43,18 @@ def metrics(**overrides):
 
 
 class NeedlesProperties(unittest.TestCase):
+    @given(st.integers(-100, 100), st.integers(1, 40), st.integers(1, 100))
+    def test_unique_tokens_validate_capacity_before_sampling(self, lo, capacity, excess):
+        rng = random.Random(0)
+        hi = lo + capacity - 1
+        for count in (-excess, capacity + excess):
+            with patch.object(rng, 'randint', side_effect=AssertionError('unexpected sampling')), \
+                 self.assertRaises(ValueError):
+                needles._unique_tokens(rng, count, 'k', lo, hi, 6)
+        for count in (0, capacity):
+            tokens = needles._unique_tokens(rng, count, 'k', lo, hi, 6)
+            self.assertEqual(len(set(tokens)), count)
+
     @given(st.integers(0, 2**32), st.integers(3, 100))
     def test_seeded_tables_have_unique_two_hop_answers(self, seed, rows):
         table, keys, codes, values = needles._build_table(seed, rows)
@@ -128,16 +140,30 @@ class FidelityProperties(unittest.TestCase):
     def test_fallback_selects_first_supported_mode_and_reuses_it(self, supported, chunks):
         modes = ['echo', 'prompt_logprobs', 'sglang_generate']
         seen = []
-        row = dict(prompt_tokens=64, scored_tokens=32, nll_sum=32, mean_nll=1,
-                   ppl=math.e, non_finite=0, wall_s=0)
-        def score(*args, api_mode, **kwargs):
-            seen.append(api_mode)
-            return dict(row) if api_mode == supported else {'unsupported': 'fixture'}
+        replies = {
+            'echo': {'choices': [{'logprobs': {'token_logprobs': [-1] * 64}}]},
+            'prompt_logprobs': {'prompt_logprobs': [{'7': {'logprob': -1}}] * 64},
+            'sglang_generate': {'meta_info': {'input_token_logprobs': [[-1, 7, 'x']] * 64}},
+        }
+
+        def respond(request, timeout):
+            body = json.loads(request.data)
+            if request.full_url.endswith('/generate'):
+                self.assertIs(body['return_logprob'], True)
+                mode = 'sglang_generate'
+            else:
+                self.assertTrue(request.full_url.endswith('/v1/completions'))
+                mode = 'echo' if body.get('echo') else 'prompt_logprobs'
+                self.assertEqual(body['logprobs'] if mode == 'echo' else body['prompt_logprobs'],
+                                 1 if mode == 'echo' else 0)
+            seen.append(mode)
+            data = dict(replies[mode], usage={'prompt_tokens': 64}) if mode == supported else {}
+            return io.BytesIO(json.dumps(data).encode())
         with tempfile.TemporaryDirectory() as tmp:
             corpus = Path(tmp) / 'corpus.json'
             corpus.write_text(json.dumps({'short': [dict(id=str(i), category='code', text='text')
                                                      for i in range(chunks)]}))
-            with patch.object(fidelity, '_score_chunk', side_effect=score):
+            with patch.object(fidelity.urllib.request, 'urlopen', side_effect=respond):
                 summary, raw = fidelity.measure_fidelity('http://fixture', 'm', '', corpus, 0, False, {})
         self.assertTrue(summary['supported'])
         self.assertEqual(summary['api_mode'], supported)
@@ -147,10 +173,22 @@ class FidelityProperties(unittest.TestCase):
     @given(st.floats(0, 80, allow_nan=False, allow_infinity=False), st.booleans(),
            st.sampled_from(['localhost', '127.0.0.1', '[::1]', 'remote.example']))
     def test_memory_guard_only_applies_to_local_sglang_under_threshold(self, available, sglang, host):
-        with patch.object(fidelity, '_local_mem_available_gib', return_value=available), \
-             patch.object(fidelity, '_is_sglang_server', return_value=sglang):
-            reason = fidelity._sglang_long_memory_guard(f'http://{host}:8000', '', 'echo')
-        self.assertEqual(bool(reason), host != 'remote.example' and sglang and available < 40)
+        short = dict(id='a', category='code', text='short')
+        long = dict(id='b', category='code', text='long')
+        measurement = dict(prompt_tokens=64, scored_tokens=32, nll_sum=32, mean_nll=1,
+                           ppl=math.e, non_finite=0, wall_s=1)
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / 'corpus.json'
+            corpus.write_text(json.dumps({'short': [short], 'long_32k': long}))
+            with patch.object(fidelity, '_local_mem_available_gib', return_value=available, create=True), \
+                 patch.object(fidelity, '_is_sglang_server', return_value=sglang, create=True), \
+                 patch.object(fidelity, '_score_chunk', return_value=measurement) as score:
+                summary, raw = fidelity.measure_fidelity(f'http://{host}:8000', 'm', '', corpus, 0, False, {})
+        guarded = host != 'remote.example' and sglang and available < 40
+        expected = ['short'] if guarded else ['short', 'long']
+        self.assertEqual([call.args[3] for call in score.call_args_list], expected)
+        self.assertEqual([row['id'] for row in raw['chunks']], ['a'] if guarded else ['a', 'b'])
+        self.assertEqual('skip' in summary['long_32k'], guarded)
 
     @given(st.lists(st.tuples(st.integers(1, 10000), st.integers(0, 50)), min_size=1, max_size=30))
     def test_aggregate_is_token_weighted_and_partition_independent(self, chunks):
@@ -178,6 +216,7 @@ class C4Properties(unittest.TestCase):
 
     @given(done=st.booleans(), visible=st.booleans(), prompts=st.integers(0, 2),
            finish=st.sampled_from(['stop', 'length', None, 'error']), tokens=st.integers(399, 401))
+    @example(done=True, visible=True, prompts=0, finish='length', tokens=400)
     @settings(max_examples=40)
     def test_incomplete_streams_keep_receipts_and_cannot_be_complete(self, done, visible, prompts, finish, tokens):
         def response(*args, **kwargs):
@@ -551,6 +590,28 @@ class SubmissionProperties(unittest.TestCase):
 
 
 class PublishedSnapshotTest(unittest.TestCase):
+    def assert_published_history(self, revision=None):
+        def git(*args):
+            return subprocess.check_output(['git', *args], cwd=ROOT, encoding='utf-8')
+
+        artifact = 'site/data/leaderboard.json'
+        previous = set()
+        for rev in git('rev-list', '--first-parent', revision or 'HEAD', '--', artifact).splitlines():
+            snapshot = json.loads(git('show', f'{rev}:{artifact}'))
+            previous.update(row['id'] for row in snapshot['runs'])
+        if revision:
+            files = git('ls-tree', '-r', '--name-only', revision, '--', 'leaderboard/runs').splitlines()
+            current = {Path(path).parent.name for path in files if path.endswith('/entry.json')}
+            compiled = json.loads(git('show', f'{revision}:{artifact}'))
+        else:
+            current = {path.parent.name for path in (ROOT / 'leaderboard/runs').glob('*/entry.json')}
+            compiled = json.loads((ROOT / artifact).read_bytes())
+        self.assertEqual(sorted(previous - current), [], 'previously published runs missing from sources')
+        self.assertCountEqual(current, [run['id'] for run in compiled['runs']])
+
+    def test_every_submitted_run_is_in_the_sources_and_published_once(self):
+        self.assert_published_history()
+
     def test_rebuilds_frozen_v6_leaderboard_byte_for_byte(self):
         revision = 'd0a2fcda3cc0ac3bc47c1624867996a485964f63'
         inputs = subprocess.check_output(['git', 'archive', '--format=zip', revision,

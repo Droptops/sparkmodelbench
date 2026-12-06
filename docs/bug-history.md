@@ -43,18 +43,40 @@ the pinned submodules. Generated tests are empirical evidence, not formal proofs
 | `82d04aa`: needles context check omitted output reserve | Generate depths, reserve sizes and context limits immediately above/below the boundary; no request if depth + reserve exceeds limit | `NeedlesProperties.test_output_reserve_is_included_at_context_boundary` |
 | `8d1730b`: echo logprobs unsupported by some engines | First supported mode wins; later chunks reuse it without repeated failed attempts | `FidelityProperties.test_fallback_selects_first_supported_mode_and_reuses_it` |
 | `6a1c9a7`: short chunks exceeded 1,024 prompt-logprob tokens | Every frozen short prompt fits 1,024 tokens under the pinned Qwen3-4B-Instruct-2507 tokenizer | The offline token-cap check below measures both corpus revisions. |
-| `9dc93e7`: stale README chunk count | Every short-corpus count in the README and every displayed short-bucket count for this corpus matches its actual cardinality | `FidelityProperties.test_readme_short_chunk_counts_match_frozen_corpus` caught [12, 46] in the parent revision and passed [46, 46] at the fix. The browser check reads the visible drawer text for all 35 supported receipts whose SHA-256 prefix matches the frozen corpus. |
+| `9dc93e7`: stale README chunk count | The README and visible short-bucket label agree with the identified frozen corpus. An unknown corpus has no displayed chunk count. | The README property caught [12, 46] in the parent revision and passed [46, 46] at the fix. Of 52 runs, 36 report 46 short chunks and the current digest. Of these, 35 have raw sidecars with 46 short records. SparkQwen Spark 0.9.1 has only its primary result for this lane. The other 16 report unsupported fidelity. Browser cases also exercise the historical 12-chunk corpus and unknown or absent digests. |
 | `171211a`: Strict mislabeled as lossless | A receipt naming a pinned, documented quantized derivative cannot claim unmodified official weights. | The label check in `ReceiptProperties` fails on the parent of this commit and passes at the fix. It covers both pinned derivatives below. |
 | `18b2bc5`, `0e679b4`: replaced Strict and Spark measurements | When both forms are present, the raw fidelity or needle receipt summary agrees with its lane in `result.json`. | The sidecar check in `ReceiptProperties` found two mismatches at the Strict replacement. It also rejects a synthetic mix of the earlier Spark sidecars with the replacement Spark result. |
 | `a90736b`: Atlas artifact grades confused with conversation completion | Explicit unedited quality counts agree with the number of artifacts whose receipt says `passed`. The builder preserves each task's independent `finished` flag. | The annotation check in `ReceiptProperties` fails on the parent and passes at this commit. A generated `SubmissionProperties` test varies both flags independently. |
 | `3347a31`: SGLang OpenAI API omits prompt logprobs | Echo, prompt-logprobs and native SGLang representations yield identical token sequences and NLL; generated output never enters prompt NLL | Three format/scoring properties in `FidelityProperties`; fallback property includes all three modes |
 | `0272c09`: SGLang 32K allocation threatens local unified memory | Guard exactly local SGLang endpoints below memory threshold; do not infer remote host memory from client memory | `FidelityProperties.test_memory_guard_only_applies_to_local_sglang_under_threshold`; tests policy, not an actual 32 GiB allocation |
-| `977a325`: fidelity distinguishes both positive and negative NLL drift | Absolute-drift penalty is symmetric and cannot improve with increasing drift | `ScoringProperties.test_fidelity_penalizes_absolute_drift_symmetrically` |
+| `977a325` introduced the NLL scoring lane | Absolute-drift penalty is symmetric and cannot improve with increasing drift | `ScoringProperties.test_fidelity_penalizes_absolute_drift_symmetrically` caught a one-sided mutation. The parent revision had no NLL scoring function. |
 | `385992b`: relative family normalization and always-thinking fairness | A package that sets the family's decode anchor earns full decode credit. Adding a faster family with a different display name preserves the original family's published anchors and rows. Slower always-thinking token streams cannot gain C4 points. | `ScoringProperties.test_disjoint_family_and_display_preserve_published_runs` builds generated receipts with two to five versions of one package and checks both anchor maps, scores, order and history links. The same class tests input reversal and always-thinking fairness. |
 | `2052cc9`: archived packages disappear or distort presentation | Every generated run survives packaging; exactly one winner; equal-score ties use newest date; archived links target the winner | `ScoringProperties.test_packaging_preserves_every_run_and_selects_newest_equal_score`; does not assert winner stability after a second normalization pass |
-| `59de0fd`: four community runs lost during integration | Compilation preserves its entire input set | Same generated packaging property; deletion from the source repository itself requires review/history checks |
-| `d0a2fcd`: published leaderboard omitted newly merged results | Rebuild output matches source inputs | Root validation compares a fresh build against the checked-in artifact; generated packaging test covers arbitrary input cardinality |
+| `59de0fd`: four community runs lost during integration | Every run ID from an earlier mainline leaderboard snapshot retains its source entry | The publication-history test finds all four losses on the parent and passes after restoration. |
+| `d0a2fcd`: published leaderboard omitted newly merged results | Every current source entry appears exactly once in the compiled leaderboard | The publication-history test finds both missing rows on the parent and passes at the rebuild. The packaging property also varies input cardinality. |
 | New validation fixes in this branch | Reject missing required fields, nonfinite/negative measurements, impossible counts and invalid overrides | Four generated submission rejection properties |
+
+### Replaying seven historical fixes
+
+Run `python verification/replay_bug_fixes.py` in a checkout containing the
+historical commits. The five protocol cases use examples from generated properties.
+The two publication cases check the complete sets of IDs in the actual Git snapshots.
+Each check failed on the parent of the named fix, then passed at the fix and
+in the current tree. The protocol tests use local fixtures for HTTP and memory readings.
+
+| Fix | Input | Observation on the parent |
+|---|---|---|
+| `2f7eb7c` | A stream finishes at 400 tokens with visible output and a DONE marker. Its reported prompt count is zero. | The capture marked all four streams complete. The earlier 40 generated examples missed this case. The example now runs every time. |
+| `82d04aa` | Depth 128, eight tokens reserved, context limit 135. | The needles lane sent one request. |
+| `8d1730b` | Three short chunks, only prompt-logprobs supported at the completions endpoint. | Fidelity reported the lane unsupported. |
+| `3347a31` | Three short chunks, only the native SGLang endpoint supplies prompt logprobs. | Fidelity reported the lane unsupported. |
+| `0272c09` | Local SGLang, 16 GiB available, short and long chunks eligible by context. | Both chunks reached the scorer. After the fix only the short chunk reached it and the long receipt recorded a skip. |
+| `59de0fd` | Compare retained source entries with every earlier leaderboard snapshot on the first-parent history. | Atlas PR483, Nosia, Runtime Notes DFlash and Runtime Notes MTP had disappeared from source. The fix restored all four. |
+| `d0a2fcd` | Compare every current source entry with the ID counts in the compiled leaderboard. | The submitted Nosia v2 and CoolCriSyS runs were missing from the published rows. |
+
+For the NLL feature, deliberately removing `abs` in the working scorer made an
+equal 0.06-nat drift above and below 1.0 earn 2.5 and 4.0 points respectively.
+The symmetry property rejected the mutation and passed on the production function.
 
 The family-normalization property caught two isolated mutations on a fixture with
 two 1 tok/s versions in family A and a 101 tok/s run in family B. Restoring the
