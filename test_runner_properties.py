@@ -23,6 +23,7 @@ from unittest.mock import patch
 
 from hypothesis import example, given, settings, strategies as st
 
+import field_guide
 import run as runner
 
 PREFILL_DEPTHS = [8192, 32768, 65536, 131072, 262144]
@@ -134,6 +135,66 @@ class RunnerFixture:
 
 
 class RunnerBoundaryProperties(unittest.TestCase):
+    @settings(max_examples=20, deadline=None)
+    @given(st.lists(st.integers(0, 10000), max_size=8), st.integers(0, 8),
+           st.one_of(st.sampled_from([None, {}, {"usage": "broken"}, {"usage": None}]),
+                     st.builds(lambda value: {"usage": {"completion_tokens": value}},
+                               st.one_of(st.booleans(), st.integers(max_value=-1), st.floats(allow_nan=False), st.text()))))
+    @example([8], 0, {"usage": {"completion_tokens": True}})
+    @example([8], 0, {"usage": {"completion_tokens": -1}})
+    @example([0], 0, {"usage": "broken"})
+    @example([], 0, {})
+    def test_quality_token_total_requires_all_model_turn_counts(self, counts, position, invalid):
+        events = [{"usage": {"completion_tokens": count}} for count in counts]
+        for log, expected in ((events, sum(counts) if counts else None),
+                              (events[:position] + [invalid] + events[position:], None)):
+            fixture = RunnerFixture()
+            receipt = dict(artefact_passed=True, conversation_finished=True, elapsed_seconds=1, failure=None, events=log)
+            fixture.quality_files['org-fixture-task.json'] = json.dumps(receipt).encode()
+            status, result, _ = fixture.execute(['--lanes', 'quality'], {**runner.PLAN, 'quality_tasks': ['task']})
+            self.assertEqual(status, 0, result['errors'])
+            published = result['lanes']['quality']['task']
+            self.assertIs(published['passed'], True)
+            self.assertEqual(published['tokens'], expected)
+
+    def test_c4_transport_keeps_raw_streams_and_reports_invalid_usage(self):
+        plan = {**runner.PLAN, 'c4': dict(depth=12, interval_s=0, output=400, repetitions=1)}
+        measured = {'prompt_tokens': 8, 'completion_tokens': 400}
+        absent = object()
+        cases = [
+            ('broken', 1, False), ([8], 1, False),
+            ('', 1, False), ([], 1, False), (False, 1, False), (0, 1, False), ({}, 1, False),
+            (absent, 0, True), (None, 0, True),
+            ({'prompt_tokens': 8}, 0, False), ({'prompt_tokens': 8, 'completion_tokens': 0}, 0, False),
+            (measured, 0, True),
+        ]
+        cases.extend(({**measured, field: invalid}, 1, False)
+                     for field in measured for invalid in (None, True, -1, '400', 400.0))
+        for usage, expected_status, complete in cases:
+            with self.subTest(usage=usage), tempfile.TemporaryDirectory() as workspace:
+                first = {'choices': [{'delta': {'content': 'x'}, 'finish_reason': 'length'}], 'usage': measured}
+                update = {} if usage is absent else {'usage': usage}
+                frames = (b'data: ' + json.dumps(event).encode() + b'\n\n' for event in (first, update))
+                wire = b''.join(frames) + b'data: [DONE]\n\n'
+                stored = measured if usage is absent or usage is None else usage
+                fixture = RunnerFixture()
+                fixture.c4 = field_guide.capture
+                with patch.object(field_guide.urllib.request, 'urlopen', side_effect=lambda *a, **kw: io.BytesIO(wire)):
+                    status, result, _ = fixture.execute(['--lanes', 'c4'], plan, workspace=workspace)
+                self.assertEqual(status, expected_status)
+                self.assertEqual('c4' in result['errors'], bool(expected_status))
+                for i, name in enumerate(('warmup', '1')):
+                    raw = json.loads((Path(workspace) / 'out' / f'c4-{i}.json').read_bytes())
+                    self.assertIs(raw['complete'], complete)
+                    summary = result['lanes']['c4'][name]
+                    self.assertIs(summary['complete'], complete)
+                    self.assertTrue(all(stream['complete'] is complete for stream in raw['requests']))
+                    for streams in (raw['requests'], summary['streams']):
+                        self.assertEqual([json.dumps(s['usage']) for s in streams], [json.dumps(stored)] * 4)
+                    if expected_status:
+                        for stream in raw['requests']:
+                            self.assertIn(f"round {i} stream {stream['stream']}:", result['errors']['c4'])
+
     def assert_receipt_bundle(self, label, failure, components, payload, *, require_lf):
         model = 'org/' + label
         fixture = RunnerFixture()

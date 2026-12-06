@@ -235,9 +235,13 @@ class C4Properties(unittest.TestCase):
             self.assertEqual(field_guide._wait_for_start(epoch, scheduled), actual)
         self.assertEqual([args[0] for args, _ in sleep.call_args_list], [scheduled - t for t in early])
 
-    @given(done=st.booleans(), visible=st.booleans(), prompts=st.integers(0, 2),
-           finish=st.sampled_from(['stop', 'length', None, 'error']), tokens=st.integers(399, 401))
+    @given(done=st.booleans(), visible=st.booleans(),
+           prompts=st.one_of(st.integers(0, 2), st.sampled_from([None, True, '2', 1.5])),
+           finish=st.sampled_from(['stop', 'length', None, 'error']),
+           tokens=st.one_of(st.integers(399, 401), st.sampled_from([400.0, '400', None])))
     @example(done=True, visible=True, prompts=0, finish='length', tokens=400)
+    @example(done=True, visible=True, prompts=True, finish='stop', tokens=400.0)
+    @example(done=True, visible=True, prompts='2', finish='stop', tokens=400)
     @settings(max_examples=40)
     def test_incomplete_streams_keep_receipts_and_cannot_be_complete(self, done, visible, prompts, finish, tokens):
         def response(*args, **kwargs):
@@ -251,7 +255,8 @@ class C4Properties(unittest.TestCase):
         with patch.object(field_guide.urllib.request, 'urlopen', side_effect=response):
             result = field_guide.capture('http://fixture', 'm', '', 'salt',
                                         dict(depth=12, interval_s=0, output=400), False)
-        expected = done and visible and prompts > 0 and finish in ('stop', 'length') and tokens == 400
+        expected = (done and visible and type(prompts) is int and prompts > 0 and
+                    finish in ('stop', 'length') and type(tokens) is int and tokens == 400)
         self.assertEqual(result['complete'], expected)
         self.assertEqual(len(result['requests']), 4)
         self.assertEqual(len({r['prompt_sha256'] for r in result['requests']}), 4)
@@ -262,6 +267,13 @@ class C4Properties(unittest.TestCase):
 
 
 class ScoringProperties(unittest.TestCase):
+    @given(st.integers(1, 2**60), st.integers(0, 2**60))
+    @example(1, 2**54)
+    def test_nll_finite_token_credit_uses_the_observed_fraction(self, scored, rejected):
+        from fractions import Fraction
+        credit = lb._nll_bucket_score(1.0, 1.0, non_finite=rejected, scored_tokens=scored)
+        self.assertEqual(credit, float(Fraction(4 * scored, scored + rejected)))
+
     @given(st.integers(0, 12), st.integers(0, 15), st.integers(0, 24))
     def test_quality_and_recall_are_bounded_and_monotone(self, quality, gates, recall):
         base = metrics(quality=dict(passed=quality, total=12), gates_passed=gates,
@@ -481,6 +493,100 @@ class SubmissionProperties(unittest.TestCase):
             (path / 'entry.json').write_text(json.dumps(entry))
             (path / 'result.json').write_text(json.dumps(result))
             return lb.load_and_validate_run(path)
+
+    @settings(max_examples=16)
+    @given(st.one_of(st.booleans(), st.none(), st.integers(-2, 2), st.text(max_size=8),
+                     st.lists(st.integers(), max_size=2)))
+    @example("false")
+    def test_status_credit_requires_boolean_evidence(self, value):
+        cases = [
+            ({"portable": value}, lambda r: r["portable"]),
+            ({"lanes": {"quality": {"q": {"passed": value}}}}, lambda r: r["metrics"]["quality"]["tasks"][0]["passed"]),
+            ({"lanes": {"quality": {"q": {"finished": value}}}}, lambda r: r["metrics"]["quality"]["tasks"][0]["finished"]),
+            ({"lanes": {"c4": {"1": {"complete": value, "streams": [{}]}}}}, lambda r: r["metrics"]["c4"]["all_complete"]),
+            ({"lanes": {"fidelity": {"supported": value}}}, lambda r: r["metrics"]["fidelity"]["supported"]),
+        ]
+        for fields, read in cases:
+            run, errors = self.check_submission(mutate_result=lambda r: r.update(fields))
+            if type(value) is bool or value is None:
+                self.assertFalse(errors)
+                self.assertIs(read(run), value is True)
+            else:
+                self.assertIsNone(run)
+                self.assertTrue(errors)
+
+    @settings(max_examples=16)
+    @given(st.one_of(st.booleans(), st.floats(allow_nan=False, allow_infinity=False),
+                     st.integers(max_value=-1), st.text(max_size=8)))
+    @example(True)
+    @example(400.0)
+    def test_raw_token_samples_require_nonnegative_integers(self, value):
+        lanes = [{"decode": {"code": {"output_tokens": [value]}}}, {"quality": {"q": {"tokens": value}}}]
+        for round_name in ("warmup", "1"):
+            for field in ("prompt_tokens", "completion_tokens"):
+                lanes.append({"c4": {round_name: {"streams": [{"usage": {field: value}}]}}})
+        for lane in lanes:
+            run, errors = self.check_submission(mutate_result=lambda r: r.update(lanes=lane))
+            self.assertIsNone(run)
+            self.assertTrue(errors)
+
+    @given(st.booleans(), st.one_of(st.none(), st.integers(0, 400)),
+           st.one_of(st.none(), st.integers(0, 400)))
+    @example(True, 20, 0)
+    @example(True, None, None)
+    @example(False, 0, 0)
+    def test_complete_c4_rounds_distinguish_missing_and_measured_zero_counts(self, complete, prompts, tokens):
+        row = {"complete": complete, "streams": [{"usage": {"prompt_tokens": prompts, "completion_tokens": tokens}}]}
+        run, errors = self.check_submission(mutate_result=lambda r: r["lanes"].update(c4={"1": row}))
+        if complete and (prompts == 0 or tokens == 0):
+            self.assertIsNone(run)
+            self.assertTrue(errors)
+        else:
+            self.assertFalse(errors)
+            self.assertEqual(run["metrics"]["c4"]["token_completion_rate"], complete if tokens is None else tokens >= 350)
+
+    @given(st.integers(1, 8192), st.sampled_from([-1, 0, 1]), st.booleans())
+    @example(400, -1, True)
+    def test_declared_c4_completion_agrees_with_that_receipts_output_cap(self, cap, offset, complete):
+        count = cap + offset
+        row = {"complete": complete, "streams": [{"usage": {"prompt_tokens": 8, "completion_tokens": count}}]}
+        run, errors = self.check_submission(mutate_result=lambda r:
+            r.update(protocol={"c4": {"output": cap}}, lanes={"c4": {"1": row}}))
+        self.assertEqual(run is None, complete and count != cap)
+        self.assertEqual(bool(errors), run is None)
+
+    @given(st.booleans(), st.lists(st.booleans(), max_size=4), st.booleans())
+    @example(True, [], True)
+    @example(False, [True], False)
+    def test_c4_summary_requires_a_measured_stream_to_claim_completion(self, warmup, measured, has_streams):
+        rounds = {"warmup": {"complete": True, "streams": [{}]}} if warmup else {}
+        for i, complete in enumerate(measured):
+            rounds[str(i)] = {"complete": complete, "wall_s": 1, "streams": [{}] if has_streams else []}
+        run, errors = self.check_submission(mutate_result=lambda r: r["lanes"].update(c4=rounds))
+        if any(measured) and not has_streams:
+            self.assertTrue(errors)
+            self.assertIsNone(run)
+        elif rounds:
+            self.assertFalse(errors)
+            self.assertEqual(run["metrics"]["c4"]["all_complete"], bool(measured) and all(measured) and has_streams)
+        else:
+            self.assertFalse(errors)
+            self.assertIsNone(run["metrics"]["c4"])
+
+    @given(st.sampled_from(["short", "long_32k", "overall"]),
+           st.one_of(st.none(), st.integers(0, 10)), st.one_of(st.none(), st.floats(0, 10)))
+    @example("long_32k", 0, None)
+    @example("long_32k", 0, 1.0)
+    def test_nll_observations_require_a_mean_and_compatible_token_evidence(self, name, count, mean):
+        lane = {"supported": True, name: {"scored_tokens": count, "mean_nll": mean}}
+        run, errors = self.check_submission(mutate_result=lambda r: r["lanes"].update(fidelity=lane))
+        if count == 0 and mean is not None:
+            self.assertIsNone(run)
+            self.assertTrue(errors)
+        else:
+            self.assertFalse(errors)
+            if name == "long_32k":
+                self.assertEqual(run["metrics"]["fidelity"]["long_32k_status"] == "verified", mean is not None)
 
     @given(st.lists(st.integers(0, 100_000), max_size=12),
            st.lists(st.integers(0, 100_000), max_size=12))
@@ -702,7 +808,40 @@ class SubmissionProperties(unittest.TestCase):
             self.assertIn('unverified', card.render(result))
 
 
+def json_token_sequences():
+    strings = st.tuples(st.text(' ab"\\/\n\té漢🧪', max_size=12), st.booleans()).map(
+        lambda pair: json.dumps(pair[0], ensure_ascii=pair[1]))
+    numbers = st.from_regex(r'-?(0|[1-9][0-9]{0,4})(\.[0-9]{1,4})?([eE][+-]?[0-9]{1,2})?', fullmatch=True)
+    scalar = st.one_of(strings, numbers, st.sampled_from(['true', 'false', 'null'])).map(lambda token: [token])
+
+    def enclose(start, entries, end):
+        tokens = [start]
+        for i, entry in enumerate(entries):
+            if i:
+                tokens.append(',')
+            tokens.extend(entry)
+        return [*tokens, end]
+
+    def containers(children):
+        members = st.tuples(strings, children).map(lambda pair: [pair[0], ':', *pair[1]])
+        return st.one_of(st.lists(children, max_size=4).map(lambda xs: enclose('[', xs, ']')),
+                         st.lists(members, max_size=4).map(lambda xs: enclose('{', xs, '}')))
+
+    return st.recursive(scalar, containers, max_leaves=16)
+
+
 class PublishedSnapshotTest(unittest.TestCase):
+    @given(json_token_sequences(), st.lists(st.text(' \t\r\n', max_size=5), min_size=1, max_size=10))
+    @example(['{', '" spaced key "', ':', '[', r'"quote=\" backslash=\\ slash=\/ literal=é escaped=\u00E9"',
+              ',', '{', '"n"', ':', '-0.000e+00', '}', ',', '-0', ',', '12E-02', ']', '}'], ['\r\n', ' \t'])
+    def test_pages_compaction_preserves_json_tokens(self, tokens, whitespace):
+        from scripts.stage_pages import compact_json
+
+        source = ''.join(whitespace[i % len(whitespace)] + token for i, token in enumerate(tokens)) + whitespace[-1]
+        compact = compact_json(source.encode('utf-8'))
+        self.assertEqual(compact, ''.join(tokens).encode('utf-8'))
+        self.assertEqual(compact_json(compact), compact)
+
     def assert_published_history(self, revision=None):
         def git(*args):
             return subprocess.check_output(['git', *args], cwd=ROOT, encoding='utf-8')

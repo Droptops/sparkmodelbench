@@ -113,8 +113,7 @@ def _nll_bucket_score(mean_nll, ref_nll, non_finite=0, scored_tokens=0, max_pts=
     excess = max(0.0, drift - FIDELITY_DEADBAND_NATS)
     base = max_pts * max(0.0, 1.0 - excess / FIDELITY_SPAN_NATS)
     if non_finite and scored_tokens:
-        finite_ratio = max(0.0, 1.0 - (non_finite / max(scored_tokens + non_finite, 1)))
-        base *= finite_ratio
+        base *= scored_tokens / (scored_tokens + non_finite)
     return base
 
 
@@ -320,15 +319,31 @@ def _counts(row):
     return passed, total
 
 
+def _flag(row, key):
+    value = row.get(key)
+    if value is None:
+        return False
+    if type(value) is not bool:
+        raise ValueError(f"{key}: expected a boolean or null")
+    return value
+
+
+def _token_count(value, field, nullable=False):
+    if value is None and nullable:
+        return None
+    if type(value) is not int or value < 0:
+        raise ValueError(f"{field}: expected a nonnegative integer")
+    return value
+
+
 def _validate_measurements(value, path="lanes"):
     """Reject impossible measurements before they can influence family anchors."""
     if isinstance(value, dict):
         if "passed" in value and "total" in value:
             _counts(value)
         for key, item in value.items():
-            if key in ("non_finite", "scored_tokens") and not (key == "scored_tokens" and item is None):
-                if type(item) is not int or item < 0:
-                    raise ValueError(f"{path}.{key}: expected a nonnegative integer")
+            if key in ("non_finite", "scored_tokens"):
+                _token_count(item, f"{path}.{key}", nullable=key == "scored_tokens")
             _validate_measurements(item, f"{path}.{key}")
     elif isinstance(value, list):
         for i, item in enumerate(value):
@@ -354,7 +369,7 @@ def _fidelity_summary(lane):
     if not isinstance(lane, dict) or not lane:
         return None
     corpus = str(lane.get("corpus_sha256", ""))[:12]
-    if not lane.get("supported"):
+    if not _flag(lane, "supported"):
         reason = lane.get("reason", "unsupported")
         return dict(supported=False, reason=reason, corpus_sha256=corpus,
                     short_nll=None, short_delta_nll=None, long_32k_status="unsupported",
@@ -362,11 +377,17 @@ def _fidelity_summary(lane):
                     overall_nll=None, non_finite=0)
 
     summary = dict(supported=True, api_mode=lane.get("api_mode"), corpus_sha256=corpus)
-    for name in ("short", "long_32k"):
+    for name in ("short", "long_32k", "overall"):
         bucket = lane.get(name) or {}
+        if bucket.get("mean_nll") is not None and bucket.get("scored_tokens") == 0:
+            raise ValueError(f"fidelity {name}: a mean NLL needs at least one scored token")
+        if name == "overall":
+            summary.update(overall_nll=_round(bucket.get("mean_nll"), 4), overall_ppl=_round(bucket.get("ppl"), 4),
+                           non_finite=int(bucket.get("non_finite", 0)), wall_s=_round(bucket.get("wall_s")))
+            continue
         if name == "long_32k":
             status, note = "unsupported", None
-            if "mean_nll" in bucket:
+            if bucket.get("mean_nll") is not None:
                 status = "verified"
             elif "skip" in bucket:
                 status, note = "skipped", str(bucket["skip"])
@@ -378,9 +399,6 @@ def _fidelity_summary(lane):
         summary[f"{name}_tokens"] = bucket.get("scored_tokens")
         summary[f"{name}_non_finite"] = int(bucket.get("non_finite", 0))
         summary[f"{name}_delta_nll"] = None
-    overall = lane.get("overall") or {}
-    summary.update(overall_nll=_round(overall.get("mean_nll"), 4), overall_ppl=_round(overall.get("ppl"), 4),
-                   non_finite=int(overall.get("non_finite", 0)), wall_s=_round(overall.get("wall_s")))
     return summary
 
 
@@ -447,10 +465,13 @@ def _load_run(run_dir: Path):
             gp, gt = _counts(row.get("gate", {}))
             gates_passed += gp
             gates_total += gt
+            samples = row.get("output_tokens")
+            if samples is not None and not isinstance(samples, list):
+                raise ValueError("decode output_tokens must be an array of counts or null")
             decode[workload] = {
                 "tokens_s": _round(row.get("tokens_s"), 2),
                 "last_s": _round(row.get("last_s"), 2),
-                "output_tokens": int(round(median(row["output_tokens"]))) if row.get("output_tokens") else None,
+                "output_tokens": round(median(_token_count(n, "output_tokens") for n in samples)) if samples else None,
                 "gate_passed": gp,
                 "gate_total": gt,
             }
@@ -483,6 +504,11 @@ def _load_run(run_dir: Path):
 
     # Staggered C4 summary
     c4_lane = lanes.get("c4", {})
+    protocol = result.get("protocol")
+    c4_plan = protocol.get("c4") if isinstance(protocol, dict) else None
+    output_cap = None
+    if c4_lane and isinstance(c4_plan, dict):
+        output_cap = _token_count(c4_plan.get("output"), "protocol.c4.output", nullable=True)
     c4_rounds = []
     measured_walls = []
     measured_gaps = []
@@ -492,9 +518,11 @@ def _load_run(run_dir: Path):
     measured_streams_vis_done = 0
     for name, row in c4_lane.items():
         streams = row.get("streams", [])
+        complete = _flag(row, "complete")
+        if not isinstance(streams, list) or (complete and not streams):
+            raise ValueError(f"C4 {name}: expected a stream array with evidence for a completed round")
         gaps = [s["max_visible_gap_s"] for s in streams if s.get("max_visible_gap_s") is not None]
         max_gap = max(gaps, default=None)
-        complete = bool(row.get("complete"))
         c4_rounds.append({
             "round": name,
             "wall_s": _round(row.get("wall_s"), 2),
@@ -502,6 +530,19 @@ def _load_run(run_dir: Path):
             "max_gap_s": _round(max_gap, 2),
             "complete": complete,
         })
+        for stream in streams:
+            usage = stream.get("usage")
+            if usage is None:
+                usage = {}
+            prompts = _token_count(usage.get("prompt_tokens"), "prompt_tokens", nullable=True)
+            tokens = _token_count(usage.get("completion_tokens"), "completion_tokens", nullable=True)
+            if complete and (prompts == 0 or tokens == 0):
+                raise ValueError(f"C4 {name}: a complete stream cannot have a measured zero token count")
+            if complete and output_cap is not None and tokens is not None and tokens != output_cap:
+                raise ValueError(f"C4 {name}: complete stream count {tokens} differs from protocol cap {output_cap}")
+            if name != "warmup":
+                measured_streams_tok_done += complete if tokens is None else tokens >= 350
+                measured_streams_vis_done += stream.get("max_visible_gap_s") is not None or complete
         if name == "warmup":
             continue
         if row.get("wall_s") is not None:
@@ -510,17 +551,13 @@ def _load_run(run_dir: Path):
             measured_gaps.append(max_gap)
         measured_all_complete = measured_all_complete and complete
         measured_streams_total += len(streams)
-        for s in streams:
-            tokens = (s.get("usage") or {}).get("completion_tokens") or 0
-            measured_streams_tok_done += tokens >= 350 or (complete and tokens == 0)
-            measured_streams_vis_done += s.get("max_visible_gap_s") is not None or complete
 
     c4_summary = None
     if c4_rounds:
         c4_summary = {
             "median_wall_s": _round(median(measured_walls), 2) if measured_walls else None,
             "max_gap_s": _round(max(measured_gaps, default=None)),
-            "all_complete": measured_all_complete,
+            "all_complete": bool(measured_streams_total) and measured_all_complete,
             "token_completion_rate": _round(measured_streams_tok_done / measured_streams_total, 4) if measured_streams_total else None,
             "visible_completion_rate": _round(measured_streams_vis_done / measured_streams_total, 4) if measured_streams_total else None,
             "rounds": c4_rounds,
@@ -534,7 +571,7 @@ def _load_run(run_dir: Path):
     q_total = len(quality_lane)
     q_wall_total = 0.0
     for task_name, row in quality_lane.items():
-        raw_passed = bool(row.get("passed"))
+        raw_passed = _flag(row, "passed")
         q_passed += raw_passed
         eff_passed = (task_name in quality_passed_tasks) if quality_passed_tasks else raw_passed
         wall = row.get("wall_s")
@@ -544,9 +581,9 @@ def _load_run(run_dir: Path):
             "task": task_name,
             "passed": eff_passed,
             "raw_passed": raw_passed,
-            "finished": bool(row.get("finished")),
+            "finished": _flag(row, "finished"),
             "wall_s": _round(wall, 2),
-            "tokens": row.get("tokens"),
+            "tokens": _token_count(row.get("tokens"), "quality tokens", nullable=True),
             "failure": row.get("failure"),
         })
 
@@ -628,7 +665,7 @@ def _load_run(run_dir: Path):
         "v2_backfill": result.get("v2_backfill"),
         "comparison_id": result.get("comparison_id", ""),
         "effort": result.get("effort", "low"),
-        "portable": bool(result.get("portable", False)),
+        "portable": _flag(result, "portable"),
         "context_limit": appliance.get("context_limit"),
         "errors": result.get("errors", {}),
         "appliance": appliance,

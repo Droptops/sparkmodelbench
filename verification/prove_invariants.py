@@ -81,6 +81,11 @@ def main():
     excess = If(drift > q(.015), drift - q(.015), 0)
     fidelity = 4 * clamp(1 - excess / q(.12)) * finite_fraction
     prove("NLL bucket in [0,4]", [drift >= 0, interval(finite_fraction)], interval(fidelity, 0, 4))
+    scored, rejected = Reals("scored_tokens rejected_tokens")
+    fraction = scored / (scored + rejected)
+    prove("finite-token share is positive and equals the complement of the rejected share",
+          [scored > 0, rejected >= 0],
+          And(fraction > 0, fraction <= 1, fraction == 1 - rejected / (scored + rejected)))
     prove("NLL deadband earns 4 with all finite tokens", [interval(drift, 0, q(.015)), finite_fraction == 1], fidelity == 4)
     prove("NLL drift >= .135 earns zero", [drift >= q(.135), interval(finite_fraction)], fidelity == 0)
     delta = Real("delta")
@@ -121,7 +126,7 @@ def main():
     prove("tooltip fits between both viewport margins on either axis",
           [size >= 0, size + 2 * margin <= viewport],
           And(position >= margin, position + size <= viewport - margin))
-    print("16 contracts proved (14 exact arithmetic, 2 binary64).")
+    print("17 contracts proved (15 exact arithmetic, 2 binary64).")
 
 
 if __name__ == "__main__":

@@ -31,6 +31,38 @@ def revision(path):
     return subprocess.check_output(["git", "-C", path, "rev-parse", "HEAD"], text=True).strip()
 
 
+def _is_token_count(value):
+    return type(value) is int and value >= 0
+
+
+def _quality_tokens(events):
+    """Return a total only when every model turn reported an integer count."""
+    if not isinstance(events, list) or not events:
+        return None
+    total = 0
+    for event in events:
+        usage = event.get("usage") if isinstance(event, dict) else None
+        count = usage.get("completion_tokens") if isinstance(usage, dict) else None
+        if not _is_token_count(count):
+            return None
+        total += count
+    return total
+
+
+def _c4_transport_error(stream):
+    if stream.get("error"):
+        return stream["error"]
+    usage = stream["usage"]
+    if usage is not None and not isinstance(usage, dict):
+        return "usage must be an object"
+    if not stream["done"] or not usage:
+        return "missing DONE/usage"
+    for field in ("prompt_tokens", "completion_tokens"):
+        if field in usage and not _is_token_count(usage[field]):
+            return f"usage.{field} must be a nonnegative integer"
+    return None
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--base-url", required=True)
@@ -130,9 +162,9 @@ def main():
                     record = capture(base, args.model, key, f"{trial}-{i}", PLAN["c4"], args.portable)
                     write(out / f"c4-{i}.json", record)
                     for r in record["requests"]:
-                        if r.get("error") or not r["done"] or not r["usage"]:
-                            transport_errors.append(f"round {i} stream {r['stream']}: " +
-                                                    (r.get("error") or "missing DONE/usage"))
+                        error = _c4_transport_error(r)
+                        if error:
+                            transport_errors.append(f"round {i} stream {r['stream']}: {error}")
                     rounds["warmup" if i == 0 else str(i)] = {
                         "complete": record["complete"], "wall_s": record["wall_s"],
                         "streams": [{k: r[k] for k in ("ttft_s","max_visible_gap_s","usage")}
@@ -167,12 +199,9 @@ def main():
                 tasks = result["lanes"][lane] = {}
                 for task in PLAN["quality_tasks"]:
                     r = json.loads((out / "quality" / f"{args.model.replace('/', '-')}-{task}.json").read_text(encoding="utf-8"))
-                    usage = [e.get("usage") or {} for e in r["events"]]
                     tasks[task] = {"passed": r["artefact_passed"], "finished": r["conversation_finished"],
                                    "wall_s": r["elapsed_seconds"], "failure": r["failure"],
-                                   "tokens": sum(u["completion_tokens"] for u in usage)
-                                   if usage and all(isinstance(u.get("completion_tokens"), int) for u in usage)
-                                   else None}
+                                   "tokens": _quality_tokens(r["events"])}
         except (RuntimeError, ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
             result["errors"][lane] = str(exc)
             print(f"{lane} failed: {exc}", file=sys.stderr, flush=True)

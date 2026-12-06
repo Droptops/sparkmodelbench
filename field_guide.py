@@ -58,7 +58,7 @@ def capture(base, model, key, salt, settings, portable):
                     chunk = json.loads(value)
                     if chunk.get("error"):
                         raise ValueError(str(chunk["error"]))
-                    if chunk.get("usage"):
+                    if chunk.get("usage") is not None:
                         row["usage"] = chunk["usage"]
                     for choice in chunk.get("choices", []):
                         delta = choice.get("delta", {})
@@ -74,10 +74,12 @@ def capture(base, model, key, salt, settings, portable):
         visible = [event["s"] for event in row["events"] if event["visible"]]
         row["ttft_s"] = times[0] - start if times else None
         row["max_visible_gap_s"] = max((b - a for a, b in zip(visible, visible[1:])), default=None)
+        usage = row["usage"] if isinstance(row["usage"], dict) else {}
+        prompts, tokens = usage.get("prompt_tokens"), usage.get("completion_tokens")
         row["complete"] = bool(row["done"] and visible and not row.get("error")
-                               and row["usage"].get("prompt_tokens", 0) > 0
+                               and type(prompts) is int and prompts > 0
                                and row.get("finish_reason") in ("stop", "length")
-                               and row["usage"].get("completion_tokens") == settings["output"])
+                               and type(tokens) is int and tokens == settings["output"])
         return row
 
     with concurrent.futures.ThreadPoolExecutor(4) as pool:

@@ -98,12 +98,13 @@ jobs:
         run: |
           python3 leaderboard/build.py --check
           python3 leaderboard/build.py
+          python3 scripts/stage_pages.py "$RUNNER_TEMP/sparkmodelbench-pages"
 
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: ${{ runner.temp }}/sparkmodelbench-pages
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
