@@ -11,6 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import test_properties as properties
 import test_runner_properties as runner_tests
+from neon import test_store as mirror_tests
 from verification.counterexamples import ROOT, module_at
 
 
@@ -164,6 +165,35 @@ def replay_card_export():
                 print(f'{revision or "working tree"} passed Unicode card export')
 
 
+def replay_mirror_validation():
+    fix = '0be72f8'
+    test = mirror_tests.SnapshotProperties()
+    shape = test.test_snapshot_structure_requires_an_object_and_array_of_objects.hypothesis.inner_test
+    counts = test.test_equal_valued_noninteger_counts_are_rejected.hypothesis.inner_test
+    examples = [
+        (shape, (value,), error) for value, error in [
+            ({}, KeyError), ([], TypeError), (None, TypeError),
+            ({'runs': {}}, AssertionError), ({'runs': ''}, AssertionError), ({'runs': [None]}, AttributeError),
+        ]
+    ]
+    for present in (False, True):
+        for key in ('run_count', 'active_run_count'):
+            for as_bool in (False, True):
+                examples.append((counts, (present, key, as_bool), AssertionError))
+    for revision in (fix + '^', fix, None):
+        store = module_at('neon/store.py', revision is None, revision)
+        with patch.object(mirror_tests, 'prepare_snapshot', store.prepare_snapshot):
+            store.prepare_snapshot(dict(runs=[], run_count=0, active_run_count=0))
+            for example, args, error in examples:
+                if revision == fix + '^':
+                    with test.assertRaises(error) as failure:
+                        example(test, *args)
+                    print(f'{fix} parent rejected {example.__name__}{args!r}: {failure.exception}')
+                else:
+                    example(test, *args)
+                    print(f'{revision or "working tree"} passed {example.__name__}{args!r}')
+
+
 def replay_runner(fix):
     check = runner_tests.RunnerBoundaryProperties()
     for revision in (fix + '^', fix, None):
@@ -228,6 +258,7 @@ def main():
     replay_c4_transport()
     replay_windows_encoding()
     replay_card_export()
+    replay_mirror_validation()
     publication = properties.PublishedSnapshotTest()
     for fix in ('59de0fd', 'd0a2fcd'):
         with publication.assertRaises(AssertionError) as failure:

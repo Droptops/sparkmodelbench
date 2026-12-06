@@ -251,7 +251,7 @@ controls. The property also invokes `sha256sum` when it is on `PATH`.
 | Visible tooltips after a cached stylesheet upgrade | A real upgrade to `99cd889` reused the stale CSS and positioned the hovered tooltip at y = 3,788 px in a 1,000 px viewport. The versioned stylesheet arrived once and placed the same tooltip at y = 428 px. The cache-key check also fails on the old HTML. [Warm-cache evidence](../artifacts/style-upgrade-windows.json) |
 
 On Windows, run `python -X utf8=0 verification/replay_bug_fixes.py` with GNU
-`sha256sum` on `PATH` to reproduce 54 historical negative controls. The Go grader and the frontend properties also
+`sha256sum` on `PATH` to reproduce 68 historical negative controls. The Go grader and the frontend properties also
 have independent replay controls. To run the two new frontend properties on
 their previous source, set `FRONTEND_APP_REF=6244d5f`, then run
 `node --test --test-name-pattern="model tabs count|literal family links" tests/frontend-properties.test.cjs`.
@@ -301,6 +301,25 @@ response parser. [Fidelity properties](../test_properties.py) · [Historical rep
 | Prompt usage reports −8 tokens | Accepted the chunk and scored 64 tokens. | The chunk is unsupported. |
 | A single chunk with 64 losses of `1e308` | Returned an infinite sum and mean. | The chunk is unsupported. |
 | Two chunks, each with 64 losses of `2e306` | The aggregate mean became infinite and strict JSON serialization failed. | The aggregate mean is finite, agrees with `2e306` within relative tolerance `1e-12`, and serializes as strict JSON. |
+
+### Mirror validation and simultaneous first imports at `0be72f8`
+
+The offline replay exhausts the two new properties’ finite domains. Parent
+`8787de3` accepted a zero-count snapshot with an empty object or string in
+`runs`. Four other malformed shapes raised `KeyError`, `TypeError` or
+`AttributeError`. The fix consistently raises `ValueError` for all six and
+continues to accept an empty runs array with integer zero counts. The parent
+also accepted all eight combinations of boolean or float counts numerically
+equal to 0 or 1 in either count field. The fix and working tree reject all
+eight. [Offline properties](../neon/test_store.py) · [Historical replay](../verification/replay_bug_fixes.py)
+
+A separate PostgreSQL 17.12 integration test forced two first-time imports to
+contend on a fresh schema. Before the fix, the second writer failed with
+SQLSTATE `23505` at `pg_namespace_nspname_index`. At the fix, a transaction
+advisory lock serializes schema creation and publication. The test observes
+the previous snapshot until commit on an initialized mirror, then reads the
+complete second snapshot. All nine mirror checks passed in the independent
+database run. [Database validation](neon.md) · [Concurrency test](../neon/test_store.py)
 
 ## Limits of verification
 
