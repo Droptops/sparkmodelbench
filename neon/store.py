@@ -12,9 +12,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def prepare_snapshot(data):
     """Validate routing keys and hash canonical JSON before starting a transaction."""
+    if not isinstance(data, dict) or not isinstance(data.get("runs"), list):
+        raise ValueError("snapshot must be an object with a runs array")
     runs = data["runs"]
     ids = set()
     for run in runs:
+        if not isinstance(run, dict):
+            raise ValueError("each run must be an object")
         for key in ("id", "model_family", "tp_tier", "engine_display"):
             if not isinstance(run.get(key), str) or not run[key]:
                 raise ValueError(f"missing/non-string {key}")
@@ -23,10 +27,9 @@ def prepare_snapshot(data):
         if run["id"] in ids:
             raise ValueError(f"duplicate run id: {run['id']}")
         ids.add(run["id"])
-    if data.get("run_count") != len(runs):
-        raise ValueError("run_count disagrees with runs")
-    if data.get("active_run_count") != sum(r["is_current_best"] for r in runs):
-        raise ValueError("active_run_count disagrees with runs")
+    for key, count in (("run_count", len(runs)), ("active_run_count", sum(r["is_current_best"] for r in runs))):
+        if type(data.get(key)) is not int or data[key] != count:
+            raise ValueError(f"{key} must be the integer {count}")
     raw = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return hashlib.sha256(raw.encode()).hexdigest(), raw
 
@@ -34,6 +37,8 @@ def prepare_snapshot(data):
 def import_snapshot(conn, data):
     digest, raw = prepare_snapshot(data)
     with conn.transaction():
+        # The singleton row does not exist when two writers initialize a new mirror.
+        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('sparkmodelbench.current_snapshot', 0))")
         conn.execute(Path(__file__).with_name("schema.sql").read_text())
         conn.execute("""INSERT INTO sparkmodelbench.snapshots (sha256, metadata)
             VALUES (%s, %s::jsonb - 'runs') ON CONFLICT DO NOTHING""", (digest, raw))
