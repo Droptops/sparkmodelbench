@@ -70,7 +70,7 @@ def find_chrome():
 
 
 def load_summary():
-    data = json.loads(DATA_PATH.read_text())
+    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     runs = data["runs"]
     by_family = {}
     for r in runs:
@@ -609,10 +609,9 @@ def render_html(variant, summary, logo_data_uri):
 
 
 def screenshot(chrome, html_text, out_path, width, height):
-    with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False) as tf:
-        tf.write(html_text)
-        html_path = Path(tf.name)
-    try:
+    with tempfile.TemporaryDirectory() as folder:
+        html_path = Path(folder) / "card.html"
+        html_path.write_text(html_text, encoding="utf-8")
         cmd = [
             chrome,
             "--headless=new",
@@ -626,8 +625,6 @@ def screenshot(chrome, html_text, out_path, width, height):
             html_path.as_uri(),
         ]
         subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    finally:
-        html_path.unlink(missing_ok=True)
 
 
 def main():
