@@ -69,6 +69,8 @@ class ProtocolTest(unittest.TestCase):
         seen = []
 
         class Endpoint(BaseHTTPRequestHandler):
+            disable_nagle_algorithm = True
+
             def do_POST(self):
                 seen.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
                 self.send_response(200)
@@ -77,7 +79,8 @@ class ProtocolTest(unittest.TestCase):
                 for word in (b"ok", b" then"):
                     self.wfile.write(b'data: {"choices":[{"index":0,"delta":{"content":"' + word + b'"}}]}\n\n')
                     self.wfile.flush()
-                    time.sleep(0.01)
+                    # The pinned client times individual SSE events with monotonic().
+                    time.sleep(max(0.01, 3 * time.get_clock_info("monotonic").resolution))
                 done = {"choices": [{"index": 0, "delta": {}, "finish_reason": "length"}],
                         "usage": {"prompt_tokens": 50, "completion_tokens": 256}}
                 self.wfile.write(b"data: " + json.dumps(done).encode() + b"\n\ndata: [DONE]\n\n")
@@ -106,7 +109,7 @@ class ProtocolTest(unittest.TestCase):
                 thread.join()
             self.assertEqual(run.returncode, 0, run.stderr)
             result = json.loads((Path(tmp) / "out/result.json").read_text())
-            card = (Path(tmp) / "out/CARD.md").read_text()
+            card = (Path(tmp) / "out/CARD.md").read_text(encoding="utf-8")
         plan = json.loads((root / "protocol.json").read_text())["concurrency"]
         lane = result["lanes"]["concurrency"]
         self.assertEqual(list(lane), [str(n) for n in plan["levels"]])

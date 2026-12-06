@@ -55,7 +55,7 @@ def main():
     pins = {}
     for path in (PERF, QUALITY):
         pin = subprocess.check_output(["git", "-C", ROOT, "rev-parse",
-                                       "HEAD:" + str(path.relative_to(ROOT))], text=True).strip()
+                                       "HEAD:" + path.relative_to(ROOT).as_posix()], text=True).strip()
         if revision(path) != pin or subprocess.check_output(["git", "-C", path, "status", "--porcelain"]):
             p.error(f"restore the pinned clean submodule at {path}")
         pins[path.name] = pin
@@ -79,7 +79,7 @@ def main():
         print(f"Starting {lane}", flush=True)
         try:
             if lane == "decode":
-                cmd = [PERF / "rigmark", "bench", "--model", args.model, "--base-url", base,
+                cmd = [sys.executable, "-X", "utf8", PERF / "bench.py", "--model", args.model, "--base-url", base,
                        "--metadata", args.metadata.resolve(), "--label", "decode",
                        "--comparison-id", args.comparison_id, "--runs", str(PLAN["decode_runs"]),
                        "--decode-tokens", str(PLAN["decode_cap"]), "--skip-concurrency",
@@ -154,7 +154,7 @@ def main():
                 write(out / "needles.json", raw_ndl)
                 result["lanes"][lane] = summary_ndl
             else:
-                cmd = [QUALITY / "rigmark", "quality", "run", "--model", args.model, "--endpoint",
+                cmd = [sys.executable, "-X", "utf8", QUALITY / "rigmark", "quality", "run", "--model", args.model, "--endpoint",
                        base + "/v1", "--output", out / "quality", "--seconds", str(PLAN["task_seconds"]),
                        "--max-output-tokens", str(PLAN["task_output_cap"])]
                 for task in PLAN["quality_tasks"]:
@@ -166,7 +166,7 @@ def main():
                 subprocess.run(cmd, check=True)
                 tasks = result["lanes"][lane] = {}
                 for task in PLAN["quality_tasks"]:
-                    r = json.loads((out / "quality" / f"{args.model.replace('/', '-')}-{task}.json").read_text())
+                    r = json.loads((out / "quality" / f"{args.model.replace('/', '-')}-{task}.json").read_text(encoding="utf-8"))
                     usage = [e.get("usage") or {} for e in r["events"]]
                     tasks[task] = {"passed": r["artefact_passed"], "finished": r["conversation_finished"],
                                    "wall_s": r["elapsed_seconds"], "failure": r["failure"],
@@ -177,10 +177,10 @@ def main():
             result["errors"][lane] = str(exc)
             print(f"{lane} failed: {exc}", file=sys.stderr, flush=True)
         write(summary, result)
-    (out / "CARD.md").write_text(render(result))
+    (out / "CARD.md").write_text(render(result), encoding="utf-8")
     files = sorted(f for f in out.rglob("*") if f.is_file())
     (out / "SHA256SUMS").write_text("".join(
-        f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(out)}\n" for f in files))
+        f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(out).as_posix()}\n" for f in files), encoding="utf-8")
     print(summary)
     return int(bool(result["errors"]))
 

@@ -2,14 +2,15 @@
 const { chromium } = require('playwright');
 const { readFileSync, existsSync } = require('node:fs');
 const { createServer } = require('node:http');
-const { resolve, extname } = require('node:path');
+const { resolve, extname, sep } = require('node:path');
 const root = resolve(__dirname, '..');
+const site = resolve(root, 'site');
 
 async function openHarness() {
   const server = createServer((req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname;
-    const file = resolve(root, 'site', '.' + (path === '/' ? '/index.html' : path));
-    if (!file.startsWith(resolve(root, 'site') + '/')) { res.writeHead(403).end(); return; }
+    const file = resolve(site, '.' + (path === '/' ? '/index.html' : path));
+    if (!file.startsWith(site + sep)) { res.writeHead(403).end(); return; }
     try {
       res.setHeader('Content-Type', ({ '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png' })[extname(file)] || 'application/octet-stream');
       res.end(readFileSync(file));

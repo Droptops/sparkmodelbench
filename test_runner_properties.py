@@ -61,7 +61,7 @@ class RunnerFixture:
     def command(self, command, **kwargs):
         self.commands.append([str(x) for x in command])
         command = self.commands[-1]
-        if command[1] == 'bench':
+        if str(runner.PERF / 'bench.py') in command:
             self.record('decode')
             output = Path(command[command.index('--output') + 1])
             output.write_text(json.dumps({'decode': {'code': {
@@ -121,7 +121,7 @@ class RunnerFixture:
                  contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 status = runner.main()
             result = json.loads((output / 'result.json').read_text())
-            files = {p.name: p.read_text() for p in output.iterdir() if p.is_file()}
+            files = {p.name: p.read_text(encoding='utf-8') for p in output.iterdir() if p.is_file()}
         return status, result, files
 
 
@@ -192,7 +192,7 @@ class RunnerBoundaryProperties(unittest.TestCase):
         self.assertEqual(fixture.calls[-1], 'fidelity')
         self.assertNotIn('concurrency', fixture.calls)
         self.assertEqual(set(result['errors']), {failed_lane} if failed_lane else set())
-        quality = next(c for c in fixture.commands if c[1] == 'quality')
+        quality = next(c for c in fixture.commands if 'quality' in c)
         self.assertEqual(quality[quality.index('--seconds') + 1], '300')
         self.assertEqual(quality[quality.index('--max-output-tokens') + 1], '8192')
         self.assertIn('SHA256SUMS', files)
@@ -214,7 +214,7 @@ class PinnedLedgerGraderProperties(unittest.TestCase):
 
         def constants(path):
             values = {}
-            for node in ast.parse(path.read_text()).body:
+            for node in ast.parse(path.read_bytes()).body:
                 if isinstance(node, ast.Assign):
                     for target in node.targets:
                         if isinstance(target, ast.Name) and target.id.startswith('GO_LEDGER_'):
@@ -230,7 +230,7 @@ class PinnedLedgerGraderProperties(unittest.TestCase):
         root = Path(cls.workspace.name)
         task_values, grader_values = constants(tasks), constants(evaluator)
         (root / 'go.mod').write_text('module rigmark.example/ledger\n\ngo 1.26\n')
-        (root / 'types.go').write_text(task_values['GO_LEDGER_TYPES'])
+        (root / 'types.go').write_bytes(task_values['GO_LEDGER_TYPES'].encode('utf-8'))
         # Only the candidate implementation changes. The pinned withheld grader
         # and ledger API stay byte-for-byte identical to their upstream strings.
         candidate = task_values['GO_LEDGER_GOOD']
@@ -240,7 +240,7 @@ class PinnedLedgerGraderProperties(unittest.TestCase):
         candidate = candidate.replace(needle,
             '    if from == "" || to == "" { return Receipt{}, l.fixtureEmptyError() }\n' + needle)
         (root / 'transfer.go').write_text(candidate)
-        (root / 'rigmark_acceptance_test.go').write_text(grader_values['GO_LEDGER_TEST'])
+        (root / 'rigmark_acceptance_test.go').write_bytes(grader_values['GO_LEDGER_TEST'].encode('utf-8'))
         (root / 'fixture.go').write_text('''package ledger
 import ("errors"; "fmt"; "os"; "strconv")
 func (l *Ledger) fixtureEmptyError() error {
@@ -260,7 +260,7 @@ func (l *Ledger) fixtureEmptyError() error {
     return err
 }
 ''')
-        cls.binary = root / 'ledger.test'
+        cls.binary = root / ('ledger.test.exe' if os.name == 'nt' else 'ledger.test')
         compile_env = dict(os.environ, GOTOOLCHAIN='local', GOPROXY='off', GOSUMDB='off')
         compiled = subprocess.run([go, 'test', '-c', '-o', str(cls.binary)], cwd=root,
                                   env=compile_env, capture_output=True, text=True, timeout=120)
