@@ -1,0 +1,23 @@
+{
+  "id": "qwen4-35b-a3b-vade-v0210",
+  "package": "wappy-x/vade",
+  "date": "2026-12-06",
+  "model_family": "Qwen4-35B-A3B",
+  "model_display": "Qwen4-35B-A3B",
+  "engine_display": "Vade v0.2.10 (DFlash2)",
+  "engine_vendor": "Vade",
+  "engine_tag": "Vade",
+  "hardware_short": "1× DGX Spark (TP1)",
+  "hardware_group": "1× DGX Spark",
+  "tp_tier": "tp1-128gb",
+  "tp_tier_label": "TP=1 · 128 GB Class",
+  "min_memory_gb": 96,
+  "memory_range": "96–128 GB · TP=1",
+  "precision_short": "Official FP8 Experts · BF16 Dense · BF16 KV (exact KV12)",
+  "fidelity": "lossless",
+  "fidelity_label": "Official Weights (Qwen FP8), unchanged · BF16 Dense & Head · BF16 KV stored in exact KV12 packing (bit-identical decode, not quantized)",
+  "provenance": "community",
+  "source_url": "https://vade.lol/changelog/#v0-2-10",
+  "card_url": "https://github.com/Enntity/sparkmodelbench/blob/main/leaderboard/runs/qwen4-35b-a3b-vade-v0210/CARD.md",
+  "notes": "Vade v0.2.10 (build 13df354) installed fresh via curl -fsSL https://vade.lol/install.sh | sh and launched with vade up qwen4 --draft dflash2 (zero manual environment variables). Closed-source engine distributed as a free prebuilt binary (Rust, native GB10 CUDA kernels). Serves untouched official Qwen/Qwen4-35B-A3B-FP8 (commit 7e689cc8aa16; weight files identical to 4d35041fcd01, which only updates README.md: official FP8 E4M3 routed experts with W8A16 BF16 activations, unmodified BF16 dense/shared/lm_head) with a BF16 KV cache stored in KV12, an exact packed encoding that decodes to the identical BF16 bits (no rounding, not 12-bit quantization; 1,048,576 context) and RadixArk/Qwen4-35B-A3B-Dflash2 drafting (gamma=7) with strict verification (emitted tokens identical to plain greedy decoding). Pre- and post-benchmark vade verify --proof --draft strict --repeats 3 --concurrency 8 --needle 128k passed with the same reference token IDs before and after the run (reference_ids_sha256: 5f59417c2a34402cef5124316934be5dbb96bfd535d3059c1fdedc2490284abd). All 7 lanes completed with zero harness errors: 10/12 RigMark Quality (4/4 coding incl. both Go gofmt checks), 15/15 decode gates (98.26 code / 57.35 prose / 163.50 structured tok/s), 24/24 2-hop needles in 184.66 s, distribution fidelity inside the 0.015-nat deadband (1.31544 short / 0.60890 32K / 0.91609 overall NLL, 0 non-finite), 35.99 s staggered C4 (1.00 s max visible gap), 3,665/3,744/3,777/3,699/3,467 tok/s cold prefill (8K to 256K) with 0.03 to 0.19 s immediate replay (1.23M tok/s at 128K, 1.35M tok/s at 256K), and 75.52 C1 / 100.73 C2 / 136.88 C4 / 175.25 C8 aggregate tok/s."
+}
