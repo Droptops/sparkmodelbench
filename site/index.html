@@ -2,6 +2,10 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    window.sparkModelBenchData = fetch("data/leaderboard.json", { cache: "no-cache" });
+    window.sparkModelBenchData.catch(() => {});
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SparkModelBench · Enntity Labs Inference Leaderboard</title>
   <meta name="description" content="Enntity Labs per-model LLM inference rankings grouped by TP boundary and minimum memory class." />

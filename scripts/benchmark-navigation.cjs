@@ -6,7 +6,7 @@ const { createHash } = require('node:crypto');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const os = require('node:os');
-const { root, openHarness, benchmarkDatasetRef } = require('./frontend-harness.cjs');
+const { root, openHarness, benchmarkDatasetRef, historicalHtmlRef, useHistoricalHtml } = require('./frontend-harness.cjs');
 
 const [output, mode] = process.argv.slice(2);
 const original = 'd0a2fcda3cc0ac3bc47c1624867996a485964f63';
@@ -166,15 +166,19 @@ async function checkCache(page, url) {
   try {
     for (const [v, js] of Object.entries(sources)) {
       const page = await h.browser.newPage({ viewport });
+      if (v !== 'current') await useHistoricalHtml(page);
       await page.route('https://**', r => r.abort());
       await page.route('**/app.js', r => r.fulfill({ contentType: 'text/javascript', body: js }));
       pages[v] = page;
     }
     const environment = { browser: h.browser.version(), platform: os.platform() + ' ' + os.release(), cpu: os.cpus()[0].model.trim(),
       dataset: h.dataset, viewport, route, original, baseline, warmups, samples, sourceHashesLF: Object.fromEntries(variants.map(v => [v, digest(sources[v])])),
-      sharedAssetsLF: Object.fromEntries(['site/index.html', 'site/styles.css'].map(file => [file, digest(readFileSync(resolve(root, file), 'utf8'))])) };
+      historicalHtmlRef, htmlHashesLF: {
+        historic: digest(execFileSync('git', ['show', historicalHtmlRef + ':site/index.html'], { cwd: root, encoding: 'utf8' })),
+        current: digest(readFileSync(resolve(root, 'site/index.html'), 'utf8')),
+      }, sharedAssetsLF: { 'site/styles.css': digest(readFileSync(resolve(root, 'site/styles.css'), 'utf8')) } };
     if (mode === '--first-view') {
-      const result = { ...environment, method: 'Milliseconds from navigation time origin to first nonzero table layout with all 23 rows. Fresh document on loopback, warm Chromium process, same current HTML/CSS for all JS revisions, external HTTPS blocked. Includes the local data fetch and initial rendering. Excludes browser launch and physical presentation.',
+      const result = { ...environment, method: 'Milliseconds from navigation time origin to first nonzero table layout with all 23 rows. Fresh document on loopback, warm Chromium process, historical HTML for historical JS, current HTML for current JS, shared CSS and external HTTPS blocked. Includes the local data fetch and initial rendering. Excludes browser launch and physical presentation.',
         ...await timeFirstViews(pages, h.url + route, orders) };
       if (output) writeFileSync(output, JSON.stringify(result, null, 2) + '\n');
       console.log(JSON.stringify(result.summary));
@@ -208,7 +212,7 @@ async function checkCache(page, url) {
       }
     }
     const result = { ...environment, steps,
-      method: 'Fresh document for each trial, current HTML/CSS for all JS revisions. Fixed 18-transition sequence, including first membership and sort changes and returns. Six rotating variant orders. Synthetic events through normal control handlers plus forced layout in milliseconds. External HTTPS blocked. No direct render() calls, input delay or next paint.',
+      method: 'Fresh document for each trial, historical HTML for historical JS, current HTML for current JS and shared CSS. Fixed 18-transition sequence, including first membership and sort changes and returns. Six rotating variant orders. Synthetic events through normal control handlers plus forced layout in milliseconds. External HTTPS blocked. No direct render() calls, input delay or next paint.',
       verification: 'Compared URL, card text, sort header classes, row/cell markup/ranks, chart SVG/legend after each step against branch baseline. Public revision checked for visible text, ordered IDs and URL. New/reused DOM card counts recorded in a separate initial correctness round.',
       originalMarkupDifferences, cacheCheck,
       cardCounts: cold, summary, trials };

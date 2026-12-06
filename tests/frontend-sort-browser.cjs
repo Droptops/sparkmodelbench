@@ -3,7 +3,7 @@
 // Usage: node tests/frontend-sort-browser.cjs [baseline-ref]
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { root, openHarness } = require('../scripts/frontend-harness.cjs');
+const { root, openHarness, useHistoricalHtml } = require('../scripts/frontend-harness.cjs');
 const baselineRef = process.argv[2] || 'fc7d132';
 const sortKeys = ['composite', 'engine', 'quality', 'needles', 'fidelity_nll', 'c4_wall',
   'decode_code', 'decode_prose', 'decode_structured', 'prefill_32k', 'replay_32k', 'c8_agg'];
@@ -39,6 +39,7 @@ async function snapshot(page) {
   try {
     const baseline = execFileSync('git', ['show', `${baselineRef}:site/app.js`], { cwd: root, encoding: 'utf8' });
     const before = await harness.browser.newPage();
+    await useHistoricalHtml(before);
     const after = await harness.browser.newPage();
     const errors = [];
     for (const page of [before, after]) {

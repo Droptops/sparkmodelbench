@@ -7,7 +7,7 @@ const { existsSync, readFileSync, statSync, writeFileSync } = require('node:fs')
 const os = require('node:os');
 const { resolve } = require('node:path');
 const { parseArgs } = require('node:util');
-const { root, openHarness, benchmarkDatasetRef } = require('./frontend-harness.cjs');
+const { root, openHarness, benchmarkDatasetRef, historicalHtmlRef, useHistoricalHtml } = require('./frontend-harness.cjs');
 
 const { values } = parseArgs({ options: {
   original: { type: 'string', default: 'd0a2fcd' },
@@ -80,6 +80,7 @@ async function trial(page, url, verify) {
     const pages = {};
     for (const variant of variants) {
       const page = await harness.browser.newPage({ viewport });
+      if (variant !== 'current') await useHistoricalHtml(page);
       await page.route('https://**', request => request.abort());
       await page.route('**/app.js', request => request.fulfill({ contentType: 'text/javascript', body: sources[variant].js }));
       pages[variant] = page;
@@ -103,7 +104,7 @@ async function trial(page, url, verify) {
       return [operation, { n: times.length, median: round(median),
         p95: times[Math.ceil(times.length * 0.95) - 1] }];
     }));
-    const result = { dataset: harness.dataset,
+    const result = { dataset: harness.dataset, historicalHtmlRef,
       browser: harness.browser.version(), platform: os.platform() + ' ' + os.release(), cpu: os.cpus()[0].model,
       node: process.version, playwright: require('playwright/package.json').version, route, viewport, visibleRows: 23,
       units: 'ms per synthetic click including handler and forced layout; excludes input delay and paint',

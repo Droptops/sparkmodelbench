@@ -4,7 +4,7 @@ const { createHash } = require('node:crypto');
 const { existsSync, readFileSync, mkdirSync } = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const { resolve } = require('node:path');
-const { root, openHarness } = require('../scripts/frontend-harness.cjs');
+const { root, openHarness, useHistoricalHtml } = require('../scripts/frontend-harness.cjs');
 
 async function readDrawers(page) {
   return page.evaluate(() => Array.from(document.querySelectorAll('tr[data-id]'), row => {
@@ -76,6 +76,7 @@ async function checkTableLayout(page, url) {
     const original = execFileSync('git', ['show', 'd0a2fcd:site/app.js'], { cwd: root, encoding: 'utf8' });
     const routes = ['', '?history=1', '?fidelity=lossless', '?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0', '?model=Ling-3.2-air&chart=prefill', '?q=TensorFold&sort=c8_agg'];
     for (const query of routes) {
+      const restoreHtml = await useHistoricalHtml(page);
       await page.route('**/app.js', route => route.fulfill({ contentType: 'text/javascript', body: original }));
       await page.goto(harness.url + '/' + query);
       await page.waitForSelector('tr[data-id]');
@@ -83,6 +84,7 @@ async function checkTableLayout(page, url) {
       const beforeIds = await page.locator('tr[data-id]').evaluateAll(rows => rows.map(row => row.dataset.id));
       const drawers = query === '?history=1' ? await readDrawers(page) : null;
       await page.unroute('**/app.js');
+      await restoreHtml();
       await page.reload();
       await page.waitForSelector('tr[data-id]');
       assert.equal(await page.locator('#leaderboardRoot').innerText(), before, `visible content for ${query}`);

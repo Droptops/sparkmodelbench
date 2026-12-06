@@ -1531,7 +1531,7 @@
     });
 
     try {
-      const res = await fetch("data/leaderboard.json", { cache: "no-cache" });
+      const res = await (window.sparkModelBenchData || fetch("data/leaderboard.json", { cache: "no-cache" }));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.data = await res.json();
       assignColors(state.data.runs);

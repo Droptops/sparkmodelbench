@@ -6,7 +6,7 @@ const { createHash } = require('node:crypto');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { cpus, platform, release } = require('node:os');
 const { resolve } = require('node:path');
-const { root, openHarness, benchmarkDatasetRef } = require('./frontend-harness.cjs');
+const { root, openHarness, benchmarkDatasetRef, historicalHtmlRef, useHistoricalHtml } = require('./frontend-harness.cjs');
 
 const [output, ref = 'd0a2fcd'] = process.argv.slice(2);
 const route = '/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0';
@@ -77,6 +77,7 @@ async function measure(page, url) {
     const pages = {}, trials = [];
     for (const [variant, js] of Object.entries({ original, current })) {
       const page = await harness.browser.newPage({ viewport });
+      if (variant !== 'current') await useHistoricalHtml(page);
       await page.route('https://**', r => r.abort());
       await page.route('**/app.js', r => r.fulfill({ contentType: 'text/javascript', body: js }));
       pages[variant] = page;
@@ -93,7 +94,7 @@ async function measure(page, url) {
       const q = p => times[Math.ceil(p * times.length) - 1];
       return [op, { belowThreshold: times.filter(t => t === null).length, n: times.length, p50: q(.5), p95: q(.95) }];
     }))]));
-    const result = { route, viewport, dataset: harness.dataset, browser: harness.browser.version(), platform: platform() + ' ' + release(),
+    const result = { route, viewport, dataset: harness.dataset, historicalHtmlRef, browser: harness.browser.version(), platform: platform() + ' ' + release(),
       cpu: cpus()[0].model.trim(), playwright: require('playwright/package.json').version, warmups, samples, operations,
       method: 'Alternating original/current fresh documents on loopback; external HTTPS blocked. Playwright trusted pointer clicks. Five verified UI transitions per document. Duration is maximum Event Timing duration for matching pointerdown/up/click. Nearest-rank quantiles include every trial.',
       limits: 'Headless local browser. API durations rounded in 8 ms steps, threshold 16 ms. A null percentile falls in the censored region; missing durations are never treated as zero. These per-action laboratory measurements do not measure field INP.',

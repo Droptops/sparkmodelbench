@@ -8,9 +8,16 @@ const { resolve, extname, sep } = require('node:path');
 const root = resolve(__dirname, '..');
 const site = resolve(root, 'site');
 const benchmarkDatasetRef = 'd0a2fcda3cc0ac3bc47c1624867996a485964f63';
+const historicalHtmlRef = 'be5ac721f48d36739bbe932cb33cd058ef474c56';
+
+async function useHistoricalHtml(page) {
+  await page.setExtraHTTPHeaders({ 'X-SMB-Historical-HTML': historicalHtmlRef });
+  return () => page.setExtraHTTPHeaders({});
+}
 
 async function openHarness({ datasetRef } = {}) {
   let datasetBytes, dataset;
+  let historicalHtml;
   if (datasetRef) {
     const commit = execFileSync('git', ['rev-parse', '--verify', '--end-of-options', datasetRef + '^{commit}'],
       { cwd: root, encoding: 'utf8' }).trim();
@@ -27,7 +34,10 @@ async function openHarness({ datasetRef } = {}) {
     if (!file.startsWith(site + sep)) { res.writeHead(403).end(); return; }
     try {
       res.setHeader('Content-Type', ({ '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png' })[extname(file)] || 'application/octet-stream');
-      res.end(datasetBytes && path === '/data/leaderboard.json' ? datasetBytes : readFileSync(file));
+      if (file === resolve(site, 'index.html') && req.headers['x-smb-historical-html'] === historicalHtmlRef) {
+        historicalHtml ||= execFileSync('git', ['show', historicalHtmlRef + ':site/index.html'], { cwd: root });
+        res.end(historicalHtml);
+      } else res.end(datasetBytes && path === '/data/leaderboard.json' ? datasetBytes : readFileSync(file));
     } catch { res.writeHead(404).end(); }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -40,4 +50,4 @@ async function openHarness({ datasetRef } = {}) {
     };
   } catch (error) { server.close(); throw error; }
 }
-module.exports = { root, openHarness, benchmarkDatasetRef };
+module.exports = { root, openHarness, benchmarkDatasetRef, historicalHtmlRef, useHistoricalHtml };
