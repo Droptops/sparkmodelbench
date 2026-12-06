@@ -119,49 +119,40 @@ def _nll_bucket_score(mean_nll, ref_nll, non_finite=0, scored_tokens=0, max_pts=
 
 def compute_family_anchors(family_runs):
     """Compute per-model_family serving performance anchors for fair relative scoring."""
-    dec_gms = []
-    c4_walls = []
-    official_c4 = []
-    best_cold_by_depth = {}
-    max_prefill_depths = 0
-    conc_vals = []
+    def fastest(previous, speed):
+        if speed and (previous is None or speed > previous):
+            return speed
+        return previous
 
-    for r in family_runs:
-        m = r["metrics"]
-        dec_gm = _decode_speed(m)
-        if dec_gm:
-            dec_gms.append(dec_gm)
+    best_decode = best_conc = best_wall = None
+    official_count = thinking_count = 0
+    best_cold = {}
+    max_depths = 0
+    for run in family_runs:
+        metrics = run["metrics"]
+        best_decode = fastest(best_decode, _decode_speed(metrics))
+        c4 = metrics.get("c4")
+        if c4 and (wall := c4.get("median_wall_s")):
+            best_wall = wall if best_wall is None else min(best_wall, wall)
+            if run.get("fidelity") in ("lossless", "calibrated"):
+                # Official always-thinking checkpoints can finish all 400 tokens without a visible gap.
+                official_count += 1
+                if c4.get("max_gap_s") is None and (c4.get("token_completion_rate") or 0.0) >= 0.9:
+                    thinking_count += 1
 
-        c4 = m.get("c4")
-        if c4 and c4.get("median_wall_s"):
-            c4_walls.append(c4["median_wall_s"])
-            if r.get("fidelity") in ("lossless", "calibrated"):
-                official_c4.append(c4)
-
-        cold = _cold_speeds(m.get("prefill") or {})
+        cold = _cold_speeds(metrics.get("prefill") or {})
+        max_depths = max(max_depths, len(cold))
         for depth, speed in cold.items():
-            best_cold_by_depth[depth] = max(best_cold_by_depth.get(depth, 0.0), speed)
-        max_prefill_depths = max(max_prefill_depths, len(cold))
-
-        cm = _conc_weighted(m.get("concurrency") or {})
-        if cm:
-            conc_vals.append(cm)
-
-    # Detect always-thinking model families (where official checkpoints lack an
-    # enable_thinking=false toggle and emit all 400 C4 tokens as reasoning).
-    always_thinking_count = sum(
-        1 for c in official_c4
-        if c.get("max_gap_s") is None and (c.get("token_completion_rate") or 0.0) >= 0.9
-    )
-    c4_always_thinking = bool(official_c4) and (always_thinking_count * 2 >= len(official_c4))
+            best_cold[depth] = max(best_cold.get(depth, 0.0), speed)
+        best_conc = fastest(best_conc, _conc_weighted(metrics.get("concurrency") or {}))
 
     return {
-        "best_decode_gm": _round(max(dec_gms, default=None)),
-        "best_c4_wall_s": _round(min(c4_walls, default=None)),
-        "c4_always_thinking": c4_always_thinking,
-        "best_cold_by_depth": {d: _round(v, 1) for d, v in best_cold_by_depth.items()},
-        "max_prefill_depths": max_prefill_depths,
-        "best_conc_weighted": _round(max(conc_vals, default=None)),
+        "best_decode_gm": _round(best_decode),
+        "best_c4_wall_s": _round(best_wall),
+        "c4_always_thinking": official_count > 0 and thinking_count * 2 >= official_count,
+        "best_cold_by_depth": {depth: _round(speed, 1) for depth, speed in best_cold.items()},
+        "max_prefill_depths": max_depths,
+        "best_conc_weighted": _round(best_conc),
     }
 
 
