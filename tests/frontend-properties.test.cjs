@@ -40,6 +40,17 @@ function app() {
 }
 const ids = (runs) => Array.from(runs, (r) => r.id);
 
+test('HTML cache keys identify the exact script and stylesheet blobs', () => {
+  const cwd = path.join(__dirname, '..'), ref = process.env.FRONTEND_APP_REF;
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+  const html = ref ? git('show', ref + ':site/index.html') : fs.readFileSync(path.join(cwd, 'site/index.html'), 'utf8');
+  for (const [attribute, name] of [['src', 'app.js'], ['href', 'styles.css']]) {
+    const file = 'site/' + name;
+    const blob = ref ? git('rev-parse', ref + ':' + file) : git('hash-object', file);
+    assert.ok(html.includes(`${attribute}="${name}?v=${blob.slice(0, 12)}"`), name + ' needs its current cache key');
+  }
+});
+
 function run(id, random, pick) {
   const value = () => pick([null, 0, Math.floor(random() * 10000) / 10]);
   return {

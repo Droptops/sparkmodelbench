@@ -1,29 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // node scripts/benchmark-early-data.cjs [--verify-only] [results.json]
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
-const { createHash } = require('node:crypto');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { createServer } = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
-const { root, openHarness, benchmarkDatasetRef, historicalHtmlRef, useHistoricalHtml } = require('./frontend-harness.cjs');
+const { site, openHarness, benchmarkDatasetRef, historicalHtmlRef, useHistoricalHtml, historicalFile, sha256: hash,
+  benchmarkRoute, viewport, observeFirstView, pairedTrials } = require('./frontend-harness.cjs');
 
 const args = process.argv.slice(2);
 const onlyVerify = args.includes('--verify-only');
 const output = args.find(arg => arg !== '--verify-only');
-const site = path.resolve(root, 'site');
-const route = '?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0';
-const viewport = { width: 1440, height: 1000 };
+const route = benchmarkRoute.slice(1);
 const samples = 31;
 const warmups = 4;
 
-function historicalFile(revision, file) {
-  return execFileSync('git', ['show', revision + ':site/' + file], { cwd: root });
-}
-
 const readCurrent = file => readFileSync(path.join(site, file), 'utf8').replace(/\r\n/g, '\n');
-const hash = text => createHash('sha256').update(text).digest('hex');
 const round = time => Number(time.toFixed(3));
 const charset = '  <meta charset="UTF-8" />\n';
 const preload = '  <link rel="preload" as="fetch" href="data/leaderboard.json" crossorigin="anonymous" />\n';
@@ -34,6 +26,7 @@ const html = {
   preload: previousHtml.replace(charset, charset + preload),
 };
 const scripts = { original: historicalFile(historicalHtmlRef, 'app.js').toString('utf8'), matched: readCurrent('app.js') };
+const styles = { original: historicalFile(historicalHtmlRef, 'styles.css'), matched: readFileSync(path.join(site, 'styles.css')) };
 assert.notEqual(html.preload, previousHtml);
 assert.notEqual(html.early, previousHtml);
 
@@ -50,8 +43,9 @@ const profiles = {
 };
 const contentTypes = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png' };
 let projectVariant = 'early';
-let oldProjectScript = false;
+let previousDeployment = false;
 const projectScriptRequests = [];
+const projectStyleRequests = [];
 
 function serveDataset(request, response, fixture) {
   const etag = '"fixture-' + fixture.revision + '"';
@@ -72,6 +66,15 @@ function serveDataset(request, response, fixture) {
   response.end(body);
 }
 
+function requestPaths(page, matches) {
+  const paths = [];
+  page.on('request', request => {
+    const pathname = new URL(request.url()).pathname;
+    if (matches(pathname)) paths.push(pathname);
+  });
+  return paths;
+}
+
 const server = createServer((request, response) => {
   const [, prefix, ...segments] = new URL(request.url, 'http://localhost').pathname.split('/');
   const projectPath = prefix === 'sparkmodelbench';
@@ -85,8 +88,11 @@ const server = createServer((request, response) => {
   let content;
   if (relative === 'index.html') content = html[variant];
   else if (relative === 'app.js') {
-    content = variant === 'preload' || (projectPath && oldProjectScript) ? scripts.original : scripts.matched;
+    content = variant === 'preload' || (projectPath && previousDeployment) ? scripts.original : scripts.matched;
     if (projectPath) projectScriptRequests.push(request.url);
+  } else if (projectPath && relative === 'styles.css') {
+    content = previousDeployment ? styles.original : styles.matched;
+    projectStyleRequests.push(request.url);
   }
   else {
     try { content = readFileSync(file); }
@@ -101,25 +107,20 @@ const server = createServer((request, response) => {
   else response.end(content);
 });
 
-function observeFirstView() {
-  const observer = new MutationObserver(() => {
-    const table = document.querySelector('.leaderboard-table');
-    if (table?.tBodies[0]?.rows.length !== 23 || table.getBoundingClientRect().height === 0) return;
-    window.firstTableLayout = performance.now();
-    observer.disconnect();
-  });
-  observer.observe(document, { childList: true, subtree: true });
-}
-
-async function makePage(context, profile) {
-  const page = await context.newPage();
-  const devtools = await context.newCDPSession(page);
-  // CDP URL blocking leaves the HTTP cache enabled for the freshness experiment.
-  await devtools.send('Network.enable');
-  await devtools.send('Network.setBlockedURLs', { urls: ['https://*'] });
-  if (profile) await devtools.send('Network.emulateNetworkConditions', profile);
-  await page.addInitScript(observeFirstView);
-  return page;
+async function withPage(browser, profile, visit) {
+  const context = await browser.newContext({ viewport });
+  try {
+    const page = await context.newPage();
+    const devtools = await context.newCDPSession(page);
+    // CDP URL blocking leaves the HTTP cache enabled for the freshness experiment.
+    await devtools.send('Network.enable');
+    await devtools.send('Network.setBlockedURLs', { urls: ['https://*'] });
+    if (profile) await devtools.send('Network.emulateNetworkConditions', profile);
+    await page.addInitScript(observeFirstView);
+    return await visit(page);
+  } finally {
+    await context.close();
+  }
 }
 
 async function navigate(page, url, variant) {
@@ -147,10 +148,8 @@ async function navigate(page, url, variant) {
 async function checkFreshness(browser, origin) {
   const freshness = {};
   for (const variant of ['late', 'preload', 'early']) {
-    const context = await browser.newContext({ viewport });
     const observations = [];
-    try {
-      const page = await makePage(context, null);
+    await withPage(browser, null, async page => {
       for (const [step, revision] of [0, 1, 1].entries()) {
         fixtures[variant].revision = revision;
         const url = origin + '/' + variant + '/' + route + '&probe=' + step;
@@ -158,10 +157,7 @@ async function checkFreshness(browser, origin) {
         const markerVisible = (await page.locator('.leaderboard-table').innerText()).includes(marker);
         observations.push({ requests, markerVisible, resources });
       }
-    } finally {
-      await context.close();
-      fixtures[variant].revision = 0;
-    }
+    }).finally(() => { fixtures[variant].revision = 0; });
     // Preload is an experimental control. A browser may improve its revalidation behavior.
     if (variant !== 'preload') {
       assert.deepEqual(observations.map(step => step.requests.map(request => request.status)), [[200], [200], [304]]);
@@ -179,15 +175,9 @@ async function checkDelivery(harness, origin) {
     const fixture = fixtures[projectVariant];
     fixture.fault = mode;
     const start = fixture.requests.length;
-    const context = await harness.browser.newContext({ viewport });
-    try {
-      const page = await makePage(context, null);
-      const requests = [];
+    await withPage(harness.browser, null, async page => {
+      const requests = requestPaths(page, path => path.endsWith('/leaderboard.json'));
       const errors = [];
-      page.on('request', request => {
-        const pathname = new URL(request.url()).pathname;
-        if (pathname.endsWith('/leaderboard.json')) requests.push(pathname);
-      });
       page.on('pageerror', error => errors.push(error.message));
       await page.addInitScript(() => {
         window.earlyRejections = [];
@@ -211,20 +201,14 @@ async function checkDelivery(harness, origin) {
       assert.deepEqual(errors, []);
       assert.deepEqual(await page.evaluate(() => window.earlyRejections), []);
       result[mode] = { requests: requests.length, path: requests[0], serverRequests, unhandledRejections: 0, visibleError };
-    } finally {
-      fixture.fault = null;
-      await context.close();
-    }
+    }).finally(() => { fixture.fault = null; });
   }
 
   const historicalHarness = {};
   for (const [label, revision] of [['public', benchmarkDatasetRef], ['prior', 'd31407b'], ['shipping', null]]) {
     const page = await harness.browser.newPage({ viewport });
     try {
-      let dataRequests = 0;
-      page.on('request', request => {
-        if (new URL(request.url()).pathname.endsWith('/data/leaderboard.json')) dataRequests++;
-      });
+      const requests = requestPaths(page, path => path.endsWith('/data/leaderboard.json'));
       await page.route('https://**', route => route.abort());
       if (revision) {
         await useHistoricalHtml(page);
@@ -234,9 +218,9 @@ async function checkDelivery(harness, origin) {
       await page.goto(harness.url + '/' + route);
       await page.waitForSelector('tr[data-id]');
       const early = await page.evaluate(() => Boolean(window.sparkModelBenchData));
-      assert.equal(dataRequests, 1);
+      assert.equal(requests.length, 1);
       assert.equal(early, !revision);
-      historicalHarness[label] = { dataRequests, early };
+      historicalHarness[label] = { dataRequests: requests.length, early };
     } finally {
       await page.close();
     }
@@ -246,43 +230,54 @@ async function checkDelivery(harness, origin) {
 }
 
 async function checkMixedDeployment(browser, origin) {
-  const context = await browser.newContext({ viewport });
-  try {
-    const page = await makePage(context, null);
-    const devtools = await context.newCDPSession(page);
+  return withPage(browser, null, async page => {
+    const devtools = await page.context().newCDPSession(page);
     const parsed = [];
     devtools.on('Debugger.scriptParsed', script => {
       if (script.url.startsWith(origin + '/sparkmodelbench/app.js')) parsed.push(script);
     });
     await devtools.send('Debugger.enable');
     const dataPath = '/sparkmodelbench/data/leaderboard.json';
-    let dataRequests = 0;
-    page.on('request', request => {
-      if (new URL(request.url()).pathname === dataPath) dataRequests++;
-    });
+    const requests = requestPaths(page, path => path === dataPath);
     const result = {};
     for (const phase of ['previous', 'shipping']) {
-      oldProjectScript = phase === 'previous';
-      projectVariant = oldProjectScript ? 'late' : 'early';
+      previousDeployment = phase === 'previous';
+      projectVariant = previousDeployment ? 'late' : 'early';
       const fixture = fixtures[projectVariant];
-      fixture.revision = oldProjectScript ? 0 : 1;
-      const priorData = dataRequests;
+      fixture.revision = previousDeployment ? 0 : 1;
+      const priorData = requests.length;
       const priorTransfers = fixture.requests.length;
       const priorScripts = parsed.length;
+      const priorStyles = projectStyleRequests.length;
       await page.goto(origin + '/sparkmodelbench/' + route + '&deployment=' + phase);
       await page.waitForSelector('tr[data-id]');
       const markerVisible = (await page.locator('.leaderboard-table').innerText()).includes(marker);
-      assert.equal(markerVisible, !oldProjectScript);
-      assert.equal(dataRequests - priorData, 1);
+      assert.equal(markerVisible, !previousDeployment);
+      assert.equal(requests.length - priorData, 1);
       assert.equal(fixture.requests.length - priorTransfers, 1);
       assert.equal(parsed.length - priorScripts, 1);
       const { scriptId, url } = parsed.at(-1);
       const { scriptSource } = await devtools.send('Debugger.getScriptSource', { scriptId });
       const parsedHash = hash(scriptSource.replace(/\r\n/g, '\n'));
-      assert.equal(parsedHash, hash(oldProjectScript ? scripts.original : scripts.matched));
+      assert.equal(parsedHash, hash(previousDeployment ? scripts.original : scripts.matched));
       result[phase] = { script: new URL(url).pathname + new URL(url).search, parsedHash, dataRequests: 1, markerVisible };
 
-      if (oldProjectScript) {
+      const transfers = projectStyleRequests.slice(priorStyles);
+      const style = await page.evaluate(async () => {
+        const sheet = [...document.styleSheets].find(sheet => sheet.href && new URL(sheet.href).pathname.endsWith('/styles.css'));
+        if (!sheet || sheet.disabled || !sheet.cssRules.length) throw Error('Project stylesheet is inactive');
+        const response = await fetch(sheet.href, { cache: 'only-if-cached', mode: 'same-origin' });
+        if (!response.ok) throw Error('Active stylesheet is missing from the HTTP cache');
+        const bytes = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+        const url = new URL(sheet.href);
+        return { url: url.pathname + url.search, cacheControl: response.headers.get('cache-control'),
+          sha256: Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('') };
+      });
+      assert.equal(projectStyleRequests.length, priorStyles + transfers.length, 'Reading the cache made a network request');
+      assert.equal(style.cacheControl, 'public, max-age=600');
+      result[phase].style = { ...style, transfers };
+      if (previousDeployment) {
+        assert.equal(style.url, '/sparkmodelbench/styles.css');
         const transferred = projectScriptRequests.length;
         const cached = await page.evaluate(async () => {
           const response = await fetch('app.js', { cache: 'only-if-cached', mode: 'same-origin' });
@@ -292,15 +287,31 @@ async function checkMixedDeployment(browser, origin) {
         assert.equal(hash(cached.replace(/\r\n/g, '\n')), parsedHash);
         assert.equal(projectScriptRequests.length, transferred);
         result.previous.warmCacheConfirmed = true;
+      } else {
+        await page.locator('[data-toggle-chart]').first().click();
+        const mark = page.locator('.chart-hit').first();
+        await mark.evaluate(mark => mark.addEventListener('mousemove', event => { window.upgradeHoverTrusted = event.isTrusted; }, { once: true }));
+        await mark.hover();
+        const tooltip = await page.locator('#tooltip').evaluate(tip => {
+          const { x, y, right, bottom, width, height } = tip.getBoundingClientRect();
+          const style = getComputedStyle(tip);
+          return { x, y, width, height, viewport: { width: innerWidth, height: innerHeight }, trusted: window.upgradeHoverTrusted === true,
+            visible: !tip.hidden && Boolean(tip.textContent) && width > 0 && height > 0 && style.visibility === 'visible' && Number(style.opacity) > 0,
+            inBounds: x >= 0 && y >= 0 && right <= innerWidth && bottom <= innerHeight };
+        });
+        assert.ok(tooltip.trusted && tooltip.visible && tooltip.inBounds, JSON.stringify({ tooltip, style, transfers }));
+        result.shipping.tooltip = tooltip;
       }
+      assert.equal(style.sha256, hash(previousDeployment ? styles.original : styles.matched));
+      assert.deepEqual(transfers, [style.url]);
     }
     assert.notEqual(result.shipping.script, result.previous.script);
+    assert.notEqual(result.shipping.style.url, result.previous.style.url);
     return result;
-  } finally {
-    oldProjectScript = false;
+  }).finally(() => {
+    previousDeployment = false;
     for (const fixture of Object.values(fixtures)) fixture.revision = 0;
-    await context.close();
-  }
+  });
 }
 
 function percentile(values, fraction) {
@@ -309,26 +320,15 @@ function percentile(values, fraction) {
 }
 
 async function measureProfile(browser, origin, profile) {
-  const trials = [];
-  for (let trial = 0; trial < warmups + samples; trial++) {
-    const order = trial % 2 ? ['late', 'early'] : ['early', 'late'];
-    const observations = {};
-    for (const variant of order) {
-      const context = await browser.newContext({ viewport });
-      try {
-        const page = await makePage(context, profile);
-        await page.bringToFront();
-        const observation = await navigate(page, origin + '/' + variant + '/' + route, variant);
-        assert.deepEqual(observation.requests.map(request => request.status), [200]);
-        assert.equal(observation.resources.length, 1);
-        assert.ok(observation.resources[0].transferBytes >= originalData.length);
-        observations[variant] = observation;
-      } finally {
-        await context.close();
-      }
-    }
-    if (trial >= warmups) trials.push({ order, observations });
-  }
+  const trials = await pairedTrials('early', 'late', warmups, samples, variant =>
+    withPage(browser, profile, async page => {
+      await page.bringToFront();
+      const observation = await navigate(page, origin + '/' + variant + '/' + route, variant);
+      assert.deepEqual(observation.requests.map(request => request.status), [200]);
+      assert.equal(observation.resources.length, 1);
+      assert.ok(observation.resources[0].transferBytes >= originalData.length);
+      return observation;
+    }));
 
   const summary = {};
   for (const variant of ['late', 'early']) {

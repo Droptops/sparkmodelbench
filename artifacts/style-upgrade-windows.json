@@ -1,0 +1,73 @@
+{
+  "command": "node scripts/benchmark-early-data.cjs --verify-only",
+  "browser": "158.0.8127.108",
+  "platform": "win32 10.0.26300",
+  "route": "?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0",
+  "method": "Two successive project-path navigations in one Chromium context per comparison. A localhost HTTP server served the historical unversioned stylesheet fresh for 600 seconds. The test read the active CSSOM URL through an only-if-cached fetch, hashed its raw response bytes and counted server transfers. Playwright hovered the first chart mark and the page recorded the trusted mousemove and tooltip rectangle in CSS pixels.",
+  "warmCache": {
+    "htmlCommit": "be5ac721f48d36739bbe932cb33cd058ef474c56",
+    "cssBlob": "2c9019245877b7ba8dd6fff3239ea26ba8e8de82",
+    "style": {
+      "url": "/sparkmodelbench/styles.css",
+      "cacheControl": "public, max-age=600",
+      "sha256": "a2aafcd23cab9de9bbe8a5b6386bdb2e2724a414dee580b3628f9995e3ee19fd",
+      "networkTransfers": 1,
+      "requestedUrls": [
+        "/sparkmodelbench/styles.css"
+      ]
+    }
+  },
+  "unversionedUpgrade": {
+    "htmlCommit": "99cd889e6ce6e1112852fde4ca71c108b041002c",
+    "cssBlobOfferedByServer": "58c2be8140f8f71fa17631ee27797d87934e5d28",
+    "method": "The probe supplied the authentic index.html from this commit. It checked the app.js and styles.css sources against the same Git revision after LF normalization.",
+    "exitCode": 1,
+    "style": {
+      "url": "/sparkmodelbench/styles.css",
+      "cacheControl": "public, max-age=600",
+      "sha256": "a2aafcd23cab9de9bbe8a5b6386bdb2e2724a414dee580b3628f9995e3ee19fd",
+      "networkTransfers": 0,
+      "requestedUrls": []
+    },
+    "tooltip": {
+      "x": 469,
+      "y": 3787.921875,
+      "width": 290,
+      "height": 114.34375,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "trusted": true,
+      "visible": true,
+      "inBounds": false
+    }
+  },
+  "versionedUpgrade": {
+    "htmlBlob": "9867a9112de27a7fc4cfa64cb1fc41375029730b",
+    "cssBlobOfferedByServer": "58c2be8140f8f71fa17631ee27797d87934e5d28",
+    "exitCode": 0,
+    "style": {
+      "url": "/sparkmodelbench/styles.css?v=58c2be8140f8",
+      "cacheControl": "public, max-age=600",
+      "sha256": "07440bb394e413512fd481dbfe4eebe6cc226810f18d3f1cf6c87103cb206b20",
+      "networkTransfers": 1,
+      "requestedUrls": [
+        "/sparkmodelbench/styles.css?v=58c2be8140f8"
+      ]
+    },
+    "tooltip": {
+      "x": 469,
+      "y": 428,
+      "width": 290,
+      "height": 114.34375,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "trusted": true,
+      "visible": true,
+      "inBounds": true
+    }
+  }
+}

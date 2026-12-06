@@ -45,7 +45,7 @@ async function checkTableLayout(page, url) {
   const reference = await page.context().newPage();
   const css = execFileSync('git', ['show', '385992b:site/styles.css'], { cwd: root });
   await reference.route('https://**', route => route.abort());
-  await reference.route('**/styles.css', route => route.fulfill({ contentType: 'text/css', body: css }));
+  await reference.route(/\/styles\.css(?:\?.*)?$/, route => route.fulfill({ contentType: 'text/css', body: css }));
   const { model_families } = JSON.parse(readFileSync(resolve(root, 'site/data/leaderboard.json')));
   const widths = [360, 390, 768, ...Array.from({ length: 9 }, (_, i) => 960 + 80 * i)];
   let fitted = 0;

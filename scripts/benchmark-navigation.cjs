@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// node scripts/benchmark-navigation.cjs [result.json] [--first-view]
+// node scripts/benchmark-navigation.cjs [result.json] [--first-view|--hover|--navigation] [baseline-ref]
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
-const { createHash } = require('node:crypto');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const os = require('node:os');
-const { root, openHarness, benchmarkDatasetRef, historicalHtmlRef, useHistoricalHtml } = require('./frontend-harness.cjs');
+const { root, openHarness, benchmarkDatasetRef, historicalHtmlRef, benchmarkRoute: route,
+  viewport, historicalFile, sha256LF: digest, comparisonPages, variantOrders,
+  startRoute, observeFirstView, useHistoricalHtml } = require('./frontend-harness.cjs');
 
-const [output, mode] = process.argv.slice(2);
-const original = 'd0a2fcda3cc0ac3bc47c1624867996a485964f63';
-const baseline = 'd31407b9a7fbc2d212e70cc06a74a2ef6c3b4a6c';
-const route = '/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0';
+const [output, mode, baseline = 'd31407b9a7fbc2d212e70cc06a74a2ef6c3b4a6c'] = process.argv.slice(2);
+const original = benchmarkDatasetRef;
 const steps = [
   ['sortEngineAsc', 'click', 'th[data-sort="engine"]'],
   ['sortScore', 'click', 'th[data-sort="composite"]'],
@@ -32,22 +30,9 @@ const steps = [
   ['chartHistory', 'click', '#historyToggle'],
   ['chartCurrent', 'click', '#historyToggle'],
 ];
-const warmups = 4, samples = 31, viewport = { width: 1440, height: 1000 };
-const digest = text => createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
+const warmups = 4, samples = 31;
 
-// Inject before the application script, so Playwright's polling interval stays outside the clock.
-function observeFirstView() {
-  const observer = new MutationObserver(() => {
-    const table = document.querySelector('.leaderboard-table');
-    if (table?.tBodies[0]?.rows.length !== 23 || table.getBoundingClientRect().height === 0) return;
-    window.firstTableLayout = performance.now();
-    observer.disconnect();
-  });
-  observer.observe(document, { childList: true, subtree: true });
-}
-
-async function timeFirstViews(pages, url, orders) {
-  for (const page of Object.values(pages)) await page.addInitScript(observeFirstView);
+async function pageTrials(pages, url, orders, measure) {
   const trials = [];
   for (let i = 0; i < warmups + samples; i++) {
     const order = orders[i % orders.length], times = {};
@@ -56,25 +41,52 @@ async function timeFirstViews(pages, url, orders) {
       await page.bringToFront();
       await page.goto(url);
       await page.waitForSelector('th[data-sort="engine"].desc');
-      await page.waitForFunction(() => Number.isFinite(window.firstTableLayout));
-      const ms = await page.evaluate(() => window.firstTableLayout);
-      assert.ok(Number.isFinite(ms) && ms > 0);
-      times[variant] = Number(ms.toFixed(3));
+      times[variant] = await measure(page);
     }
     if (i >= warmups) trials.push({ order, times });
   }
-  const summary = {};
-  for (const variant of Object.keys(pages)) {
-    const sorted = trials.map(t => t.times[variant]).sort((a, b) => a - b);
-    summary[variant] = { p50: sorted[Math.floor(samples / 2)], p95: sorted[Math.ceil(samples * .95) - 1] };
-  }
-  return { trials, summary };
+  return trials;
+}
+
+function quantiles(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  return { p50: sorted[Math.floor(values.length / 2)], p95: sorted[Math.ceil(values.length * .95) - 1] };
+}
+
+async function firstView(page) {
+  await page.waitForFunction(() => Number.isFinite(window.firstTableLayout));
+  const ms = await page.evaluate(() => window.firstTableLayout);
+  assert.ok(ms > 0);
+  return Number(ms.toFixed(3));
+}
+
+async function hoverPath(page) {
+  await page.locator('[data-toggle-chart]').click();
+  const first = page.locator('.chart-hit').first();
+  await first.scrollIntoViewIfNeeded();
+  return first.evaluate(mark => {
+    const tip = document.getElementById('tooltip');
+    mark.dispatchEvent(new MouseEvent('mouseleave'));
+    mark.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+    const box = mark.getBoundingClientRect();
+    const observer = new MutationObserver(() => {});
+    observer.observe(tip, { childList: true });
+    const start = performance.now();
+    for (let i = 0; i < 128; i++) {
+      const fraction = (i % 32 + .5) / 32;
+      mark.dispatchEvent(new MouseEvent('mousemove', { bubbles: true,
+        clientX: box.left + fraction * box.width, clientY: box.top + box.height / 2 }));
+      if (!tip.getBoundingClientRect().width) throw Error('Tooltip did not render');
+    }
+    const ms = Number((performance.now() - start).toFixed(3));
+    const writes = observer.takeRecords().length;
+    observer.disconnect();
+    return { ms, writes };
+  });
 }
 
 async function trial(page, url, verify) {
-  await page.bringToFront();
-  await page.goto(url);
-  await page.waitForSelector('tr[data-id]');
+  await startRoute(page, url);
   return page.evaluate(({ steps, verify }) => {
     const all = selector => Array.from(document.querySelectorAll(selector));
     if (all('tr[data-id]').length !== 23) throw Error('Unexpected starting row count');
@@ -154,32 +166,46 @@ async function checkCache(page, url) {
 }
 
 (async () => {
-  const historic = ref => execFileSync('git', ['show', ref + ':site/app.js'], { cwd: root, encoding: 'utf8' });
-  const sources = { original: historic(original), baseline: historic(baseline), current: readFileSync(resolve(root, 'site/app.js'), 'utf8') };
-  const variants = Object.keys(sources), pages = {}, cold = {}, trials = [];
-  const orders = variants.flatMap((first, i) => {
-    const rest = variants.filter((_, j) => j !== i);
-    return [[first, ...rest], [first, ...rest.reverse()]];
-  });
+  const historic = (ref, name) => historicalFile(ref, name).toString('utf8');
+  const sources = { original: historic(original, 'app.js'), baseline: historic(baseline, 'app.js'), current: readFileSync(resolve(root, 'site/app.js'), 'utf8') };
+  const variants = Object.keys(sources), cold = {}, trials = [];
+  const orders = variantOrders(variants);
   const originalMarkupDifferences = [];
-  const h = await openHarness({ datasetRef: benchmarkDatasetRef });
+  const h = await openHarness({ datasetRef: benchmarkDatasetRef, htmlRefs: mode === '--first-view' ? [original, baseline] : [] });
   try {
-    for (const [v, js] of Object.entries(sources)) {
-      const page = await h.browser.newPage({ viewport });
-      if (v !== 'current') await useHistoricalHtml(page);
-      await page.route('https://**', r => r.abort());
-      await page.route(/\/app\.js(?:\?.*)?$/, r => r.fulfill({ contentType: 'text/javascript', body: js }));
-      pages[v] = page;
-    }
+    const pages = await comparisonPages(h.browser, sources);
     const environment = { browser: h.browser.version(), platform: os.platform() + ' ' + os.release(), cpu: os.cpus()[0].model.trim(),
       dataset: h.dataset, viewport, route, original, baseline, warmups, samples, sourceHashesLF: Object.fromEntries(variants.map(v => [v, digest(sources[v])])),
       historicalHtmlRef, htmlHashesLF: {
-        historic: digest(execFileSync('git', ['show', historicalHtmlRef + ':site/index.html'], { cwd: root, encoding: 'utf8' })),
+        historic: digest(historic(historicalHtmlRef, 'index.html')),
         current: digest(readFileSync(resolve(root, 'site/index.html'), 'utf8')),
       }, sharedAssetsLF: { 'site/styles.css': digest(readFileSync(resolve(root, 'site/styles.css'), 'utf8')) } };
-    if (mode === '--first-view') {
-      const result = { ...environment, method: 'Milliseconds from navigation time origin to first nonzero table layout with all 23 rows. Fresh document on loopback, warm Chromium process, historical HTML for historical JS, current HTML for current JS, shared CSS and external HTTPS blocked. Includes the local data fetch and initial rendering. Excludes browser launch and physical presentation.',
-        ...await timeFirstViews(pages, h.url + route, orders) };
+    if (mode === '--first-view' || mode === '--hover') {
+      const hover = mode === '--hover';
+      if (hover) {
+        environment.cssHashesLF = { current: environment.sharedAssetsLF['site/styles.css'] };
+        delete environment.sharedAssetsLF;
+        for (const [variant, ref] of Object.entries({ original, baseline })) {
+          const css = historic(ref, 'styles.css');
+          environment.cssHashesLF[variant] = digest(css);
+          await pages[variant].route(/\/styles\.css(?:\?.*)?$/, route => route.fulfill({ contentType: 'text/css', body: css }));
+        }
+      } else {
+        delete environment.historicalHtmlRef;
+        delete environment.htmlHashesLF.historic;
+        for (const [variant, ref] of Object.entries({ original, baseline })) {
+          const html = historic(ref, 'index.html');
+          environment.htmlHashesLF[variant] = digest(html);
+          await useHistoricalHtml(pages[variant], ref);
+        }
+        for (const page of Object.values(pages)) await page.addInitScript(observeFirstView);
+      }
+      const trials = await pageTrials(pages, h.url + route, orders, hover ? hoverPath : firstView);
+      const summary = Object.fromEntries(variants.map(v => [v, quantiles(trials.map(t => hover ? t.times[v].ms : t.times[v]))]));
+      const method = hover
+        ? 'Milliseconds for 128 synthetic mouse moves across one composite chart mark, forcing tooltip geometry after every move. Each variant uses its own JavaScript and CSS. The child-list observer counts tooltip content writes. Excludes next paint.'
+        : 'Milliseconds from navigation time origin to first nonzero table layout with all 23 rows. Each variant uses its own HTML and JS, shared CSS and the frozen data. Warm Chromium on loopback, external HTTPS blocked. Includes the data fetch and initial rendering, through forced layout.';
+      const result = { ...environment, method, trials, summary };
       if (output) writeFileSync(output, JSON.stringify(result, null, 2) + '\n');
       console.log(JSON.stringify(result.summary));
       return;
