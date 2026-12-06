@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Prove explicitly scoped exact-real/integer scoring contracts using Z3.
+"""Prove scoped scoring contracts over exact numbers and IEEE-754 binary64.
 
-This models formulas, not the Python interpreter, JSON parser, network, floats,
-or the complete application. Every proof is negated and must be UNSAT.
+Each proof checks the negation of its contract under explicit assumptions.
 """
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from leaderboard import build
-from z3 import And, If, Ints, Or, Real, RealVal, Reals, Solver, unsat
+from z3 import And, Float64, FPs, If, Ints, Real, RealVal, Reals, RNE, Solver, set_default_rounding_mode, unsat
 
 
 def q(value):
@@ -45,8 +44,14 @@ def main():
     assert build.REPLAY_INSTANT_TTFT_S == .25
 
     quality_rate, gate_rate = Reals("quality_rate gate_rate")
-    quality = 20 * quality_rate + 5 * gate_rate
+    quality = build._quality_points(quality_rate, gate_rate)
     prove("quality in [0,25] given valid pass rates", [interval(quality_rate), interval(gate_rate)], interval(quality, 0, 25))
+
+    set_default_rounding_mode(RNE())
+    quality64, gate64 = FPs("quality_binary64 gate_binary64", Float64())
+    points64 = build._quality_points(quality64, gate64)
+    prove("binary64 production quality formula stays in [0,25]",
+          [interval(quality64), interval(gate64)], interval(points64, 0, 25))
 
     recall, coverage = Reals("recall coverage")
     needles = 12 * recall * (q(.85) + q(.15) * coverage)
@@ -88,7 +93,7 @@ def main():
     weight = Real("token_weight")
     pooled = weight * n1 + (1 - weight) * n2
     prove("pooled NLL lies between chunk means", [interval(weight), interval(n1, lo, hi), interval(n2, lo, hi)], interval(pooled, lo, hi))
-    print("12 contracts proved; exact arithmetic only, with stated preconditions.")
+    print("13 contracts proved (12 exact arithmetic, 1 binary64).")
 
 
 if __name__ == "__main__":

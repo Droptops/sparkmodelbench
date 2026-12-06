@@ -10,6 +10,7 @@ import json
 import math
 from pathlib import Path
 import random
+import shutil
 import subprocess
 import sys
 import re
@@ -24,6 +25,7 @@ import fidelity
 import field_guide
 from leaderboard import build as lb
 import needles
+from verification.counterexamples import build_family_fixture
 
 settings.register_profile("regression", max_examples=60, deadline=None, derandomize=True)
 settings.load_profile("regression")
@@ -80,6 +82,14 @@ class NeedlesProperties(unittest.TestCase):
 
 
 class FidelityProperties(unittest.TestCase):
+    def test_readme_short_chunk_counts_match_frozen_corpus(self):
+        count = len(json.loads((ROOT / 'fidelity_corpus.json').read_bytes())['short'])
+        readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+        numbers = re.findall(r'\b(\d+)(?:-chunks?\s+short\b|\s+short(?:\s+[\w/-]+){0,2}\s+chunks?\b)',
+                             readme, re.IGNORECASE)
+        self.assertTrue(numbers, 'No short-corpus count found in README')
+        self.assertEqual([int(number) for number in numbers], [count] * len(numbers))
+
     @given(st.lists(st.one_of(st.none(), LOGPROB), min_size=1, max_size=100))
     def test_three_endpoint_formats_extract_identical_tokens(self, values):
         echo = {'choices': [{'logprobs': {'token_logprobs': values}}]}
@@ -153,6 +163,18 @@ class FidelityProperties(unittest.TestCase):
 
 
 class C4Properties(unittest.TestCase):
+    @given(epoch=st.integers(0, 2**32), scheduled=st.integers(1, 128),
+           early_ticks=st.lists(st.integers(0, 127), min_size=2, max_size=8),
+           late_ticks=st.integers(0, 16))
+    def test_staggered_start_waits_through_early_wakes(self, epoch, scheduled, early_ticks, late_ticks):
+        early = [scheduled * tick / 128 for tick in sorted(early_ticks)]
+        actual = scheduled + late_ticks / 128
+        readings = [epoch + elapsed for elapsed in [*early, actual]]
+        with patch.object(field_guide.time, 'monotonic', side_effect=readings), \
+             patch.object(field_guide.time, 'sleep') as sleep:
+            self.assertEqual(field_guide._wait_for_start(epoch, scheduled), actual)
+        self.assertEqual([args[0] for args, _ in sleep.call_args_list], [scheduled - t for t in early])
+
     @given(done=st.booleans(), visible=st.booleans(), prompts=st.integers(0, 2),
            finish=st.sampled_from(['stop', 'length', None, 'error']), tokens=st.integers(399, 401))
     @settings(max_examples=40)
@@ -213,6 +235,27 @@ class ScoringProperties(unittest.TestCase):
         anchor = lb.compute_family_anchors(runs)
         self.assertEqual(anchor['best_decode_gm'], round(max(speeds), 2))
         self.assertEqual(anchor['best_cold_by_depth']['8192'], round(max(speeds), 1))
+
+    @given(st.lists(st.tuples(st.integers(1, 100), st.integers(1, 10)), min_size=2, max_size=5),
+           st.integers(101, 10000), st.integers(11, 100))
+    def test_disjoint_family_and_display_preserve_published_runs(self, measurements, speed_b, nll_b):
+        family_a = [(f'a-{i}', 'A', 'Display A', speed, nll)
+                    for i, (speed, nll) in enumerate(measurements)]
+        before = build_family_fixture(lb, family_a)
+        after = build_family_fixture(lb, [*family_a, ('b', 'B', 'Display B', speed_b, nll_b)])
+        self.assertEqual(set(before['model_families']), {'A'})
+        self.assertEqual(set(after['model_families']), {'A', 'B'})
+        self.assertEqual(before['run_count'], len(family_a))
+        self.assertEqual(after['run_count'], len(family_a) + 1)
+        # The single current package sets its family's decode anchor and earns full credit.
+        winner, = [row for row in before['runs'] if row['is_current_best']]
+        self.assertEqual(before['family_anchors']['A']['best_decode_gm'],
+                         winner['metrics']['decode']['code']['tokens_s'])
+        self.assertEqual(winner['composite']['pillars']['decode'], lb.SCORING_WEIGHTS['decode'])
+        self.assertEqual(before['family_anchors']['A'], after['family_anchors']['A'])
+        self.assertEqual(before['fidelity_anchors']['Display A'], after['fidelity_anchors']['Display A'])
+        # Full published rows include scores, winner and archive links, and their relative order.
+        self.assertEqual(before['runs'], [row for row in after['runs'] if row['model_family'] == 'A'])
 
     @given(st.floats(1, 100, allow_nan=False, allow_infinity=False),
            st.floats(1, 5, allow_nan=False, allow_infinity=False))
@@ -300,6 +343,38 @@ class SubmissionProperties(unittest.TestCase):
             (path / 'entry.json').write_text(json.dumps(entry))
             (path / 'result.json').write_text(json.dumps(result))
             return lb.load_and_validate_run(path)
+
+    @given(st.text(st.characters(min_codepoint=128, exclude_categories=('Cs',)), min_size=1, max_size=12))
+    @settings(max_examples=20)
+    def test_cli_preserves_utf8_metadata_and_writes_canonical_lf_bytes(self, suffix):
+        label = 'Spark ' + suffix
+        entry = dict(id='fixture', date='2026-12-06', model_family='family', model_display=label,
+                     engine_display='engine', engine_vendor='vendor', hardware_short=label,
+                     hardware_group=label, precision_short='BF16', fidelity='lossless', provenance='community')
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = root / 'leaderboard/build.py'
+            run = script.parent / 'runs/fixture'
+            run.mkdir(parents=True)
+            shutil.copyfile(lb.__file__, script)
+            (run / 'entry.json').write_bytes(json.dumps(entry, ensure_ascii=False).encode('utf-8'))
+            (run / 'result.json').write_bytes(b'{"appliance":{},"lanes":{}}')
+            (root / 'protocol.json').write_bytes(b'{"version":2}')
+            out = root / 'site/data/leaderboard.json'
+            out.parent.mkdir(parents=True)
+            out.write_bytes(b'previous')
+            command = [sys.executable, '-X', 'utf8=0', str(script)]
+            for args in (['--check'], []):
+                result = subprocess.run(command + args, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                if args:
+                    self.assertEqual(out.read_bytes(), b'previous')
+            raw = out.read_bytes()
+        payload = json.loads(raw.decode('utf-8'))
+        self.assertEqual(payload['hardware_groups'], [label])
+        self.assertEqual(payload['runs'][0]['model_display'], label)
+        self.assertEqual(payload['runs'][0]['hardware_short'], label)
+        self.assertEqual(raw, (json.dumps(payload, indent=2, allow_nan=False) + '\n').encode('utf-8'))
 
     @given(st.sampled_from(lb.REQUIRED_ENTRY_FIELDS), st.sampled_from([None, '', False]))
     def test_required_fields_cannot_be_empty(self, field, value):

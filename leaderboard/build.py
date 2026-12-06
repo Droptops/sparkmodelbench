@@ -144,6 +144,10 @@ def compute_family_anchors(family_runs):
     }
 
 
+def _quality_points(quality_rate, gate_rate):
+    return 20.0 * quality_rate + 5.0 * gate_rate
+
+
 def compute_composite(metrics, fidelity_anchor=None, family_anchor=None):
     """Compute transparent 0-100 SparkIndex composite score with 6 pillars.
 
@@ -174,7 +178,7 @@ def compute_composite(metrics, fidelity_anchor=None, family_anchor=None):
     q = metrics["quality"]
     q_rate = (q["passed"] / q["total"]) if q["total"] else 0.0
     g_rate = (metrics["gates_passed"] / metrics["gates_total"]) if metrics["gates_total"] else 0.0
-    p_quality = 20.0 * q_rate + 5.0 * g_rate
+    p_quality = _quality_points(q_rate, g_rate)
 
     # 2. Long-Context Recall & Distribution Fidelity (20)
     needles = metrics.get("needles")
@@ -189,23 +193,16 @@ def compute_composite(metrics, fidelity_anchor=None, family_anchor=None):
     fid = metrics.get("fidelity") or {}
     anchor = fidelity_anchor or {}
     if fid.get("supported"):
-        p_fid_short = _nll_bucket_score(
-            fid.get("short_nll"),
-            anchor.get("short_nll"),
-            non_finite=fid.get("short_non_finite", 0),
-            scored_tokens=fid.get("short_tokens", 0),
-            max_pts=4.0,
-        )
-        p_fid_long = _nll_bucket_score(
-            fid.get("long_32k_nll"),
-            anchor.get("long_32k_nll"),
-            non_finite=fid.get("long_32k_non_finite", 0),
-            scored_tokens=fid.get("long_32k_tokens", 0),
-            max_pts=4.0,
+        p_fid_short, p_fid_long = (
+            _nll_bucket_score(
+                fid.get(f"{name}_nll"), anchor.get(f"{name}_nll"),
+                non_finite=fid.get(f"{name}_non_finite", 0),
+                scored_tokens=fid.get(f"{name}_tokens", 0),
+            )
+            for name in ("short", "long_32k")
         )
     else:
-        p_fid_short = 4.0 * FIDELITY_UNVERIFIED_CREDIT
-        p_fid_long = 4.0 * FIDELITY_UNVERIFIED_CREDIT
+        p_fid_short = p_fid_long = 4.0 * FIDELITY_UNVERIFIED_CREDIT
     p_fidelity = p_needles + p_fid_short + p_fid_long
 
     # 3. Real-World Staggered C4 (20)
@@ -360,8 +357,8 @@ def _load_run(run_dir: Path):
     if not result_path.is_file():
         return None, [f"{run_dir.name}: missing result.json"]
 
-    entry = json.loads(entry_path.read_text())
-    result = json.loads(result_path.read_text())
+    entry = json.loads(entry_path.read_text(encoding="utf-8"))
+    result = json.loads(result_path.read_text(encoding="utf-8"))
 
     for field in REQUIRED_ENTRY_FIELDS:
         if not isinstance(entry.get(field), str) or not entry[field].strip():
@@ -392,7 +389,7 @@ def _load_run(run_dir: Path):
 
     lanes = dict(result["lanes"])
     if "concurrency" not in lanes and conc_path.is_file():
-        conc_data = json.loads(conc_path.read_text())
+        conc_data = json.loads(conc_path.read_text(encoding="utf-8"))
         if "lanes" in conc_data and "concurrency" in conc_data["lanes"]:
             lanes["concurrency"] = conc_data["lanes"]["concurrency"]
         elif isinstance(conc_data, dict) and isinstance(conc_data.get("1"), dict) and "aggregate_tokens_s" in conc_data["1"]:
@@ -808,7 +805,7 @@ def _build(check_only=False):
     active_count = sum(1 for r in runs if r["is_current_best"])
     payload = {
         "schema_version": 6,
-        "protocol_version": json.loads((ROOT / "protocol.json").read_text())["version"],
+        "protocol_version": json.loads((ROOT / "protocol.json").read_text(encoding="utf-8"))["version"],
         "scoring_weights": SCORING_WEIGHTS,
         "fidelity_anchors": fidelity_anchors,
         "family_anchors": family_anchors,
@@ -825,7 +822,7 @@ def _build(check_only=False):
     serialized = json.dumps(payload, indent=2, allow_nan=False) + "\n"
     if not check_only:
         OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-        OUT_PATH.write_text(serialized)
+        OUT_PATH.write_bytes(serialized.encode("utf-8"))
         print(f"Wrote {len(runs)} runs to {OUT_PATH.relative_to(ROOT)}")
     else:
         print(f"Validated {len(runs)} runs cleanly.")

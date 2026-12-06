@@ -41,14 +41,24 @@ the pinned submodules. Generated tests are empirical evidence, not formal proofs
 | `a6eaf61` / merge `144d125`: allow `ErrMissingAccount` alongside `ErrInvalid` for empty account names | Compile unchanged pinned Go evaluator/API with a reference-derived candidate; generate error identity, wrapping depth and illegal state mutation; accept only permitted errors with unchanged ledger state | `PinnedLedgerGraderProperties.test_actual_grader_accepts_both_error_identities_only_without_mutation`; pin `452be9d`, actual Go execution, no Docker/GPU |
 | `82d04aa`: needles context check omitted output reserve | Generate depths, reserve sizes and context limits immediately above/below the boundary; no request if depth + reserve exceeds limit | `NeedlesProperties.test_output_reserve_is_included_at_context_boundary` |
 | `8d1730b`: echo logprobs unsupported by some engines | First supported mode wins; later chunks reuse it without repeated failed attempts | `FidelityProperties.test_fallback_selects_first_supported_mode_and_reuses_it` |
+| `6a1c9a7`: short chunks exceeded 1,024 prompt-logprob tokens | Every frozen short prompt fits 1,024 tokens under the pinned Qwen3-4B-Instruct-2507 tokenizer | The offline token-cap check below measures both corpus revisions. |
+| `9dc93e7`: stale README chunk count | Every short-corpus count in the README and every displayed short-bucket count for this corpus matches its actual cardinality | `FidelityProperties.test_readme_short_chunk_counts_match_frozen_corpus` caught [12, 46] in the parent revision and passed [46, 46] at the fix. The browser check reads the visible drawer text for all 35 supported receipts whose SHA-256 prefix matches the frozen corpus. |
 | `3347a31`: SGLang OpenAI API omits prompt logprobs | Echo, prompt-logprobs and native SGLang representations yield identical token sequences and NLL; generated output never enters prompt NLL | Three format/scoring properties in `FidelityProperties`; fallback property includes all three modes |
 | `0272c09`: SGLang 32K allocation threatens local unified memory | Guard exactly local SGLang endpoints below memory threshold; do not infer remote host memory from client memory | `FidelityProperties.test_memory_guard_only_applies_to_local_sglang_under_threshold`; tests policy, not an actual 32 GiB allocation |
 | `977a325`: fidelity distinguishes both positive and negative NLL drift | Absolute-drift penalty is symmetric and cannot improve with increasing drift | `ScoringProperties.test_fidelity_penalizes_absolute_drift_symmetrically` |
-| `385992b`: relative family normalization and always-thinking fairness | Family anchors unaffected by input order; always-thinking completed token streams cannot gain C4 score by becoming slower | Two family properties in `ScoringProperties`; prefill depth-dropping counterexample remains documented in `invariants.md` |
+| `385992b`: relative family normalization and always-thinking fairness | A package that sets the family's decode anchor earns full decode credit. Adding a faster family with a different display name preserves the original family's published anchors and rows. Slower always-thinking token streams cannot gain C4 points. | `ScoringProperties.test_disjoint_family_and_display_preserve_published_runs` builds generated receipts with two to five versions of one package and checks both anchor maps, scores, order and history links. The same class tests input reversal and always-thinking fairness. |
 | `2052cc9`: archived packages disappear or distort presentation | Every generated run survives packaging; exactly one winner; equal-score ties use newest date; archived links target the winner | `ScoringProperties.test_packaging_preserves_every_run_and_selects_newest_equal_score`; does not assert winner stability after a second normalization pass |
 | `59de0fd`: four community runs lost during integration | Compilation preserves its entire input set | Same generated packaging property; deletion from the source repository itself requires review/history checks |
 | `d0a2fcd`: published leaderboard omitted newly merged results | Rebuild output matches source inputs | Root validation compares a fresh build against the checked-in artifact; generated packaging test covers arbitrary input cardinality |
 | New validation fixes in this branch | Reject missing required fields, nonfinite/negative measurements, impossible counts and invalid overrides | Four generated submission rejection properties |
+
+The family-normalization property caught two isolated mutations on a fixture with
+two 1 tok/s versions in family A and a 101 tok/s run in family B. Restoring the
+decode formula from the parent of `385992b` gave the current A run 0.1 of its
+12 decode points. Pooling the serving anchors across families changed A's
+published decode anchor from 1 to 101 tok/s. The unmodified builder passed all
+60 generated examples. A shared display name has different semantics, documented
+in [the invariant audit](invariants.md).
 
 Frontend coverage is in `tests/frontend-properties.test.cjs` (`npm test`) and
 `tests/frontend-browser.cjs` (`npm run test:browser`). It includes generated URL
@@ -61,17 +71,27 @@ Additional generated contracts cover seeded two-hop uniqueness, nonnested thinki
 exclusion, rejection of ambiguous prompt-token probability slots, token-weighted NLL
 aggregation, and bounded/monotone quality and recall scores over valid count domains.
 
+### Offline token-cap check
+
+With Python `tokenizers==0.22.2` and a local copy of `Qwen/Qwen3-4B-Instruct-2507`'s
+`tokenizer.json` from revision `cdbee75f17c01a7cc42f958dc650907174af0554`, run
+`python verification/check_corpus_token_cap.py /path/to/tokenizer.json`. The check
+verifies the tokenizer SHA-256, disables padding and truncation, and encodes each
+short prompt with special tokens enabled. At the parent of `6a1c9a7`, all 12
+short prompts exceeded the cap at 1,612–2,754 tokens. After resegmentation the
+46 prompts were 372–807 tokens. The 807-token prompt exceeds the historical
+commit title's 800-token figure and fits the 1,024-token endpoint limit. Other
+tokenizers and server-side prompt wrapping require their own measurements.
+
 ## Fixes requiring separate evidence
 
 These are deliberately not reported as fully converted into semantic property tests.
 The newly executable runner and Go-grader contracts above close the earlier local
-coverage gaps, but still do not prove actual model completion, tokenizer-specific
-prompt lengths, GPU memory survival, or the entire Docker execution environment:
+coverage gaps, but still do not prove actual model completion, prompt lengths
+for every tokenizer, GPU memory survival, or the entire Docker execution environment:
 
 | Change | Remaining verification requirement |
 |---|---|
-| `6a1c9a7`: resegment short corpus for 1024-token prompt-logprobs caps | All 46 frozen short chunks are 2200 characters; this does not prove a token bound for every model tokenizer. No tokenizer files are pinned locally |
-| `9dc93e7`: stale README chunk count | README says 46 and the corpus contains 46. A textual correction has no broader execution property |
 | `171211a`, `18b2bc5`, `0e679b4`: corrected quantization/checkpoint labels or replacement measurements | Receipt provenance and hardware/checkpoint evidence are required; generated numerical inputs cannot verify the factual labels |
 | `a90736b`: Atlas quality outcome clarification | Raw versus annotated task outcomes need factual review of the submitted receipts |
 | `385992b`: table-width layout correction | Frontend browser test asserts mobile table scrolling; exhaustive device/layout coverage remains unproven |

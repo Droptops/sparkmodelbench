@@ -7,12 +7,16 @@ witnesses. --working-tree instead reports current behavior without requiring a
 bug to remain present. A shallow checkout must include baseline d0a2fcd.
 """
 import argparse
+from contextlib import redirect_stdout
 import copy
+import io
 import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import types
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = "d0a2fcd"
@@ -32,6 +36,45 @@ def metrics(passed=0, total=12, decode=None, concurrency=None):
                 gates_total=15, needles=None, fidelity=None, c4=None, prefill={},
                 decode={"code": {"tokens_s": decode}} if decode else {},
                 concurrency={"8": {"aggregate_tokens_s": concurrency}} if concurrency else {})
+
+
+def build_family_fixture(builder, samples):
+    """Compile synthetic (run ID, family, display, decode speed, short NLL) receipts."""
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        runs = root / "runs"
+        output = root / "leaderboard.json"
+        (root / "protocol.json").write_text('{"version":2}')
+        for run_id, family, display, speed, nll in samples:
+            entry = dict(id=run_id, date="2026-12-06", model_family=family, model_display=display,
+                         package="pkg", engine_display="engine", engine_vendor="vendor",
+                         hardware_short="Spark", hardware_group="Spark", precision_short="BF16",
+                         fidelity="lossless", provenance="community")
+            lanes = {"fidelity": {"supported": True, "short": {"mean_nll": nll, "scored_tokens": 50}}}
+            if speed is not None:
+                lanes["decode"] = {"code": {"tokens_s": speed}}
+            directory = runs / run_id
+            directory.mkdir(parents=True)
+            (directory / "entry.json").write_text(json.dumps(entry))
+            (directory / "result.json").write_text(json.dumps({"appliance": {}, "lanes": lanes}))
+        with patch.multiple(builder, ROOT=root, RUNS_DIR=runs, OUT_PATH=output), redirect_stdout(io.StringIO()):
+            if builder.build() != 0:
+                raise ValueError("Builder rejected synthetic family receipts")
+        return json.loads(output.read_text())
+
+
+def shared_display_witness(builder):
+    first = ("run-a", "A", "shared", None, 1.0)
+    second = ("run-b", "B", "shared", None, 2.0)
+    def observe(samples):
+        snapshot = build_family_fixture(builder, samples)
+        row = next(row for row in snapshot["runs"] if row["id"] == "run-a")
+        return dict(short_nll_anchor=snapshot["fidelity_anchors"]["shared"]["short_nll"],
+                    sparkindex=row["composite"]["total"]), snapshot["family_anchors"]["A"]
+
+    before, serving_before = observe([first])
+    after, serving_after = observe([first, second])
+    return dict(before=before, after=after, serving_anchor_unchanged=serving_before == serving_after)
 
 
 def main():
@@ -74,6 +117,7 @@ def main():
     thinking["metrics"]["c4"] = dict(median_wall_s=1, max_gap_s=None, token_completion_rate=1)
     inferred_thinking = b.compute_family_anchors([thinking])["c4_always_thinking"]
 
+    shared_display = shared_display_witness(b)
     report = dict(
         source="working-tree" if args.working_tree else BASELINE,
         unchecked_pass_counts=dict(total=bad_counts, violates_0_100=not 0 <= bad_counts <= 100),
@@ -82,12 +126,16 @@ def main():
         missing_depth_improves_prefill=dict(all_four=full_score, fastest_three=partial_score),
         nested_hidden_answer=dict(content=nested, passed=nested_passed, got=got),
         single_visible_event=dict(max_visible_gap=None, inferred_always_thinking=inferred_thinking),
+        shared_display_across_families=shared_display,
     )
     if not args.working_tree:
         assert bad_counts > 100 and nan_credit == 4
         assert winners == [0, 2] and reversed_winners == [0]
         assert partial_score > full_score
         assert nested_passed and inferred_thinking
+        assert shared_display == dict(
+            before=dict(short_nll_anchor=1.0, sparkindex=5.8),
+            after=dict(short_nll_anchor=1.5, sparkindex=1.8), serving_anchor_unchanged=True)
     print(json.dumps(report, indent=2, allow_nan=False))
 
 

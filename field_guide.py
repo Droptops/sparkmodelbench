@@ -11,6 +11,13 @@ TOPICS = ("distributed systems engineering", "surprising facts about the solar s
           "deep-ocean science and exploration", "practical robotics and embodied AI")
 
 
+def _wait_for_start(epoch, scheduled):
+    # Compare in the same elapsed-time units used in the published receipt.
+    while (elapsed := time.monotonic() - epoch) < scheduled:
+        time.sleep(scheduled - elapsed)
+    return elapsed
+
+
 def capture(base, model, key, salt, settings, portable):
     epoch = []
     barrier = threading.Barrier(len(TOPICS), action=lambda: epoch.append(time.monotonic()))
@@ -36,8 +43,7 @@ def capture(base, model, key, salt, settings, portable):
         barrier.wait()
         zero = epoch[0]
         target = index * settings["interval_s"]
-        time.sleep(max(0, zero + target - time.monotonic()))
-        start = time.monotonic() - zero
+        start = _wait_for_start(zero, target)
         row = dict(stream=index, scheduled_s=target, start_s=start, events=[], usage={},
                    done=False, prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest())
         try:
