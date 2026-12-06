@@ -32,6 +32,7 @@ the pinned submodules. Generated tests are empirical evidence, not formal proofs
 
 | Historical change | Regression contract | Evidence / boundary |
 |---|---|---|
+| `385992b` table width | On identical rows, horizontal travel stays within one CSS pixel of the corrected stylesheet. Overflowing tables allow scrolling and expose the entire final column. | `checkTableLayout` in `tests/frontend-browser.cjs` compares every model route at 12 viewport widths from 360 to 1600 CSS pixels. |
 | `2f7eb7c`: incomplete C4 streams incorrectly considered complete | Vary DONE marker, visible output, prompt usage, finish reason, and output-token count independently; retain all four distinct receipts | `C4Properties.test_incomplete_streams_keep_receipts_and_cannot_be_complete`; actual scheduling checked only for nonnegative delay |
 | `2f7eb7c`: repeated lane names and portable comparisons | Duplicate lane names fail before output/network; arbitrary portable prefill depths retain the chat-only skip label | Both `RunnerProperties` properties; existing protocol integration test preserves partial streams across lanes |
 | `a859954`, `9a1004e`: report cache evidence and correct portable reporting | Empty/missing/nonzero cache observations cannot become verified cold-cache evidence | `SubmissionProperties.test_cold_cache_verification_requires_observed_zeroes`; original card example remains in `test_protocol.py` |
@@ -67,8 +68,15 @@ Frontend coverage is in `tests/frontend-properties.test.cjs` (`npm test`) and
 `tests/frontend-browser.cjs` (`npm run test:browser`). It includes generated URL
 roundtrips, filter partitions, package-history isolation, six baseline route DOM
 comparisons, drawer/back behavior, and mobile table scrolling. These cover the
-URL/history surfaces introduced in `a3e0b42` and `2052cc9`, and exercise the layout
-concern in `385992b`. They do not establish layout correctness on every device.
+URL/history surfaces introduced in `a3e0b42` and `2052cc9`.
+
+The original page at `9dc93e7` needed 47 pixels of horizontal scrolling for
+Ling-3.2-air and 9 for Qwen3.8-27B at a 1199-pixel viewport. Both tables fit
+at `385992b`. With the same ERNIE rows and a 360-pixel viewport, the parent
+stylesheet needed 917 pixels of scrolling and the corrected stylesheet needed
+739. The generated property failed on the parent stylesheet and passed on all
+84 model/width combinations in Chrome 158 on Windows with external fonts
+blocked.
 
 Additional generated contracts cover seeded two-hop uniqueness, nonnested thinking
 exclusion, rejection of ambiguous prompt-token probability slots, token-weighted NLL
@@ -131,16 +139,10 @@ finished. The other three passing artifacts came from `python-expiry`,
 `go-worker-pool` and `go-transfer-ledger`. The revised annotation agrees with
 the recorded flags. Independent re-grading would require the task artifacts and grader.
 
-## Fixes requiring separate evidence
+## Limits of verification
 
-These are deliberately not reported as fully converted into semantic property tests.
-The newly executable runner and Go-grader contracts above close the earlier local
-coverage gaps, but still do not prove actual model completion, prompt lengths
-for every tokenizer, GPU memory survival, or the entire Docker execution environment:
-
-| Change | Remaining verification requirement |
-|---|---|
-| `385992b`: table-width layout correction | Frontend browser test asserts mobile table scrolling; exhaustive device/layout coverage remains unproven |
+Actual model completion, prompt lengths for every tokenizer, GPU memory
+survival, and the full Docker execution environment require separate checks.
 
 `a3e0b42` (URL deep links), `918e86b` (TP/memory grouping), `fa1108d`
 (initial scoring/UI), `b7d3fb7` (new benchmark lanes), and `ebc29c4` (optional

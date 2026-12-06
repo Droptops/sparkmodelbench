@@ -1,4 +1,11 @@
 {
+  "dataset": {
+    "commit": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+    "path": "site/data/leaderboard.json",
+    "sha256": "33a1d41c8216a205b349e7eca11dd9d63e8ea9ba27510f93f0167b6e97da6d2c",
+    "runs": 51,
+    "provenance": "Retrospective identification of the checked-in workload. The original harness did not record the dataset digest during this run."
+  },
   "route": "/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0",
   "viewport": {
     "width": 1440,

@@ -17,10 +17,59 @@ async function readDrawers(page) {
   }));
 }
 
+// Compare identical rows under the table-width fix and today's styles. The
+// reference adapts to available fonts and to new or unusually long names.
+async function checkTableLayout(page, url) {
+  const reference = await page.context().newPage();
+  const css = execFileSync('git', ['show', '385992b:site/styles.css'], { cwd: root });
+  await reference.route('https://**', route => route.abort());
+  await reference.route('**/styles.css', route => route.fulfill({ contentType: 'text/css', body: css }));
+  const { model_families } = JSON.parse(readFileSync(resolve(root, 'site/data/leaderboard.json')));
+  const widths = [360, 390, 768, ...Array.from({ length: 9 }, (_, i) => 960 + 80 * i)];
+  let fitted = 0;
+  let scrolled = 0;
+  try {
+    for (const model of model_families) {
+      const route = url + '/?' + new URLSearchParams({ model, chart: '0' });
+      await Promise.all([reference, page].map(async tab => {
+        await tab.goto(route);
+        await tab.locator('tr[data-id]').first().waitFor();
+        assert.deepEqual([...new Set(await tab.locator('.model-card-title').allTextContents())], [model]);
+      }));
+      for (const width of widths) {
+        await Promise.all([reference, page].map(tab => tab.setViewportSize({ width, height: 900 })));
+        const expected = await reference.locator('.table-scroll').evaluateAll(tables =>
+          tables.map(table => table.scrollWidth - table.clientWidth));
+        const actual = await page.locator('.table-scroll').evaluateAll(tables => tables.map(table => {
+          table.scrollLeft = table.scrollWidth;
+          const last = table.querySelector('thead th:last-child').getBoundingClientRect();
+          const box = table.getBoundingClientRect();
+          const reachable = last.left >= box.left - 1 && last.right <= box.right + 1;
+          table.scrollLeft = 0;
+          const scrollable = ['auto', 'scroll'].includes(getComputedStyle(table).overflowX);
+          return { overflow: table.scrollWidth - table.clientWidth, reachable, scrollable };
+        }));
+        assert.equal(actual.length, expected.length);
+        for (const [i, { overflow, reachable, scrollable }] of actual.entries()) {
+          assert.ok(overflow <= expected[i] + 1, `${model} at ${width}px needs ${overflow}px scroll, historical budget ${expected[i]}px`);
+          assert.ok(reachable, `${model} at ${width}px hides its last column`);
+          if (expected[i] === 0) fitted++;
+          if (overflow > 1) {
+            assert.ok(scrollable, `${model} at ${width}px prevents horizontal scrolling`);
+            scrolled++;
+          }
+        }
+      }
+    }
+    assert.ok(fitted && scrolled, 'exercise tables that fit and tables that need scrolling');
+  } finally { await reference.close(); }
+}
+
 (async () => {
   const harness = await openHarness();
   try {
-    const page = await harness.browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const context = await harness.browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.route('https://**', route => route.abort());
@@ -102,7 +151,8 @@ async function readDrawers(page) {
     assert.ok(await page.locator('#aboutModal').isHidden());
 
     // A generated same-family, second-tier run used to overwrite the first chart.
-    const fixture = JSON.parse(readFileSync(resolve(root, 'site/data/leaderboard.json'), 'utf8'));
+    const published = JSON.parse(readFileSync(resolve(root, 'site/data/leaderboard.json'), 'utf8'));
+    const fixture = structuredClone(published);
     const run = structuredClone(fixture.runs.find(r => r.model_family === 'Qwen4-35B-A3B' && r.metrics.c4?.median_wall_s != null && r.metrics.prefill['32768']?.cold_tokens_s != null && r.metrics.concurrency['8']?.aggregate_tokens_s != null));
     run.id = 'cross-tier-generated'; run.tp_tier = 'tp2-256gb'; run.is_current_best = true;
     run.engine_display = '<img src=x onerror="window.tooltipInjection=true">';
@@ -123,15 +173,20 @@ async function readDrawers(page) {
       assert.ok(await page.locator('#tooltip').isVisible());
     }
     await page.unroute('**/data/leaderboard.json');
+    await checkTableLayout(page, harness.url);
+    await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(harness.url + '/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0');
     await page.waitForSelector('tr[data-id]');
     mkdirSync(resolve(root, 'artifacts'), { recursive: true });
     await page.screenshot({ path: resolve(root, 'artifacts/frontend-desktop.png'), fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
-    assert.equal(await page.locator('tr[data-id]').count(), 23);
+    const expectedIds = published.runs.filter(r => r.model_family === 'Qwen4-35B-A3B' && r.is_current_best !== false)
+      .map(r => r.id).sort();
+    const shownIds = await page.locator('tr[data-id]').evaluateAll(rows => rows.map(row => row.dataset.id).sort());
+    assert.deepEqual(shownIds, expectedIds, 'mobile Qwen route shows every active run');
     assert.ok(await page.locator('.table-scroll').evaluate(el => el.scrollWidth > el.clientWidth), 'wide metrics table scrolls on mobile');
     await page.screenshot({ path: resolve(root, 'artifacts/frontend-mobile.png'), fullPage: true });
     assert.deepEqual(errors, []);
-    console.log('Passed 6 baseline route comparisons, desktop/mobile smoke, sorting, drawer history, all chart modes, filters, theme, modal, and cross-tier/XSS regressions.');
+    console.log('Passed 6 baseline route comparisons, generated table-width checks, desktop/mobile smoke, sorting, drawer history, all chart modes, filters, theme, modal, and cross-tier/XSS regressions.');
   } finally { await harness.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

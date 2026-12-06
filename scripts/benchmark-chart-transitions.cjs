@@ -7,7 +7,7 @@ const { existsSync, readFileSync, statSync, writeFileSync } = require('node:fs')
 const os = require('node:os');
 const { resolve } = require('node:path');
 const { parseArgs } = require('node:util');
-const { root, openHarness } = require('./frontend-harness.cjs');
+const { root, openHarness, benchmarkDatasetRef } = require('./frontend-harness.cjs');
 
 const { values } = parseArgs({ options: {
   original: { type: 'string', default: 'd0a2fcd' },
@@ -75,7 +75,7 @@ async function trial(page, url, verify) {
     const rest = variants.filter((_, j) => j !== i);
     return [[first, ...rest], [first, ...rest.reverse()]];
   });
-  const harness = await openHarness();
+  const harness = await openHarness({ datasetRef: benchmarkDatasetRef });
   try {
     const pages = {};
     for (const variant of variants) {
@@ -103,7 +103,7 @@ async function trial(page, url, verify) {
       return [operation, { n: times.length, median: round(median),
         p95: times[Math.ceil(times.length * 0.95) - 1] }];
     }));
-    const result = {
+    const result = { dataset: harness.dataset,
       browser: harness.browser.version(), platform: os.platform() + ' ' + os.release(), cpu: os.cpus()[0].model,
       node: process.version, playwright: require('playwright/package.json').version, route, viewport, visibleRows: 23,
       units: 'ms per synthetic click including handler and forced layout; excludes input delay and paint',

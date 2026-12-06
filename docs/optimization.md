@@ -7,6 +7,10 @@ The first optimization branch was `aa3c022`. The following local comparison uses
 Chrome 158 on Windows, a 1440 × 1000 viewport and the same 23 visible rows in every
 variant. Each of 31 measured rounds starts in a fresh document after five warmups.
 The benchmark rotates the order of the three implementations.
+All three performance scripts serve `site/data/leaderboard.json` from
+`d0a2fcd`. Ordinary browser regression tests serve the working tree. The
+original fork's timing artifact is preserved as recorded. Its corpus is
+identified retrospectively from the matching data blob in the two revisions.
 
 The original warm-render benchmark, rerun separately on this machine, measured
 11.8 to 8.3 ms for a full table render and layout (1.42× across 31 trials per
@@ -39,10 +43,16 @@ The artifact contains all 310 local interactions. Run
 
 The build now reads UTF-8 metadata explicitly and writes canonical LF bytes.
 On a Windows checkout with the system code page, the previous build split hardware
-groups when reading labels containing “×”. The current 51 submissions compile to the
+groups when reading labels containing “×”. The original 51 submissions compile to the
 same 664,546 bytes as the upstream Git object, SHA-256
 `33a1d41c8216a205b349e7eca11dd9d63e8ea9ba27510f93f0167b6e97da6d2c`.
 The frozen fidelity corpus also checks out with the LF bytes used for its receipt hash.
+
+During verification, upstream merged Vade at `6857d72`. This checkout includes
+that submission. All 52 runs compile to the 677,815 bytes in the new upstream
+artifact, SHA-256 `47f8ff656a774938eecd1b524339d758f478cc392d2f0ec2823a9c71533beb88`.
+The active Qwen4 route now has 24 rows. The performance comparisons above use
+the original 23 to preserve a matched workload.
 
 The runner now resolves Git submodule paths and launches the pinned Python tools on
 Windows. C4 retries an early wake until its measured start reaches the scheduled
@@ -56,13 +66,14 @@ Neon are still unverified for this checkout.
 The receipt audit found two stale sidecars in SparkQwen 0.9.0 Strict. Its
 primary result matched the publisher's manifest, while its old sidecars still
 described the previous run. The restored original files pass the manifest hashes.
-All 100 available fidelity and needles summaries now match their sibling primary
-results. The compiled leaderboard still has the SHA-256 above. Boolean throughput
+All 102 available fidelity and needles summaries now match their sibling primary
+results. Both dataset revisions retain their upstream output bytes. Boolean throughput
 and malformed cache-count arrays now fail validation. Previously a JSON `false`
 could earn verified cold-cache credit. [Receipt evidence](bug-history.md)
 
-The browser compared all 51 detail drawers, 270 sort transitions, the chart cache
-across filters and navigation, and the original mobile layout. The 13 Z3 contracts
+The browser compared the original 51 detail drawers and the updated set of 52,
+270 sort transitions, chart caching across filters and navigation, and 84
+model/viewport combinations. The 13 Z3 contracts
 include a binary64 proof using the production quality formula. Seven scripted witnesses
 include a valid shared display name that changes another family's fidelity score.
 The historical audit also records the outcome of a pinned tokenizer check.
@@ -75,6 +86,11 @@ card-layout parameters account for part of the reduction. Both card variants ret
 byte-identical generated HTML, and the drawer grid matches at eight widths from
 375 to 1,024 pixels. The half-size threshold remains 2,689 lines.
 [Engineering brief and rewritten request](reframe.md)
+
+Counting every tracked first-party `.py`, `.js`, `.cjs`, `.css`, `.html` and
+`.sql` file includes tests, proofs and benchmark scripts. On that broader
+definition the count grew from 5,754 lines to 7,978. Both counts exclude
+generated data, receipts and upstream submodules.
 
 ## Earlier branch measurements at `aa3c022`
 

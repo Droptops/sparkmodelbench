@@ -1,6 +1,6 @@
 # What would make SparkModelBench 100× faster?
 
-The Qwen4 URL opens a table of 23 runs with charts closed. Three problems could explain a slow experience there. **Interaction latency** shows up when the data has loaded and opening a chart still takes time. **Load latency** shows up on the first visit while the browser fetches and parses the page. **Inference throughput** changes when a model server processes a workload. The strongest evidence here concerns interaction latency. The same static data and browser produced different timings when only the leaderboard script changed. [Original timings](../artifacts/frontend-benchmark.json) · [Matched chart transitions](../artifacts/chart-transitions-windows.json)
+The Qwen4 URL opens with charts closed. It displayed 23 rows in the benchmark snapshot and displays 24 after upstream added Vade. Three problems could explain a slow experience there. **Interaction latency** shows up when the data has loaded and opening a chart still takes time. **Load latency** shows up on the first visit while the browser fetches and parses the page. **Inference throughput** changes when a model server processes a workload. The strongest evidence here concerns interaction latency. The same static data and browser produced different timings when only the leaderboard script changed. [Original timings](../artifacts/frontend-benchmark.json) · [Matched chart transitions](../artifacts/chart-transitions-windows.json)
 
 ## Vocabulary ranked by what it changes
 

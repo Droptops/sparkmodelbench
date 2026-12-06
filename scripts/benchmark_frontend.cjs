@@ -4,7 +4,7 @@
 const { readFileSync } = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const { resolve } = require('node:path');
-const { root, openHarness } = require('./frontend-harness.cjs');
+const { root, openHarness, benchmarkDatasetRef } = require('./frontend-harness.cjs');
 
 const baseRef = process.argv[2] || 'd0a2fcd';
 const sources = {
@@ -12,7 +12,7 @@ const sources = {
   current: readFileSync(resolve(root, 'site/app.js'), 'utf8'),
 };
 (async () => {
-  const harness = await openHarness();
+  const harness = await openHarness({ datasetRef: benchmarkDatasetRef });
   const { browser } = harness;
   try {
     const results = {};
@@ -57,6 +57,6 @@ const sources = {
       await page.close();
     }
     results.speedup = Object.fromEntries(Object.keys(results.baseline).filter(k => k.endsWith('_ms')).map(k => [k, Number((results.baseline[k] / results.current[k]).toFixed(2))]));
-    console.log(JSON.stringify({ baseline_ref: baseRef, browser: await browser.version(), samples: 31, viewport: '1440x1000', ...results }, null, 2));
+    console.log(JSON.stringify({ baseline_ref: baseRef, dataset: harness.dataset, browser: await browser.version(), samples: 31, viewport: '1440x1000', ...results }, null, 2));
   } finally { await harness.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
