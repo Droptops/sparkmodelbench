@@ -1,5 +1,83 @@
 # Optimization and verification report
 
+## Current checkout
+
+The public Qwen4 route served the JavaScript from upstream `d0a2fcd` when checked.
+The first optimization branch was `aa3c022`. The following local comparison uses
+Chrome 158 on Windows, a 1440 × 1000 viewport and the same 23 visible rows in every
+variant. Each of 31 measured rounds starts in a fresh document after five warmups.
+The benchmark rotates the order of the three implementations.
+
+The original warm-render benchmark, rerun separately on this machine, measured
+11.8 to 8.3 ms for a full table render and layout (1.42× across 31 trials per
+version). This older harness times the versions in separate batches.
+[Warm-render results](../artifacts/frontend-benchmark-windows.json)
+
+| Chart interaction | Public baseline | Previous optimization | Current | Speedup vs public |
+|---|---:|---:|---:|---:|
+| First open | 23.6 ms | 15.2 ms | 7.9 ms | 2.99× |
+| First selection of a different mode | 14.05 ms | 2.2 ms | 2.1 ms | 6.69× |
+| Revisit a mode | 14.4 ms | 1.5 ms | 0.8 ms | 18.0× |
+| Close | 11.5 ms | 7.5 ms | 0.3 ms | 38.3× |
+| Reopen | 18.6 ms | 9.7 ms | 1.0 ms | 18.6× |
+
+These are median times for a synthetic click through forced layout. Each mode-
+selection median pools the relevant modes. Individual trials, p95 values and
+source hashes are in the [raw timing artifact](../artifacts/chart-transitions-windows.json).
+Reproduce with `npm run bench:charts`. The cache holds at most five chart views
+per rendered card and expires with the table when its inputs change.
+
+In a separate input-to-next-paint test, Playwright sent trusted pointer input
+to foreground headless Chrome. First chart open improved from **32 to 16 ms**
+at p50 and **40 to 24 ms** at p95. The baseline first decode-mode switch was
+24 ms at both percentiles. All 31 optimized first decode switches fell below
+the browser's reporting threshold. Durations are quantized to 8 ms and the
+configured reporting threshold is 16 ms. Missing durations retain that bound.
+The artifact contains all 310 local interactions. Run
+`node scripts/benchmark-chart-input.cjs` to repeat the measurement.
+[Input timings](../artifacts/chart-input-windows.json) · [Event Timing API](https://www.w3.org/TR/event-timing/)
+
+The build now reads UTF-8 metadata explicitly and writes canonical LF bytes.
+On a Windows checkout with the system code page, the previous build split hardware
+groups when reading labels containing “×”. The current 51 submissions compile to the
+same 664,546 bytes as the upstream Git object, SHA-256
+`33a1d41c8216a205b349e7eca11dd9d63e8ea9ba27510f93f0167b6e97da6d2c`.
+The frozen fidelity corpus also checks out with the LF bytes used for its receipt hash.
+
+The runner now resolves Git submodule paths and launches the pinned Python tools on
+Windows. C4 retries an early wake until its measured start reaches the scheduled
+offset. The pinned workloads, scoring weights and published scores are preserved.
+All 52 Python checks passed with both pinned submodules and Go 1.26.11. They
+comprise the nine original protocol tests, 38 generated properties and five
+corpus or snapshot regressions. The six additional mirror
+tests ran against a disposable local PostgreSQL 17.12 instance. Hosted CI and live
+Neon are still unverified for this checkout.
+
+The receipt audit found two stale sidecars in SparkQwen 0.9.0 Strict. Its
+primary result matched the publisher's manifest, while its old sidecars still
+described the previous run. The restored original files pass the manifest hashes.
+All 100 available fidelity and needles summaries now match their sibling primary
+results. The compiled leaderboard still has the SHA-256 above. Boolean throughput
+and malformed cache-count arrays now fail validation. Previously a JSON `false`
+could earn verified cold-cache credit. [Receipt evidence](bug-history.md)
+
+The browser compared all 51 detail drawers, 270 sort transitions, the chart cache
+across filters and navigation, and the original mobile layout. The 13 Z3 contracts
+include a binary64 proof using the production quality formula. Seven scripted witnesses
+include a valid shared display name that changes another family's fidelity score.
+The historical audit also records the outcome of a pinned tokenizer check.
+[Regression inventory](bug-history.md) · [Proofs and witnesses](invariants.md)
+
+The ten original production files total **5,350 lines**, down **29 (0.54%)** from
+5,379. Including the optional database runtime adds 124 lines for **5,474**.
+Verification code and its raw observations are additional. Shared drawer tables and
+card-layout parameters account for part of the reduction. Both card variants retain
+byte-identical generated HTML, and the drawer grid matches at eight widths from
+375 to 1,024 pixels. The half-size threshold remains 2,689 lines.
+[Engineering brief and rewritten request](reframe.md)
+
+## Earlier branch measurements at `aa3c022`
+
 Baseline: `d0a2fcda3cc0ac3bc47c1624867996a485964f63` (69 available commits).
 Changes are on local branch `optimize/property-invariants`. This is a measured
 improvement and verification pass, **not completion of the 100× speed, 50% deletion,

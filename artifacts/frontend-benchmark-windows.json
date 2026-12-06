@@ -1,0 +1,27 @@
+{
+  "baseline_ref": "d0a2fcd",
+  "current_ref": "4ac18cb",
+  "browser": "158.0.8127.108",
+  "samples": 31,
+  "viewport": "1440x1000",
+  "baseline": {
+    "format_1000_values_ms": 11.200000047683716,
+    "table_html_ms": 4.100000023841858,
+    "table_render_layout_ms": 11.799999952316284,
+    "chart_mode_switch_layout_ms": 19.5,
+    "visible_runs": 23
+  },
+  "current": {
+    "format_1000_values_ms": 0.20000004768371582,
+    "table_html_ms": 0.3999999761581421,
+    "table_render_layout_ms": 8.299999952316284,
+    "chart_mode_switch_layout_ms": 1.1999999284744263,
+    "visible_runs": 23
+  },
+  "speedup": {
+    "format_1000_values_ms": 56,
+    "table_html_ms": 10.25,
+    "table_render_layout_ms": 1.42,
+    "chart_mode_switch_layout_ms": 16.25
+  }
+}
