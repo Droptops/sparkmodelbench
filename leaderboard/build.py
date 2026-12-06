@@ -312,15 +312,22 @@ def compute_composite(metrics, fidelity_anchor=None, family_anchor=None):
     }
 
 
+def _counts(row):
+    passed, total = row.get("passed", 0), row.get("total", 0)
+    if type(passed) is not int or type(total) is not int or not 0 <= passed <= total:
+        raise ValueError("expected integer 0 <= passed <= total")
+    return passed, total
+
+
 def _validate_measurements(value, path="lanes"):
     """Reject impossible measurements before they can influence family anchors."""
     if isinstance(value, dict):
         if "passed" in value and "total" in value:
-            passed, total = value["passed"], value["total"]
-            if (type(passed) is not int or type(total) is not int
-                    or not 0 <= passed <= total):
-                raise ValueError(f"{path}: expected integer 0 <= passed <= total")
+            _counts(value)
         for key, item in value.items():
+            if key in ("non_finite", "scored_tokens") and not (key == "scored_tokens" and item is None):
+                if type(item) is not int or item < 0:
+                    raise ValueError(f"{path}.{key}: expected a nonnegative integer")
             _validate_measurements(item, f"{path}.{key}")
     elif isinstance(value, list):
         for i, item in enumerate(value):
@@ -363,6 +370,9 @@ def _load_run(run_dir: Path):
     memory = entry.get("min_memory_gb", 64)
     if type(memory) not in (int, float) or not math.isfinite(memory) or memory <= 0:
         errors.append(f"{run_dir.name}: min_memory_gb must be finite and positive")
+    for field in ("package", "tp_tier"):
+        if field in entry and not isinstance(entry[field], str):
+            errors.append(f"{run_dir.name}: {field} must be a string")
 
     if entry.get("id") != run_dir.name:
         errors.append(f"{run_dir.name}: entry.json id '{entry.get('id')}' != directory name")
@@ -401,8 +411,7 @@ def _load_run(run_dir: Path):
         row = decode_lane.get(workload)
         if row:
             g = row.get("gate", {})
-            gp = int(g.get("passed", 0))
-            gt = int(g.get("total", 0))
+            gp, gt = _counts(g)
             gates_passed += gp
             gates_total += gt
             decode[workload] = {
@@ -538,15 +547,17 @@ def _load_run(run_dir: Path):
                 depths_out[str(depth_key)] = {"skip": row["skip"]}
             else:
                 depths_run += 1
+                passed, total = _counts(row)
                 depths_out[str(depth_key)] = {
-                    "passed": int(row.get("passed", 0)),
-                    "total": int(row.get("total", 0)),
+                    "passed": passed,
+                    "total": total,
                     "prompt_tokens_median": row.get("prompt_tokens_median"),
                     "wall_s": _round(row.get("wall_s"), 2),
                 }
+        passed, total = _counts(needles_lane)
         needles_summary = {
-            "passed": int(needles_lane.get("passed", 0)),
-            "total": int(needles_lane.get("total", 0)),
+            "passed": passed,
+            "total": total,
             "pass_rate": _round(needles_lane.get("pass_rate"), 4),
             "depths_run": depths_run,
             "depths_total": depths_total or 4,
@@ -674,6 +685,14 @@ def _load_run(run_dir: Path):
 
 
 def build(check_only=False):
+    try:
+        return _build(check_only)
+    except (ValueError, TypeError, OverflowError) as exc:
+        print(f"VALIDATION ERROR: invalid derived leaderboard: {exc}", file=sys.stderr)
+        return 1
+
+
+def _build(check_only=False):
     if not RUNS_DIR.is_dir():
         print(f"Error: {RUNS_DIR} does not exist", file=sys.stderr)
         return 1
@@ -801,9 +820,12 @@ def build(check_only=False):
         "runs": runs,
     }
 
+    # Validate derived anchors and ratios in --check too: finite inputs can
+    # overflow during aggregation. Never approve an unserializable artifact.
+    serialized = json.dumps(payload, indent=2, allow_nan=False) + "\n"
     if not check_only:
         OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-        OUT_PATH.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")
+        OUT_PATH.write_text(serialized)
         print(f"Wrote {len(runs)} runs to {OUT_PATH.relative_to(ROOT)}")
     else:
         print(f"Validated {len(runs)} runs cleanly.")

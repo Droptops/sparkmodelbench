@@ -330,6 +330,66 @@ class SubmissionProperties(unittest.TestCase):
         self.assertIsNone(compiled)
         self.assertTrue(errors)
 
+    @given(st.integers(1, 100), st.booleans())
+    def test_missing_totals_and_string_counts_cannot_create_credit(self, passed, as_text):
+        value = str(passed) if as_text else passed
+        for lanes in (
+            {'decode': {'code': {'gate': {'passed': value}}, 'prose': {'gate': {'total': 1}}}},
+            {'needles': {'passed': value}},
+            {'needles': {'depths': {'8192': {'passed': value}}}},
+        ):
+            compiled, errors = self.check_submission(mutate_result=lambda r: r.update(lanes=lanes))
+            self.assertIsNone(compiled)
+            self.assertTrue(errors)
+
+    @given(st.sampled_from(['non_finite', 'scored_tokens']),
+           st.one_of(st.text(), st.booleans(), st.integers(max_value=-1), st.floats()))
+    def test_fidelity_counts_are_typed_before_scoring(self, field, invalid):
+        bucket = {'mean_nll': 1, 'non_finite': 1, 'scored_tokens': 1, field: invalid}
+        compiled, errors = self.check_submission(mutate_result=lambda r: r['lanes'].update(
+            fidelity={'supported': True, 'short': bucket}))
+        self.assertIsNone(compiled)
+        self.assertTrue(errors)
+
+    @given(st.sampled_from(['package', 'tp_tier']),
+           st.one_of(st.none(), st.integers(), st.lists(st.text()), st.dictionaries(st.text(), st.text())))
+    def test_group_keys_cannot_crash_package_selection(self, field, invalid):
+        compiled, errors = self.check_submission(lambda e: e.update({field: invalid}))
+        self.assertIsNone(compiled)
+        self.assertTrue(errors)
+
+    @given(st.floats(min_value=1e307, max_value=1e308, allow_infinity=False), st.booleans())
+    @settings(max_examples=12)
+    def test_check_and_write_reject_derived_overflow_without_touching_output(self, huge, use_median):
+        exemplar = json.loads(next((ROOT / 'leaderboard/runs').glob('*/entry.json')).read_text())
+        if use_median:
+            # Two equal, individually finite inputs overflow statistics.median's sum.
+            huge = max(huge, 1e308)
+            lanes = {'fidelity': {'supported': True, 'short': {'mean_nll': huge}}}
+        else:
+            lanes = {'prefill': {'8192': {'cold': {'ttft_s': huge, 'tokens_s': 1},
+                                         'warm_replay': {'ttft_s': .001, 'tokens_s': 1}}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            runs = root / 'runs'
+            runs.mkdir()
+            (root / 'protocol.json').write_text('{"version":2}')
+            for i in range(2):
+                path = runs / f'run-{i}'
+                path.mkdir()
+                entry = dict(exemplar, id=path.name)
+                for key in ('quality_passed_override', 'quality_passed_tasks'):
+                    entry.pop(key, None)
+                (path / 'entry.json').write_text(json.dumps(entry))
+                (path / 'result.json').write_text(json.dumps({'appliance': {}, 'lanes': lanes}))
+            out = root / 'leaderboard.json'
+            out.write_text('previous valid artifact')
+            with patch.object(lb, 'ROOT', root), patch.object(lb, 'RUNS_DIR', runs), \
+                 patch.object(lb, 'OUT_PATH', out), patch('builtins.print'):
+                self.assertEqual(lb.build(check_only=True), 1)
+                self.assertEqual(lb.build(), 1)
+            self.assertEqual(out.read_text(), 'previous valid artifact')
+
     @given(st.one_of(st.integers(1, 100), st.integers(-100, -1),
                      st.sampled_from([True, False, 0.5, '0', None])))
     def test_quality_override_is_bounded_integer_or_absent(self, override):

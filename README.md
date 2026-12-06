@@ -56,7 +56,7 @@ The interactive leaderboard at [enntity.github.io/sparkmodelbench](https://ennti
 git submodule update --init --recursive
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m unittest test_protocol test_properties neon.test_store
+.venv/bin/python -m unittest test_protocol test_properties test_runner_properties neon.test_store
 .venv/bin/python verification/prove_invariants.py
 node --test tests/frontend-properties.test.cjs
 python3 leaderboard/build.py --check
@@ -67,3 +67,5 @@ code-size changes, the [invariant audit](docs/invariants.md) for proof assumptio
 and counterexamples, and the [optional Neon mirror](docs/neon.md) for transactional
 Postgres imports. Database integration tests require a disposable database and
 `neon/requirements.txt`; they explicitly skip when `TEST_DATABASE_URL` is unset.
+The pinned Go grader property needs a Go compiler (`GO_BINARY` may select it);
+CI installs Go 1.26.11. Local runs explicitly skip that property if Go is absent.

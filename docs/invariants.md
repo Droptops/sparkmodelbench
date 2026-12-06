@@ -105,7 +105,9 @@ The six executable witnesses in
 | Area | Invariant or precondition | Evidence / limitation |
 |---|---|---|
 | Run ingestion | Entry identity matches its directory; required metadata exists; provenance and fidelity are enumerated. | Production validation plus property tests. Filesystem run-directory names provide unique IDs. |
-| Numeric inputs | Counts are nonnegative integers with passed <= total; serving measurements are finite and nonnegative. | New ingestion validation and generated malformed-input tests; internal scoring functions still require these preconditions. |
+| Numeric inputs | Counts are nonnegative integers with passed <= total, including omitted-field defaults; serving measurements are finite and nonnegative. | Ingestion rejects string/boolean counts and incomplete pairs; internal scoring functions still require these preconditions. |
+| Derived arithmetic | Finite inputs must also produce a finite, serializable artifact. | Counterexamples: two NLL values of 1e308 overflow the median's addition; cold TTFT 1e308 divided by replay .001 overflows. Generated tests now require both `--check` and write to reject these artifacts without overwriting output. |
+| Group keys | Package and hardware tier keys are strings. | Nonstring optional keys previously passed per-run validation then failed dictionary grouping; generated rejection tests now cover lists, objects, integers and null. |
 | Reproducibility | Run source and pinned submodules must be clean; output directories are fresh; receipts are hashed. | Runtime checks in `run.py`, not a formal filesystem/TOCTOU proof. |
 | NLL extraction | Generated completion tokens do not enter prompt NLL; ambiguous prompt-token candidates are rejected. | Generated endpoint-shape and generated-suffix tests. Server-reported token identity remains trusted. |
 | NLL aggregation | Aggregate weights are token counts, not chunk counts. | Exact-real pooled-mean proof and partition tests; stored rounding introduces small errors. |

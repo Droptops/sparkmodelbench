@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node --test tests/frontend-properties.test.cjs",
-    "test:browser": "node tests/frontend-browser.cjs",
+    "test:browser": "node tests/frontend-browser.cjs && node tests/frontend-sort-browser.cjs",
     "bench:frontend": "node scripts/benchmark_frontend.cjs"
   },
   "devDependencies": {

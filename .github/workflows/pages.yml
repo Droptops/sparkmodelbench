@@ -47,10 +47,16 @@ jobs:
       - name: Install verification dependencies
         run: python3 -m pip install -r requirements-dev.txt -r neon/requirements.txt
 
+      - name: Set up Go for pinned grader regression
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.11"
+          cache: false
+
       - name: Run generated properties and Postgres integration tests
         env:
           TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/postgres
-        run: python3 -m unittest test_properties neon.test_store
+        run: python3 -m unittest test_properties test_runner_properties neon.test_store
 
       - name: Prove scoped arithmetic invariants
         run: python3 verification/prove_invariants.py

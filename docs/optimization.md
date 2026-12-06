@@ -49,9 +49,9 @@ Count physical lines in the original first-party `.py`, `.js`, `.css`, and
 `.html` files, excluding `test_*.py`, submodules, and generated data:
 
 - `site/app.js`: 1,681 → 1,643 lines (38 removed; 2.26%).
-- `leaderboard/build.py`: 782 → 821 lines (validation adds 39).
+- `leaderboard/build.py`: 782 → 843 lines (validation adds 61).
 - Other original source files: unchanged, including asset-generation code.
-- Original first-party source total: 5,379 → 5,380 lines.
+- Original first-party source total: 5,379 → 5,402 lines.
 - Optional Neon Python/SQL runtime adds 124 lines; tests, proof models and
   verification scripts add further maintained code.
 
@@ -63,8 +63,10 @@ justified by this pass's equivalence checks.
 ## Correctness evidence
 
 - All 9 original protocol tests pass.
-- 23 Hypothesis properties cover discovered Python regression surfaces.
+- 33 Hypothesis properties cover discovered Python regression surfaces, including
+  six runner/pinned-grader properties added in the second pass.
 - 12 frontend property groups cover thousands of generated cases.
+- Browser sort checks cover 270 differential transitions across nine routes.
 - 6 optional Neon/Postgres tests passed against local PostgreSQL 17, including
   actual SQL roundtrips, repeated imports, rollback and history/query isolation.
   Three DB tests explicitly skip when `TEST_DATABASE_URL` is unset.
@@ -78,6 +80,24 @@ Ingestion rejects nonfinite/negative measurements, impossible pass counts,
 invalid quality overrides, missing metadata, invalid memory sizes, and metadata
 that cannot be serialized as strict JSON. This does not constitute a complete
 JSON schema validator. The low-level scoring functions assume valid inputs.
+
+The second pass also rejects incomplete count pairs that previously defaulted
+into impossible aggregates, string/boolean fidelity token counts, and nonstring
+grouping keys. `--check` now serializes the final derived payload too: finite
+inputs can overflow during median or ratio calculations, so per-input finiteness
+alone is insufficient. Both checking and writing reject those artifacts without
+overwriting the prior output. All 51 existing runs retain identical output.
+
+The actual unchanged pinned Go ledger acceptance suite now runs against generated
+candidate empty-account behavior using Go 1.26.11. It accepts the historical
+`ErrInvalid`/`ErrMissingAccount` alternatives (including wrapping), and rejects
+unrelated/nil errors or forbidden balance mutations. This verifies the grader
+regression without claiming that arbitrary model-generated ledgers are correct.
+
+A second sort-only rendering prototype was discarded after a controlled rerun
+showed 1.27× improvement at the cost of more code. See the
+[experiment record](performance-experiments.md). The production frontend and
+reported first-pass benchmark remain unchanged.
 
 Read the [historical regression inventory](bug-history.md) for fix-to-test
 mapping and coverage gaps, and the [invariant audit](invariants.md) for theorem
