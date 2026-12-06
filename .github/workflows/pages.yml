@@ -56,7 +56,7 @@ jobs:
       - name: Run generated properties and Postgres integration tests
         env:
           TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/postgres
-        run: python3 -m unittest test_properties test_runner_properties neon.test_store
+        run: python3 -m unittest test_properties test_runner_properties test_snapshot_publication neon.test_store
 
       - name: Prove scoped arithmetic invariants
         run: python3 verification/prove_invariants.py

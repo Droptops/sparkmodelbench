@@ -2,12 +2,17 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Validate leaderboard runs and compile site/data/leaderboard.json."""
 import argparse
+from functools import partial
+import io
 import json
 import math
 from operator import itemgetter
+import os
 from pathlib import Path
+from stat import S_IMODE
 from statistics import median
 import sys
+from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNS_DIR = ROOT / "leaderboard" / "runs"
@@ -636,9 +641,38 @@ def _load_run(run_dir: Path):
 def build(check_only=False):
     try:
         return _build(check_only)
-    except (ValueError, TypeError, OverflowError) as exc:
+    except (KeyError, ValueError, TypeError, OverflowError) as exc:
         print(f"VALIDATION ERROR: invalid derived leaderboard: {exc}", file=sys.stderr)
         return 1
+    except OSError as exc:
+        print(f"Leaderboard I/O error: {exc}", file=sys.stderr)
+        return 1
+
+
+def _publish_snapshot(path, contents):
+    """Expose the complete bytes at one same-filesystem replace."""
+    path = path.resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        previous_mode = S_IMODE(path.stat().st_mode)
+    except FileNotFoundError:
+        previous_mode = None
+    pending = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
+    # Exclusive creation isolates publishers. New outputs retain the normal umask.
+    opener = partial(os.open, mode=0o666 if previous_mode is None else 0o600)
+    staged = io.open(pending, "xb", opener=opener)
+    try:
+        with staged:
+            if staged.write(contents) != len(contents):
+                raise OSError("short write while staging leaderboard")
+            staged.flush()
+            if previous_mode is not None and os.name == "posix":
+                os.fchmod(staged.fileno(), previous_mode)
+            os.fsync(staged.fileno())
+        os.replace(pending, path)
+    except BaseException:
+        pending.unlink(missing_ok=True)
+        raise
 
 
 def _group_runs(runs, *fields):
@@ -740,8 +774,7 @@ def _build(check_only=False):
     # overflow during aggregation. Never approve an unserializable artifact.
     serialized = json.dumps(payload, indent=2, allow_nan=False) + "\n"
     if not check_only:
-        OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-        OUT_PATH.write_bytes(serialized.encode("utf-8"))
+        _publish_snapshot(OUT_PATH, serialized.encode("utf-8"))
         print(f"Wrote {len(runs)} runs to {OUT_PATH.relative_to(ROOT)}")
     else:
         print(f"Validated {len(runs)} runs cleanly.")

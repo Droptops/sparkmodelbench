@@ -56,7 +56,7 @@ The interactive leaderboard at [enntity.github.io/sparkmodelbench](https://ennti
 git submodule update --init --recursive
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m unittest test_protocol test_properties test_runner_properties neon.test_store
+.venv/bin/python -m unittest test_protocol test_properties test_runner_properties test_snapshot_publication neon.test_store
 .venv/bin/python verification/prove_invariants.py
 node --test tests/frontend-properties.test.cjs
 python3 leaderboard/build.py --check
