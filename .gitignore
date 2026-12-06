@@ -1,2 +1,7 @@
 __pycache__/
 /runs/
+/.venv/
+/.hypothesis/
+/node_modules/
+/test-results/
+/artifacts/*.png

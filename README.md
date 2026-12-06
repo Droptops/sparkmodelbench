@@ -49,3 +49,21 @@ Open `CARD.md` for the combined report. The original RigMark card, JSON and per-
 ## Public leaderboard
 
 The interactive leaderboard at [enntity.github.io/sparkmodelbench](https://enntity.github.io/sparkmodelbench/) is built from unedited `result.json` bundles under `leaderboard/runs/`. To submit a run, add `leaderboard/runs/<slug>/` with `entry.json` and `result.json` (plus optional `concurrency.json`), run `python3 leaderboard/build.py --check`, and open a pull request.
+
+## Developer verification
+
+```sh
+git submodule update --init --recursive
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m unittest test_protocol test_properties neon.test_store
+.venv/bin/python verification/prove_invariants.py
+node --test tests/frontend-properties.test.cjs
+python3 leaderboard/build.py --check
+```
+
+See the [optimization report](docs/optimization.md) for measured performance and
+code-size changes, the [invariant audit](docs/invariants.md) for proof assumptions
+and counterexamples, and the [optional Neon mirror](docs/neon.md) for transactional
+Postgres imports. Database integration tests require a disposable database and
+`neon/requirements.txt`; they explicitly skip when `TEST_DATABASE_URL` is unset.

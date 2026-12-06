@@ -351,12 +351,17 @@
 
   const $ = (id) => document.getElementById(id);
 
+  const numberFormats = new Map();
+
   function fmt(v, digits = 2) {
     if (v === null || v === undefined || Number.isNaN(v)) return "—";
-    return Number(v).toLocaleString("en-US", {
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-    });
+    if (!numberFormats.has(digits)) {
+      numberFormats.set(digits, new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      }));
+    }
+    return numberFormats.get(digits).format(Number(v));
   }
 
   function fmtInt(v) {
@@ -707,10 +712,12 @@
             ? `<span class="badge badge-history" title="Click row to compare ${r.history_count + 1} recorded versions for this package">+${r.history_count} prev</span>`
             : "";
 
-        const bar = (val, max) =>
-          val !== null
-            ? `<div class="mini-bar"><div class="mini-bar-fill" style="width:${Math.max(4, (val / max) * 100)}%;background:${c}"></div></div>`
-            : "";
+        const metricCell = (val, max, label = fmt(val, 1)) => `<td class="num">
+          <div class="metric-cell">
+            <span class="metric-main ${showBest && val === max ? "metric-best" : ""}">${label}</span>
+            ${val !== null ? `<div class="mini-bar"><div class="mini-bar-fill" style="width:${Math.max(4, (val / max) * 100)}%;background:${c}"></div></div>` : ""}
+          </div>
+        </td>`;
 
         return `<tr data-id="${esc(r.id)}" class="${isArchived ? "row-archived" : ""}">
           <td class="col-rank ${i === 0 ? "rank-1" : ""}">${i + 1}</td>
@@ -748,40 +755,15 @@
             <span class="metric-main ${showBest && c4 === bestC4 ? "metric-best" : ""}">${c4 !== null ? `${fmt(c4, 2)}s${c4Inc ? "*" : ""}` : "—"}</span>
             ${m.c4?.max_gap_s != null ? `<div class="metric-sub">gap ${fmt(m.c4.max_gap_s, 2)}s</div>` : c4AlwaysThink && c4 !== null ? `<div class="metric-sub">thinking</div>` : ""}
           </td>
-          <td class="num">
-            <div class="metric-cell">
-              <span class="metric-main ${showBest && code === maxCode ? "metric-best" : ""}">${fmt(code, 1)}</span>
-              ${bar(code, maxCode)}
-            </div>
-          </td>
-          <td class="num">
-            <div class="metric-cell">
-              <span class="metric-main ${showBest && prose === maxProse ? "metric-best" : ""}">${fmt(prose, 1)}</span>
-              ${bar(prose, maxProse)}
-            </div>
-          </td>
-          <td class="num">
-            <div class="metric-cell">
-              <span class="metric-main ${showBest && struct === maxStruct ? "metric-best" : ""}">${fmt(struct, 1)}</span>
-              ${bar(struct, maxStruct)}
-            </div>
-          </td>
-          <td class="num">
-            <div class="metric-cell">
-              <span class="metric-main ${showBest && p32 === maxP32 ? "metric-best" : ""}">${p32 !== null ? fmtInt(p32) : r.errors?.prefill ? "404*" : "—"}</span>
-              ${bar(p32, maxP32)}
-            </div>
-          </td>
+          ${metricCell(code, maxCode)}
+          ${metricCell(prose, maxProse)}
+          ${metricCell(struct, maxStruct)}
+          ${metricCell(p32, maxP32, p32 !== null ? fmtInt(p32) : r.errors?.prefill ? "404*" : "—")}
           <td class="num">
             <span class="metric-main ${showBest && rep32 === bestRep32 ? "metric-best" : ""}">${rep32 !== null ? `${fmt(rep32, 2)}s` : "—"}</span>
             ${rep32 !== null && repSpd != null ? `<div class="metric-sub">${repSpd >= 1.15 ? `${repSpd >= 10 ? Math.round(repSpd) : fmt(repSpd, 1)}×` : "no cache"}</div>` : ""}
           </td>
-          <td class="num">
-            <div class="metric-cell">
-              <span class="metric-main ${showBest && c8 === maxC8 ? "metric-best" : ""}">${fmt(c8, 1)}</span>
-              ${bar(c8, maxC8)}
-            </div>
-          </td>
+          ${metricCell(c8, maxC8)}
         </tr>`;
       })
       .join("");
@@ -878,7 +860,7 @@
         const isTp1 = tierMeta.id.startsWith("tp1");
         const desc = TIER_DESCRIPTIONS[tierMeta.id] || `Min ${tierMeta.min_memory_gb} GB memory`;
         const modelsHtml = [...byModel.entries()].map(([mf, mRuns]) => renderModelCard(mf, mRuns)).join("");
-        return `<div class="tier-group">
+        return `<div class="tier-group" data-tier="${esc(tierMeta.id)}">
           <div class="tier-header">
             <div class="tier-title-wrap">
               <span class="tp-pill ${isTp1 ? "tp1" : ""}">${esc(tierMeta.label)}</span>
@@ -890,67 +872,46 @@
       })
       .join("");
 
-    // Bind row clicks -> drawer
-    root.querySelectorAll("tr[data-id]").forEach((tr) => {
-      tr.addEventListener("click", () => {
-        const run = state.data.runs.find((x) => x.id === tr.dataset.id);
-        if (run) openDrawer(run);
-      });
-    });
-
-    // Bind column header sort
-    root.querySelectorAll("th.sortable").forEach((th) => {
-      th.addEventListener("click", () => {
-        const key = th.dataset.sort;
-        const lowerIsBetter = LOWER_IS_BETTER_SORTS.has(key);
-        if (state.sortKey === key) {
-          state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
-        } else {
-          state.sortKey = key;
-          state.sortDir = lowerIsBetter ? "asc" : "desc";
-        }
-        syncUrl(false);
-        render();
-      });
-    });
-
-    // Bind copy-link buttons on model cards
-    root.querySelectorAll("[data-copy-model]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mf = btn.dataset.copyModel;
-        const url = buildShareUrl({ tier: "all", model: mf, search: "", runId: null, chart: state.chartModeByModel.get(mf) || "composite" });
-        copyShareLink(url, btn);
-      });
-    });
-
-    // Bind chart toggles
-    root.querySelectorAll("[data-toggle-chart]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mf = btn.dataset.toggleChart;
-        if (state.openCharts.has(mf)) state.openCharts.delete(mf);
-        else state.openCharts.add(mf);
-        if (state.model === mf) syncUrl(false);
-        render();
-      });
-    });
-
-    // Render any open per-model charts
-    for (const { byModel } of tiersToRender) {
-      for (const [mf, mRuns] of byModel.entries()) {
-        if (!state.openCharts.has(mf)) continue;
-        const tabWrap = root.querySelector(`[data-chart-tabs="${CSS.escape(mf)}"]`);
-        if (tabWrap) {
-          tabWrap.addEventListener("click", (e) => {
-            const b = e.target.closest(".seg-btn");
-            if (!b) return;
-            state.chartModeByModel.set(mf, b.dataset.mode);
-            if (state.model === mf) syncUrl(false);
-            render();
-          });
-        }
-        drawModelChart(mf, sortRuns(mRuns));
-      }
+    for (const card of root.querySelectorAll(".model-card")) {
+      const panel = card.querySelector("[data-chart-model]");
+      if (!panel) continue;
+      const mf = panel.dataset.chartModel;
+      const tier = card.closest("[data-tier]").dataset.tier;
+      drawModelChart(mf, sortRuns(runs.filter((r) => r.tp_tier === tier && r.model_family === mf)), panel);
     }
+  }
+
+  function handleLeaderboardClick(e) {
+    const target = e.target.closest("[data-id], [data-sort], [data-copy-model], [data-toggle-chart], [data-mode]");
+    if (!target) return;
+    const { id, sort, copyModel, toggleChart, mode } = target.dataset;
+    if (id) return openDrawer(state.data.runs.find((r) => r.id === id));
+    if (copyModel) {
+      return copyShareLink(buildShareUrl({ tier: "all", model: copyModel, search: "", runId: null,
+        chart: state.chartModeByModel.get(copyModel) || "composite" }), target);
+    }
+    if (sort) {
+      state.sortDir = state.sortKey === sort ? (state.sortDir === "desc" ? "asc" : "desc")
+        : LOWER_IS_BETTER_SORTS.has(sort) ? "asc" : "desc";
+      state.sortKey = sort;
+    } else if (toggleChart) {
+      if (state.openCharts.has(toggleChart)) state.openCharts.delete(toggleChart);
+      else state.openCharts.add(toggleChart);
+    } else if (mode) {
+      const mf = target.closest("[data-chart-model]").dataset.chartModel;
+      state.chartModeByModel.set(mf, mode);
+      // A chart-mode change does not change any table rows.
+      for (const panel of $("leaderboardRoot").querySelectorAll("[data-chart-model]")) {
+        if (panel.dataset.chartModel !== mf) continue;
+        panel.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+        const tier = panel.closest("[data-tier]").dataset.tier;
+        drawModelChart(mf, sortRuns(filteredRuns().filter((r) => r.tp_tier === tier && r.model_family === mf)), panel);
+      }
+      if (state.model === mf) syncUrl(false);
+      return;
+    }
+    syncUrl(false);
+    render();
   }
 
   /* ---------------- Per-Model SVG Charts ---------------- */
@@ -978,10 +939,10 @@
     });
   }
 
-  function drawModelChart(modelFamily, runs) {
-    const slot = document.querySelector(`[data-chart-svg="${CSS.escape(modelFamily)}"]`);
-    const legend = document.querySelector(`[data-chart-legend="${CSS.escape(modelFamily)}"]`);
-    const caption = document.querySelector(`[data-chart-caption="${CSS.escape(modelFamily)}"]`);
+  function drawModelChart(modelFamily, runs, panel) {
+    const slot = panel.querySelector("[data-chart-svg]");
+    const legend = panel.querySelector("[data-chart-legend]");
+    const caption = panel.querySelector("[data-chart-caption]");
     if (!slot) return;
 
     const mode = state.chartModeByModel.get(modelFamily) || "composite";
@@ -1060,7 +1021,7 @@
             ? `<br><span style='color:var(--text-muted)'>Wall ${fmt(sub.c4_wall, 1)}/17 · Complete ${fmt(sub.c4_complete, 1)}/3</span>`
             : `<br><span style='color:var(--text-muted)'>Wall ${fmt(sub.c4_wall, 1)}/14 · Gap ${fmt(sub.c4_gap, 1)}/3 · Complete ${fmt(sub.c4_complete, 1)}/3</span>`;
         }
-        const tip = `<strong>${r.engine_display}</strong> (${r.fidelity})<br>${p.label}: <span class='mono'>${fmt(val, 1)} / ${p.max}</span>${detail}<br>Total SparkIndex: <span class='mono'>${fmt(r.composite.total, 1)}</span>`;
+        const tip = `<strong>${esc(r.engine_display)}</strong> (${esc(r.fidelity)})<br>${p.label}: <span class='mono'>${fmt(val, 1)} / ${p.max}</span>${detail}<br>Total SparkIndex: <span class='mono'>${fmt(r.composite.total, 1)}</span>`;
         svg += `<rect class="chart-hit" data-tip="${esc(tip)}" x="${cursorX.toFixed(1)}" y="${y0 + 7}" width="${Math.max(1.5, segW - 1.5).toFixed(1)}" height="16" rx="3" fill="${p.color}" opacity="0.92" />`;
         cursorX += segW;
       });
@@ -1119,7 +1080,7 @@
         if (val == null) return;
         const barY = y0 + 4 + wi * 10;
         const barW = Math.max(2, (val / niceMax) * plotW);
-        svg += `<rect class="chart-hit" data-tip="${esc(`<strong>${r.engine_display}</strong><br>${wl.label}: <span class='mono'>${fmt(val, 2)} tok/s</span>`)}" x="${padL}" y="${barY}" width="${barW}" height="8" rx="3" fill="${wl.color}" opacity="0.92" />`;
+        svg += `<rect class="chart-hit" data-tip="${esc(`<strong>${esc(r.engine_display)}</strong><br>${wl.label}: <span class='mono'>${fmt(val, 2)} tok/s</span>`)}" x="${padL}" y="${barY}" width="${barW}" height="8" rx="3" fill="${wl.color}" opacity="0.92" />`;
         if (wi === 1) {
           svg += `<text x="${padL + barW + 6}" y="${barY + 7}" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">${fmt(val, 1)}</text>`;
         }
@@ -1176,7 +1137,7 @@
       const d = pts.map((p, idx) => `${idx === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
       svg += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.92" />`;
       pts.forEach((p) => {
-        const tip = `<strong>${r.engine_display}</strong> (${r.fidelity})<br>${p.label}: <span class='mono'>${fmt(p.v, 1)} ${cfg.unit}</span>`;
+        const tip = `<strong>${esc(r.engine_display)}</strong> (${esc(r.fidelity)})<br>${p.label}: <span class='mono'>${fmt(p.v, 1)} ${cfg.unit}</span>`;
         svg += `<circle class="chart-hit" data-tip="${esc(tip)}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="${c}" stroke="var(--bg-elevated-solid)" stroke-width="2" />`;
       });
     });
@@ -1220,7 +1181,7 @@
       const c = colorFor(r);
       const barW = Math.max(4, (wall / niceMax) * plotW);
 
-      const tip = `<strong>${r.engine_display}</strong><br>Median wall: <span class='mono'>${fmt(wall, 2)} s</span><br>Max visible gap: <span class='mono'>${fmt(gap, 2)} s</span>${inc ? "<br><em>Incomplete visible stream</em>" : ""}`;
+      const tip = `<strong>${esc(r.engine_display)}</strong><br>Median wall: <span class='mono'>${fmt(wall, 2)} s</span><br>Max visible gap: <span class='mono'>${fmt(gap, 2)} s</span>${inc ? "<br><em>Incomplete visible stream</em>" : ""}`;
       svg += `<text x="${padL - 12}" y="${y0 + 19}" text-anchor="end" fill="var(--text)" font-size="12" font-weight="600">${esc(shortEngineLabel(r))}</text>`;
       svg += `<rect class="chart-hit" data-tip="${esc(tip)}" x="${padL}" y="${y0 + 6}" width="${barW}" height="18" rx="4" fill="${c}" opacity="${inc ? "0.55" : "0.9"}" />`;
       svg += `<text x="${padL + barW + 8}" y="${y0 + 19}" fill="var(--text-muted)" font-size="11" font-family="var(--font-mono)">${fmt(wall, 2)}s${inc ? "*" : ""} <tspan fill="var(--text-dim)">(gap ${fmt(gap, 2)}s)</tspan></text>`;
@@ -1615,6 +1576,7 @@
 
   async function boot() {
     initTheme();
+    $("leaderboardRoot").addEventListener("click", handleLeaderboardClick);
     $("drawerClose").addEventListener("click", () => closeDrawer(true));
     $("drawerBackdrop").addEventListener("click", () => closeDrawer(true));
     $("openAboutBtn").addEventListener("click", () => openAboutModal(false));

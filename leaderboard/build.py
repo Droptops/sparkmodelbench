@@ -312,7 +312,37 @@ def compute_composite(metrics, fidelity_anchor=None, family_anchor=None):
     }
 
 
+def _validate_measurements(value, path="lanes"):
+    """Reject impossible measurements before they can influence family anchors."""
+    if isinstance(value, dict):
+        if "passed" in value and "total" in value:
+            passed, total = value["passed"], value["total"]
+            if (type(passed) is not int or type(total) is not int
+                    or not 0 <= passed <= total):
+                raise ValueError(f"{path}: expected integer 0 <= passed <= total")
+        for key, item in value.items():
+            _validate_measurements(item, f"{path}.{key}")
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            _validate_measurements(item, f"{path}[{i}]")
+    elif type(value) in (int, float) and (not math.isfinite(value) or value < 0):
+        raise ValueError(f"{path}: expected a finite, nonnegative measurement")
+
+
 def load_and_validate_run(run_dir: Path):
+    """Return validation errors for malformed submissions, never a partial run."""
+    try:
+        compiled, errors = _load_run(run_dir)
+        # Metadata is published too: --check must not accept NaN/Infinity that
+        # the strict JSON writer would later reject (including nested fields).
+        if compiled is not None:
+            json.dumps(compiled, allow_nan=False)
+        return (None if errors else compiled), errors
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError, OSError) as exc:
+        return None, [f"{run_dir.name}: invalid submission: {exc}"]
+
+
+def _load_run(run_dir: Path):
     errors = []
     entry_path = run_dir / "entry.json"
     result_path = run_dir / "result.json"
@@ -327,8 +357,12 @@ def load_and_validate_run(run_dir: Path):
     result = json.loads(result_path.read_text())
 
     for field in REQUIRED_ENTRY_FIELDS:
-        if not entry.get(field):
+        if not isinstance(entry.get(field), str) or not entry[field].strip():
             errors.append(f"{run_dir.name}: entry.json missing required field '{field}'")
+
+    memory = entry.get("min_memory_gb", 64)
+    if type(memory) not in (int, float) or not math.isfinite(memory) or memory <= 0:
+        errors.append(f"{run_dir.name}: min_memory_gb must be finite and positive")
 
     if entry.get("id") != run_dir.name:
         errors.append(f"{run_dir.name}: entry.json id '{entry.get('id')}' != directory name")
@@ -343,6 +377,9 @@ def load_and_validate_run(run_dir: Path):
         errors.append(f"{run_dir.name}: result.json missing 'lanes' or 'appliance'")
         return None, errors
 
+    if errors:
+        return None, errors
+
     lanes = dict(result["lanes"])
     if "concurrency" not in lanes and conc_path.is_file():
         conc_data = json.loads(conc_path.read_text())
@@ -350,6 +387,8 @@ def load_and_validate_run(run_dir: Path):
             lanes["concurrency"] = conc_data["lanes"]["concurrency"]
         elif isinstance(conc_data, dict) and isinstance(conc_data.get("1"), dict) and "aggregate_tokens_s" in conc_data["1"]:
             lanes["concurrency"] = conc_data
+
+    _validate_measurements(lanes)
 
     appliance = result["appliance"]
 
@@ -473,6 +512,10 @@ def load_and_validate_run(run_dir: Path):
         })
 
     q_override = entry.get("quality_passed_override")
+    if q_override is not None and (type(q_override) is not int or not 0 <= q_override <= q_total):
+        raise ValueError("quality_passed_override must be an integer between zero and task count")
+    if quality_passed_tasks - quality_lane.keys():
+        raise ValueError("quality_passed_tasks names tasks absent from the quality lane")
     quality_summary = {
         "passed": q_override if q_override is not None else q_passed,
         "raw_passed": q_passed,
@@ -710,12 +753,8 @@ def build(check_only=False):
         by_package.setdefault(pkg_key, []).append(r)
 
     for pkg_runs in by_package.values():
-        pkg_runs.sort(key=lambda r: (-r["composite"]["total"], r["date"], r["id"]))
         # Tie-break equal SparkIndex by newest date descending
-        best_score = pkg_runs[0]["composite"]["total"]
-        tied = [r for r in pkg_runs if r["composite"]["total"] == best_score]
-        tied.sort(key=lambda r: (r["date"], r["id"]), reverse=True)
-        winner = tied[0]
+        winner = max(pkg_runs, key=lambda r: (r["composite"]["total"], r["date"], r["id"]))
         hist_count = len(pkg_runs) - 1
         for r in pkg_runs:
             r["history_count"] = hist_count
@@ -764,7 +803,7 @@ def build(check_only=False):
 
     if not check_only:
         OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-        OUT_PATH.write_text(json.dumps(payload, indent=2) + "\n")
+        OUT_PATH.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")
         print(f"Wrote {len(runs)} runs to {OUT_PATH.relative_to(ROOT)}")
     else:
         print(f"Validated {len(runs)} runs cleanly.")
