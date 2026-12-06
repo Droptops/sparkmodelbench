@@ -1,2 +1,5 @@
 site/data/leaderboard.json text eol=lf
 fidelity_corpus.json text eol=lf
+leaderboard/runs/qwen4-35b-a3b-sparkqwen-strict/fidelity.json text eol=lf
+leaderboard/runs/qwen4-35b-a3b-sparkqwen-strict/needles.json text eol=lf
+leaderboard/runs/qwen4-35b-a3b-sparkqwen-strict/result.json text eol=lf

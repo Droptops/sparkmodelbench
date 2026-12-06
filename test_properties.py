@@ -17,6 +17,7 @@ import re
 import tempfile
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from hypothesis import given, settings, strategies as st
 
@@ -328,6 +329,39 @@ class RunnerProperties(unittest.TestCase):
         self.assertNotIn('Outside the declared context limit', card)
 
 
+class ReceiptProperties(unittest.TestCase):
+    def test_fidelity_and_needle_sidecars_match_the_primary_result(self):
+        for result_file in (ROOT / 'leaderboard/runs').glob('*/result.json'):
+            lanes = json.loads(result_file.read_bytes())['lanes']
+            for lane in ('fidelity', 'needles'):
+                sidecar = result_file.with_name(lane + '.json')
+                if sidecar.is_file() and lane in lanes:
+                    with self.subTest(run=result_file.parent.name, lane=lane):
+                        self.assertEqual(json.loads(sidecar.read_bytes())['summary'], lanes[lane])
+
+    def test_verified_quantized_derivatives_cannot_be_labeled_official_lossless(self):
+        # The two pinned model cards in docs/bug-history.md identify these derivatives.
+        derivatives = {
+            ('RadixArk/Qwen4-35B-A3B-NVFP4', '7d83fac3c8f038eebf69d6373e332853fb5001a7'),
+            ('Enntity/Qwen4-35B-A3B-NVFP4', '1b897f6298f069b4c738eed6fb00499cdb82ea90'),
+        }
+        for entry_file in (ROOT / 'leaderboard/runs').glob('*/entry.json'):
+            appliance = json.loads(entry_file.with_name('result.json').read_bytes())['appliance']
+            if (appliance.get('model'), appliance.get('model_revision')) in derivatives:
+                with self.subTest(run=entry_file.parent.name):
+                    self.assertNotEqual(json.loads(entry_file.read_bytes())['fidelity'], 'lossless')
+
+    def test_explicit_unedited_quality_counts_match_artifact_verdicts(self):
+        pattern = r'\b(\d+)\s*/\s*(\d+)\s+(?:artifacts passed grading|RigMark Quality in the full unedited run)\b'
+        for entry_file in (ROOT / 'leaderboard/runs').glob('*/entry.json'):
+            notes = json.loads(entry_file.read_bytes()).get('notes', '')
+            for passed, total in re.findall(pattern, notes, re.IGNORECASE):
+                quality = json.loads(entry_file.with_name('result.json').read_bytes())['lanes']['quality']
+                with self.subTest(run=entry_file.parent.name):
+                    self.assertEqual((int(passed), int(total)),
+                                     (sum(task['passed'] for task in quality.values()), len(quality)))
+
+
 class SubmissionProperties(unittest.TestCase):
     def check_submission(self, mutate_entry=lambda x: None, mutate_result=lambda x: None):
         exemplar = json.loads(next((ROOT / 'leaderboard/runs').glob('*/entry.json')).read_text())
@@ -343,6 +377,18 @@ class SubmissionProperties(unittest.TestCase):
             (path / 'entry.json').write_text(json.dumps(entry))
             (path / 'result.json').write_text(json.dumps(result))
             return lb.load_and_validate_run(path)
+
+    @given(st.lists(st.tuples(st.booleans(), st.booleans()), min_size=1, max_size=16))
+    def test_artifact_verdicts_are_independent_of_conversation_completion(self, outcomes):
+        tasks = {f'task-{i}': dict(passed=passed, finished=finished)
+                 for i, (passed, finished) in enumerate(outcomes)}
+        run, errors = self.check_submission(mutate_result=lambda r: r['lanes'].update(quality=tasks))
+        self.assertFalse(errors)
+        summary = run['metrics']['quality']
+        self.assertEqual(summary['passed'], sum(passed for passed, _ in outcomes))
+        self.assertEqual(summary['raw_passed'], summary['passed'])
+        self.assertEqual({row['task']: (row['passed'], row['finished']) for row in summary['tasks']},
+                         {name: (task['passed'], task['finished']) for name, task in tasks.items()})
 
     @given(st.text(st.characters(min_codepoint=128, exclude_categories=('Cs',)), min_size=1, max_size=12))
     @settings(max_examples=20)
@@ -484,6 +530,43 @@ class SubmissionProperties(unittest.TestCase):
         self.assertFalse(errors)
         self.assertEqual(compiled['metrics']['cold_cache_verified'],
                          bool(cached) and all(value == 0 for value in cached))
+
+    @given(st.booleans(), st.sampled_from(['cold', 'warm_replay']),
+           st.sampled_from([False, [False], [0.0], '0', {}]))
+    def test_measurements_and_cache_counts_are_type_checked(self, boolean, phase, bad_counts):
+        run, errors = self.check_submission(mutate_result=lambda r: r['lanes'].update(
+            decode={'code': {'tokens_s': boolean}}))
+        self.assertIsNone(run)
+        self.assertTrue(errors)
+        row = dict(ttft_s=1.2, tokens_s=123, cached_tokens=[0])
+        prefill = {'8192': {'cold': dict(row), 'warm_replay': dict(row)}}
+        prefill['8192'][phase]['cached_tokens'] = bad_counts
+        run, errors = self.check_submission(mutate_result=lambda r: r['lanes'].update(prefill=prefill))
+        self.assertIsNone(run)
+        self.assertTrue(errors)
+        if phase == 'cold':
+            result = dict(model='test', appliance=dict(hardware='cpu', serving_engine='fixture'),
+                          suite='abc', comparison_id='one', portable=False, errors={}, lanes={'prefill': prefill})
+            self.assertIn('unverified', render(result))
+
+
+class PublishedSnapshotTest(unittest.TestCase):
+    def test_rebuilds_frozen_v6_leaderboard_byte_for_byte(self):
+        revision = 'd0a2fcda3cc0ac3bc47c1624867996a485964f63'
+        inputs = subprocess.check_output(['git', 'archive', '--format=zip', revision,
+                                          'protocol.json', 'leaderboard/runs'], cwd=ROOT)
+        expected = subprocess.check_output(['git', 'show', f'{revision}:site/data/leaderboard.json'], cwd=ROOT)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with ZipFile(io.BytesIO(inputs)) as archive:
+                archive.extractall(root)
+            output = root / 'leaderboard.json'
+            with patch.object(lb, 'ROOT', root), patch.object(lb, 'RUNS_DIR', root / 'leaderboard/runs'), \
+                 patch.object(lb, 'OUT_PATH', output), patch('builtins.print'):
+                self.assertEqual(lb.build(check_only=True), 0)
+                self.assertFalse(output.exists())
+                self.assertEqual(lb.build(), 0)
+            self.assertTrue(output.read_bytes() == expected, f'compiled bytes differ from {revision}')
 
 
 if __name__ == '__main__':

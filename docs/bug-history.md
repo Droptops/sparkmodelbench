@@ -43,6 +43,9 @@ the pinned submodules. Generated tests are empirical evidence, not formal proofs
 | `8d1730b`: echo logprobs unsupported by some engines | First supported mode wins; later chunks reuse it without repeated failed attempts | `FidelityProperties.test_fallback_selects_first_supported_mode_and_reuses_it` |
 | `6a1c9a7`: short chunks exceeded 1,024 prompt-logprob tokens | Every frozen short prompt fits 1,024 tokens under the pinned Qwen3-4B-Instruct-2507 tokenizer | The offline token-cap check below measures both corpus revisions. |
 | `9dc93e7`: stale README chunk count | Every short-corpus count in the README and every displayed short-bucket count for this corpus matches its actual cardinality | `FidelityProperties.test_readme_short_chunk_counts_match_frozen_corpus` caught [12, 46] in the parent revision and passed [46, 46] at the fix. The browser check reads the visible drawer text for all 35 supported receipts whose SHA-256 prefix matches the frozen corpus. |
+| `171211a`: Strict mislabeled as lossless | A receipt naming a pinned, documented quantized derivative cannot claim unmodified official weights. | The label check in `ReceiptProperties` fails on the parent of this commit and passes at the fix. It covers both pinned derivatives below. |
+| `18b2bc5`, `0e679b4`: replaced Strict and Spark measurements | When both forms are present, the raw fidelity or needle receipt summary agrees with its lane in `result.json`. | The sidecar check in `ReceiptProperties` found two mismatches at the Strict replacement. It also rejects a synthetic mix of the earlier Spark sidecars with the replacement Spark result. |
+| `a90736b`: Atlas artifact grades confused with conversation completion | Explicit unedited quality counts agree with the number of artifacts whose receipt says `passed`. The builder preserves each task's independent `finished` flag. | The annotation check in `ReceiptProperties` fails on the parent and passes at this commit. A generated `SubmissionProperties` test varies both flags independently. |
 | `3347a31`: SGLang OpenAI API omits prompt logprobs | Echo, prompt-logprobs and native SGLang representations yield identical token sequences and NLL; generated output never enters prompt NLL | Three format/scoring properties in `FidelityProperties`; fallback property includes all three modes |
 | `0272c09`: SGLang 32K allocation threatens local unified memory | Guard exactly local SGLang endpoints below memory threshold; do not infer remote host memory from client memory | `FidelityProperties.test_memory_guard_only_applies_to_local_sglang_under_threshold`; tests policy, not an actual 32 GiB allocation |
 | `977a325`: fidelity distinguishes both positive and negative NLL drift | Absolute-drift penalty is symmetric and cannot improve with increasing drift | `ScoringProperties.test_fidelity_penalizes_absolute_drift_symmetrically` |
@@ -83,6 +86,51 @@ short prompts exceeded the cap at 1,612–2,754 tokens. After resegmentation the
 commit title's 800-token figure and fits the 1,024-token endpoint limit. Other
 tokenizers and server-side prompt wrapping require their own measurements.
 
+### Checkpoint and receipt provenance
+
+The label check uses exact submitted model IDs and revisions. Both model cards
+identify their weights as quantized derivatives of the upstream Qwen model.
+SparkModelBench reserves the lossless label for unmodified official checkpoint
+weights. The cards establish checkpoint lineage. The appliance's model ID,
+deployed weights, hardware and actual benchmark execution remain self-reported.
+[RadixArk pinned card](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4/blob/7d83fac3c8f038eebf69d6373e332853fb5001a7/README.md) ·
+[Enntity pinned card](https://huggingface.co/Enntity/Qwen4-35B-A3B-NVFP4/blob/1b897f6298f069b4c738eed6fb00499cdb82ea90/README.md)
+
+At `18b2bc5` the Strict package switched to official FP8. The updated
+`result.json` reported short, long and overall NLLs of 1.315623, 0.607255
+and 0.915244. Its old fidelity sidecar reported 1.326288, 0.616508 and
+0.925111. Each of the three buckets differed in `mean_nll`, `ppl` and `wall_s`.
+The old needles sidecar reported 144.94 seconds against the new result's
+173.98 seconds. The other four differences were `wall_s` at depths 16K, 32K,
+64K and 128K. Both receipts recorded 24 of 24 needle answers correct.
+
+The source linked in Strict's entry contains the matching complete raw receipts.
+Its primary result matches the submitted Git blob byte for byte, including
+trial `qwen4-35b-a3b-20261204-strict` and checkpoint revision
+`4d35041fcd017a5608bd83bb65388757919d029c`. The two sidecars were
+restored from those original bytes. All three SHA-256 digests were verified
+against the publisher's manifest at that source revision.
+[Strict source receipts](https://github.com/Enntity/sparkqwen/tree/82aef8363f2ae61251fd585637b9cd2b496d02db/results/2026-12-04-qwen4-35b-a3b/raw/strict) ·
+[SHA256SUMS](https://github.com/Enntity/sparkqwen/blob/82aef8363f2ae61251fd585637b9cd2b496d02db/results/2026-12-04-qwen4-35b-a3b/raw/strict/SHA256SUMS)
+
+| Strict file | SHA-256 |
+|---|---|
+| `result.json` | `d60d88fa01a2cf6d0ea16cb851751c12cb4e41a1586519d3f49858f35cc447f0` |
+| `fidelity.json` | `8c4efae290bb24daed31803e7799a21a7a450e73ccdf01a07f0b44bd69bc3992` |
+| `needles.json` | `811481ae34dbf90aa4dc8db26edcafc318422ba54d9a799291220899a6457f9d` |
+
+The sidecar comparison now passes for all 50 available pairs in each lane.
+The 51-run build matches `d0a2fcd:site/data/leaderboard.json` byte for byte.
+For the Spark replacement at `0e679b4`, the primary result, fidelity and needle
+files all match their original source and SHA-256 manifest. A coherent older
+measurement can also pass these consistency checks.
+[Spark source receipts](https://github.com/Enntity/sparkqwen/tree/9010cbebc9e55d3c7a39e0446c9f18b36f3e1085/results/2026-12-04-qwen4-35b-a3b/raw/spark)
+
+In Atlas PR #483, nine of twelve artifacts passed. Six of those conversations
+finished. The other three passing artifacts came from `python-expiry`,
+`go-worker-pool` and `go-transfer-ledger`. The revised annotation agrees with
+the recorded flags. Independent re-grading would require the task artifacts and grader.
+
 ## Fixes requiring separate evidence
 
 These are deliberately not reported as fully converted into semantic property tests.
@@ -92,8 +140,6 @@ for every tokenizer, GPU memory survival, or the entire Docker execution environ
 
 | Change | Remaining verification requirement |
 |---|---|
-| `171211a`, `18b2bc5`, `0e679b4`: corrected quantization/checkpoint labels or replacement measurements | Receipt provenance and hardware/checkpoint evidence are required; generated numerical inputs cannot verify the factual labels |
-| `a90736b`: Atlas quality outcome clarification | Raw versus annotated task outcomes need factual review of the submitted receipts |
 | `385992b`: table-width layout correction | Frontend browser test asserts mobile table scrolling; exhaustive device/layout coverage remains unproven |
 
 `a3e0b42` (URL deep links), `918e86b` (TP/memory grouping), `fa1108d`

@@ -107,8 +107,8 @@ def render(result):
                 skipped.append(str(depth))
             else:
                 first, replay = r["cold"], r["warm_replay"]
-                observed = first["cached_tokens"]
-                verified = bool(observed) and all(n == 0 for n in observed)
+                observed = first.get("cached_tokens")
+                verified = isinstance(observed, list) and bool(observed) and all(type(n) is int and n == 0 for n in observed)
                 lines.append(f"| {depth} | {number(first['ttft_s'])} | {number(first['tokens_s'])} | "
                              f"{number(replay['ttft_s'])} | {number(replay['tokens_s'])} | "
                              f"{'zero cached tokens reported' if verified else 'unverified'} |")

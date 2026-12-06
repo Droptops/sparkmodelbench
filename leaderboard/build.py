@@ -55,6 +55,8 @@ PREFILL_SCORED_DEPTHS = ("8192", "32768", "65536", "131072")
 def _round(v, digits=2):
     if v is None:
         return None
+    if type(v) is bool:
+        raise ValueError("expected a numeric measurement, received a boolean")
     return round(v, digits)
 
 
@@ -432,6 +434,11 @@ def _load_run(run_dir: Path):
             any_prefill = True
             cold = row["cold"]
             replay = row["warm_replay"]
+            for sample in (cold, replay):
+                counts = sample.get("cached_tokens")
+                if counts is not None and (not isinstance(counts, list) or
+                        any(n is not None and type(n) is not int for n in counts)):
+                    raise ValueError(f"prefill {depth}: cached_tokens must be an array of integer counts or nulls")
             observed = cold.get("cached_tokens") or []
             verified = bool(observed) and all(n == 0 for n in observed)
             if not verified:
