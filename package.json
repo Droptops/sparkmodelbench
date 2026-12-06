@@ -4,7 +4,8 @@
   "scripts": {
     "test": "node --test tests/frontend-properties.test.cjs",
     "test:browser": "node tests/frontend-browser.cjs && node tests/frontend-sort-browser.cjs",
-    "bench:frontend": "node scripts/benchmark_frontend.cjs"
+    "bench:frontend": "node scripts/benchmark_frontend.cjs",
+    "bench:charts": "node scripts/benchmark-chart-transitions.cjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

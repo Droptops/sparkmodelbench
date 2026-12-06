@@ -139,39 +139,8 @@ def render_html(variant, summary, logo_data_uri):
         for _, label, pts, color in PILLARS
     )
 
-    # Layout tuning per aspect ratio
-    if is_banner:
-        frame_pad = "22px 34px 18px"
-        grid_cols = "1.06fr 0.94fr"
-        col_gap = "38px"
-        title_size = "78px"
-        sub_size = "20.5px"
-        logo_h = "46px"
-        hero_gap = "17px"
-        row_pad = "11px 15px"
-        fam_size = "17.5px"
-        sub_row_size = "12.5px"
-        bar_w = "154px"
-        score_size = "18.5px"
-        chip_size = "12.5px"
-        chip_pad = "6px 11px"
-        footer_size = "14px"
-    else:
-        frame_pad = "26px 34px 22px"
-        grid_cols = "1.02fr 0.98fr"
-        col_gap = "30px"
-        title_size = "62px"
-        sub_size = "18px"
-        logo_h = "44px"
-        hero_gap = "20px"
-        row_pad = "13.5px 15px"
-        fam_size = "16.5px"
-        sub_row_size = "12px"
-        bar_w = "118px"
-        score_size = "17.5px"
-        chip_size = "11.5px"
-        chip_pad = "5.5px 9px"
-        footer_size = "13.5px"
+    def size(banner, social):
+        return banner if is_banner else social
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -244,7 +213,7 @@ def render_html(variant, summary, logo_data_uri):
     width: 100%;
     height: 100%;
     border-radius: 22px;
-    padding: {frame_pad};
+    padding: {size("22px 34px 18px", "26px 34px 22px")};
     background: linear-gradient(155deg, rgba(11, 16, 28, 0.88) 0%, rgba(5, 9, 18, 0.94) 100%);
     border: 1.5px solid rgba(0, 229, 255, 0.28);
     box-shadow:
@@ -274,8 +243,8 @@ def render_html(variant, summary, logo_data_uri):
 
   .main-grid {{
     display: grid;
-    grid-template-columns: {grid_cols};
-    gap: {col_gap};
+    grid-template-columns: {size("1.06fr 0.94fr", "1.02fr 0.98fr")};
+    gap: {size("38px", "30px")};
     align-items: center;
     flex: 1;
     min-height: 0;
@@ -285,7 +254,7 @@ def render_html(variant, summary, logo_data_uri):
   .hero {{
     display: flex;
     flex-direction: column;
-    gap: {hero_gap};
+    gap: {size("17px", "20px")};
   }}
 
   .brand-row {{
@@ -294,7 +263,7 @@ def render_html(variant, summary, logo_data_uri):
     gap: 13px;
   }}
   .brand-logo {{
-    height: {logo_h};
+    height: {size("46px", "44px")};
     width: auto;
     display: block;
     filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.35));
@@ -331,7 +300,7 @@ def render_html(variant, summary, logo_data_uri):
   }}
   h1 {{
     font-family: "Space Grotesk", sans-serif;
-    font-size: {title_size};
+    font-size: {size("78px", "62px")};
     font-weight: 700;
     letter-spacing: -0.035em;
     line-height: 1.0;
@@ -353,7 +322,7 @@ def render_html(variant, summary, logo_data_uri):
   }}
 
   .subtitle {{
-    font-size: {sub_size};
+    font-size: {size("20.5px", "18px")};
     font-weight: 500;
     color: #cbd5e1;
     line-height: 1.38;
@@ -424,11 +393,11 @@ def render_html(variant, summary, logo_data_uri):
     align-items: center;
     gap: 6px;
     font-family: "JetBrains Mono", monospace;
-    font-size: {chip_size};
+    font-size: {size("12.5px", "11.5px")};
     color: #cbd5e1;
     background: rgba(18, 26, 44, 0.92);
     border: 1px solid rgba(148, 163, 184, 0.18);
-    padding: {chip_pad};
+    padding: {size("6px 11px", "5.5px 9px")};
     border-radius: 999px;
     white-space: nowrap;
   }}
@@ -545,7 +514,7 @@ def render_html(variant, summary, logo_data_uri):
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    padding: {row_pad};
+    padding: {size("11px 15px", "13.5px 15px")};
     border-bottom: 1px solid rgba(148, 163, 184, 0.12);
   }}
   .lb-row:last-child {{ border-bottom: none; }}
@@ -564,7 +533,7 @@ def render_html(variant, summary, logo_data_uri):
   }}
   .lb-fam {{
     font-family: "Space Grotesk", sans-serif;
-    font-size: {fam_size};
+    font-size: {size("17.5px", "16.5px")};
     font-weight: 700;
     color: #f8fafc;
     letter-spacing: -0.015em;
@@ -593,7 +562,7 @@ def render_html(variant, summary, logo_data_uri):
     align-items: center;
     gap: 6px;
     font-family: "JetBrains Mono", monospace;
-    font-size: {sub_row_size};
+    font-size: {size("12.5px", "12px")};
     color: #94a3b8;
   }}
   .lb-eng {{ color: #cbd5e1; font-weight: 600; }}
@@ -606,7 +575,7 @@ def render_html(variant, summary, logo_data_uri):
     flex-shrink: 0;
   }}
   .lb-bar-track {{
-    width: {bar_w};
+    width: {size("154px", "118px")};
     height: 8px;
     border-radius: 999px;
     background: rgba(30, 41, 59, 0.9);
@@ -628,7 +597,7 @@ def render_html(variant, summary, logo_data_uri):
 
   .lb-score {{
     font-family: "JetBrains Mono", monospace;
-    font-size: {score_size};
+    font-size: {size("18.5px", "17.5px")};
     font-weight: 700;
     min-width: {58 if is_banner else 52}px;
     text-align: center;
@@ -662,7 +631,7 @@ def render_html(variant, summary, logo_data_uri):
     margin-top: {8 if is_banner else 10}px;
     border-top: 1px solid rgba(148, 163, 184, 0.14);
     font-family: "JetBrains Mono", monospace;
-    font-size: {footer_size};
+    font-size: {size("14px", "13.5px")};
   }}
   .url-live {{
     display: inline-flex;

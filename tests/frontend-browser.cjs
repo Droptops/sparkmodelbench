@@ -1,9 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { readFileSync, mkdirSync } = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const { resolve } = require('node:path');
 const { root, openHarness } = require('../scripts/frontend-harness.cjs');
+
+async function readDrawers(page) {
+  return page.evaluate(() => Array.from(document.querySelectorAll('tr[data-id]'), row => {
+    row.click();
+    const drawer = document.getElementById('detailDrawer');
+    const snapshot = { id: row.dataset.id, text: drawer.innerText,
+      html: drawer.innerHTML.replace(/>\s+</g, '><') };
+    document.getElementById('drawerClose').click();
+    return snapshot;
+  }));
+}
 
 (async () => {
   const harness = await openHarness();
@@ -20,11 +32,29 @@ const { root, openHarness } = require('../scripts/frontend-harness.cjs');
       await page.waitForSelector('tr[data-id]');
       const before = await page.locator('#leaderboardRoot').innerText();
       const beforeIds = await page.locator('tr[data-id]').evaluateAll(rows => rows.map(row => row.dataset.id));
+      const drawers = query === '?history=1' ? await readDrawers(page) : null;
       await page.unroute('**/app.js');
       await page.reload();
       await page.waitForSelector('tr[data-id]');
       assert.equal(await page.locator('#leaderboardRoot').innerText(), before, `visible content for ${query}`);
       assert.deepEqual(await page.locator('tr[data-id]').evaluateAll(rows => rows.map(row => row.dataset.id)), beforeIds);
+      if (drawers) {
+        const currentDrawers = await readDrawers(page);
+        assert.deepEqual(currentDrawers, drawers, 'current and archived detail drawers');
+        const corpus = readFileSync(resolve(root, 'fidelity_corpus.json'));
+        const chunkCount = JSON.parse(corpus).short.length;
+        const corpusHash = createHash('sha256').update(corpus).digest('hex').slice(0, 12);
+        const { runs } = JSON.parse(readFileSync(resolve(root, 'site/data/leaderboard.json')));
+        const matching = runs.filter(r => r.metrics.fidelity?.supported && r.metrics.fidelity.corpus_sha256 === corpusHash);
+        assert.ok(matching.length, 'expected a drawer with fidelity data for the frozen corpus');
+        for (const run of matching) {
+          const drawer = currentDrawers.find(row => row.id === run.id);
+          assert.ok(drawer, `missing drawer for ${run.id}`);
+          const count = drawer.text.match(/Short mixed \((\d+) chunks?\)/i);
+          assert.ok(count, `missing short-corpus count in ${run.id}`);
+          assert.equal(Number(count[1]), chunkCount, run.id);
+        }
+      }
     }
     await page.goto(harness.url + '/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0');
     await page.waitForSelector('tr[data-id]');
@@ -38,7 +68,9 @@ const { root, openHarness } = require('../scripts/frontend-harness.cjs');
     await page.goBack();
     assert.equal(await page.locator('#detailDrawer').getAttribute('aria-hidden'), 'false');
     await page.keyboard.press('Escape');
+    const originalTable = await page.locator('.leaderboard-table').elementHandle();
     await page.locator('[data-toggle-chart]').click();
+    assert.ok(await originalTable.evaluate(table => table.isConnected), 'opening charts preserves the table');
     const rowsBeforeChart = await page.locator('.leaderboard-table tbody').innerText();
     for (const mode of ['decode', 'prefill', 'concurrency', 'c4', 'composite']) {
       await page.evaluate(() => { window.savedTable = document.querySelector('.leaderboard-table'); });
@@ -47,9 +79,18 @@ const { root, openHarness } = require('../scripts/frontend-harness.cjs');
       assert.equal(await page.locator('.leaderboard-table tbody').innerText(), rowsBeforeChart);
       assert.equal(await page.locator('[data-chart-svg] svg').count(), 1);
     }
+    const firstChart = await page.locator('[data-chart-svg]').innerHTML();
+    await page.locator('[data-toggle-chart]').click();
+    assert.equal(await page.locator('[data-chart-model]').count(), 0, 'closed panels are absent from the document');
+    assert.ok(await originalTable.evaluate(table => table.isConnected), 'closing charts preserves the table');
+    await page.locator('[data-toggle-chart]').click();
+    assert.equal(await page.locator('[data-chart-svg]').innerHTML(), firstChart);
+    await page.locator('.chart-hit').first().hover();
+    assert.ok(await page.locator('#tooltip').isVisible(), 'restored charts retain working tooltips');
     const count = await page.locator('tr[data-id]').count();
     await page.locator('#historyToggle').click();
     assert.ok(await page.locator('tr[data-id]').count() > count);
+    assert.notEqual(await page.locator('[data-chart-svg]').innerHTML(), firstChart, 'history invalidates chart data');
     await page.locator('#searchInput').fill('zzzz nonexistent benchmark');
     assert.equal(await page.locator('tr[data-id]').count(), 0);
     await page.locator('#searchInput').fill('');

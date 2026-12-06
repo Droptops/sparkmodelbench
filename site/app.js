@@ -635,8 +635,6 @@
 
   function renderModelCard(modelFamily, rawRuns) {
     const runs = sortRuns(rawRuns);
-    const chartOpen = state.openCharts.has(modelFamily);
-    const chartMode = state.chartModeByModel.get(modelFamily) || "composite";
     const memRange = runs[0]?.memory_range || "";
     const hwShort = runs[0]?.hardware_short || "";
 
@@ -768,30 +766,6 @@
       })
       .join("");
 
-    const chartPanel = chartOpen
-      ? `<div class="model-chart-panel" data-chart-model="${esc(modelFamily)}">
-          <div class="chart-bar-head">
-            <span class="chart-caption" data-chart-caption="${esc(modelFamily)}"></span>
-            <div class="segmented" data-chart-tabs="${esc(modelFamily)}">
-              ${[
-                ["composite", "SparkIndex"],
-                ["decode", "Decode"],
-                ["prefill", "Cold Prefill"],
-                ["concurrency", "Concurrency"],
-                ["c4", "Staggered C4"],
-              ]
-                .map(
-                  ([k, lbl]) =>
-                    `<button class="seg-btn ${chartMode === k ? "active" : ""}" data-mode="${k}">${lbl}</button>`
-                )
-                .join("")}
-            </div>
-          </div>
-          <div class="chart-svg-slot" data-chart-svg="${esc(modelFamily)}"></div>
-          <div class="chart-legend" data-chart-legend="${esc(modelFamily)}"></div>
-        </div>`
-      : "";
-
     return `<section class="model-card hud-card">
       <div class="model-card-header">
         <div class="model-card-title-wrap">
@@ -803,12 +777,9 @@
           <button class="chart-toggle-btn share-link-btn" data-copy-model="${esc(modelFamily)}" type="button" title="Copy direct link to ${esc(modelFamily)}">
             Link ↗
           </button>
-          <button class="chart-toggle-btn ${chartOpen ? "open" : ""}" data-toggle-chart="${esc(modelFamily)}" type="button">
-            ${chartOpen ? "Hide Charts ▴" : "Charts ▾"}
-          </button>
+          <button class="chart-toggle-btn" data-toggle-chart="${esc(modelFamily)}" type="button">Charts ▾</button>
         </div>
       </div>
-      ${chartPanel}
       <div class="table-scroll">
         <table class="leaderboard-table">
           <thead>
@@ -832,6 +803,58 @@
         </table>
       </div>
     </section>`;
+  }
+
+  // A table replacement also invalidates its ordered runs and all five chart views.
+  const chartViews = new WeakMap();
+  function updateChart(button, visibleRuns) {
+    const model = button.dataset.toggleChart;
+    const open = state.openCharts.has(model);
+    if (button.classList.contains("open") !== open) {
+      button.classList.toggle("open", open);
+      button.textContent = open ? "Hide Charts ▴" : "Charts ▾";
+    }
+    let view = chartViews.get(button);
+    if (!open) {
+      view?.panel.remove();
+      hideTooltip();
+      return;
+    }
+    const header = button.closest(".model-card-header");
+    if (!view) {
+      const family = esc(model);
+      const modes = [["composite", "SparkIndex"], ["decode", "Decode"], ["prefill", "Cold Prefill"],
+        ["concurrency", "Concurrency"], ["c4", "Staggered C4"]];
+      header.insertAdjacentHTML("afterend", `<div class="model-chart-panel" data-chart-model="${family}">
+        <div class="chart-bar-head"><span class="chart-caption" data-chart-caption="${family}"></span>
+          <div class="segmented" data-chart-tabs="${family}">${modes.map(([key, label]) =>
+            `<button class="seg-btn" data-mode="${key}">${label}</button>`).join("")}</div></div>
+        <div class="chart-svg-slot" data-chart-svg="${family}"></div>
+        <div class="chart-legend" data-chart-legend="${family}"></div></div>`);
+      const tier = header.closest("[data-tier]").dataset.tier;
+      const runs = sortRuns((visibleRuns || filteredRuns()).filter(r => r.tp_tier === tier && r.model_family === model));
+      view = { panel: header.nextElementSibling, runs, frames: new Map() };
+      chartViews.set(button, view);
+    } else if (!view.panel.isConnected) {
+      header.after(view.panel);
+    }
+    const mode = state.chartModeByModel.get(model) || "composite";
+    if (view.mode === mode) return;
+    const panel = view.panel;
+    const caption = panel.querySelector("[data-chart-caption]");
+    const slot = panel.querySelector("[data-chart-svg]");
+    const legend = panel.querySelector("[data-chart-legend]");
+    panel.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+    const frame = view.frames.get(mode);
+    if (frame) {
+      caption.textContent = frame.caption;
+      slot.replaceChildren(frame.svg);
+      legend.replaceChildren(...frame.keys);
+    } else {
+      drawModelChart(model, view.runs, panel);
+      view.frames.set(mode, { caption: caption.textContent, svg: slot.firstElementChild, keys: [...legend.children] });
+    }
+    view.mode = mode;
   }
 
   function render() {
@@ -872,12 +895,8 @@
       })
       .join("");
 
-    for (const card of root.querySelectorAll(".model-card")) {
-      const panel = card.querySelector("[data-chart-model]");
-      if (!panel) continue;
-      const mf = panel.dataset.chartModel;
-      const tier = card.closest("[data-tier]").dataset.tier;
-      drawModelChart(mf, sortRuns(runs.filter((r) => r.tp_tier === tier && r.model_family === mf)), panel);
+    for (const button of root.querySelectorAll("[data-toggle-chart]")) {
+      if (state.openCharts.has(button.dataset.toggleChart)) updateChart(button, runs);
     }
   }
 
@@ -894,24 +913,18 @@
       state.sortDir = state.sortKey === sort ? (state.sortDir === "desc" ? "asc" : "desc")
         : LOWER_IS_BETTER_SORTS.has(sort) ? "asc" : "desc";
       state.sortKey = sort;
-    } else if (toggleChart) {
-      if (state.openCharts.has(toggleChart)) state.openCharts.delete(toggleChart);
-      else state.openCharts.add(toggleChart);
-    } else if (mode) {
-      const mf = target.closest("[data-chart-model]").dataset.chartModel;
-      state.chartModeByModel.set(mf, mode);
-      // A chart-mode change does not change any table rows.
-      for (const panel of $("leaderboardRoot").querySelectorAll("[data-chart-model]")) {
-        if (panel.dataset.chartModel !== mf) continue;
-        panel.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
-        const tier = panel.closest("[data-tier]").dataset.tier;
-        drawModelChart(mf, sortRuns(filteredRuns().filter((r) => r.tp_tier === tier && r.model_family === mf)), panel);
-      }
-      if (state.model === mf) syncUrl(false);
+      syncUrl(false);
+      render();
       return;
     }
-    syncUrl(false);
-    render();
+    const model = toggleChart || target.closest("[data-chart-model]").dataset.chartModel;
+    if (mode) state.chartModeByModel.set(model, mode);
+    else if (state.openCharts.has(model)) state.openCharts.delete(model);
+    else state.openCharts.add(model);
+    for (const button of $("leaderboardRoot").querySelectorAll("[data-toggle-chart]")) {
+      if (button.dataset.toggleChart === model) updateChart(button);
+    }
+    if (toggleChart || state.model === model) syncUrl(false);
   }
 
   /* ---------------- Per-Model SVG Charts ---------------- */
@@ -1205,6 +1218,16 @@
 
     const sections = [];
 
+    function addTable(title, headers, rows) {
+      sections.push(`<div class="drawer-section">
+        <h3>${title}</h3>
+        <table class="sub-table">
+          <thead><tr>${headers}</tr></thead>
+          <tbody>${rows.join("")}</tbody>
+        </table>
+      </div>`);
+    }
+
     const sub = r.composite.subscores || {};
     const repSpdLabel = sub.replay_speedup != null
       ? (sub.replay_speedup >= 1.15 ? ` (${sub.replay_speedup >= 10 ? Math.round(sub.replay_speedup) : fmt(sub.replay_speedup, 1)}×)` : " (no cache)")
@@ -1265,81 +1288,61 @@
 
     const pkgRuns = packageHistoryFor(r);
     if (pkgRuns.length > 1) {
-      sections.push(`<div class="drawer-section">
-        <h3>Package Version History (${pkgRuns.length} recorded measurements)</h3>
-        <table class="sub-table">
-          <thead><tr><th>Date</th><th>Version</th><th class="num">SparkIndex</th><th class="num">Quality</th><th class="num">Code</th><th class="num">C8 Agg</th><th>Status</th></tr></thead>
-          <tbody>
-            ${pkgRuns
-              .map((pr) => {
-                const isThis = pr.id === r.id;
-                const isBest = pr.is_current_best !== false;
-                const stBadge = isBest
-                  ? `<span class="badge badge-pass">${isThis ? "Current · Viewing" : "Current best"}</span>`
-                  : `<span class="badge ${isThis ? "badge-history" : "badge-archived"}">${isThis ? "Viewing" : "Historical"}</span>`;
-                return `<tr class="history-row-clickable ${isThis ? "history-row-current" : ""}" data-open-run="${esc(pr.id)}">
-                  <td class="mono">${esc(pr.date)}</td>
-                  <td>${esc(pr.engine_display)}</td>
-                  <td class="num mono">${fmt(pr.composite?.total, 1)}</td>
-                  <td class="num">${pr.metrics.quality.passed}/${pr.metrics.quality.total}</td>
-                  <td class="num">${fmt(pr.metrics.decode.code?.tokens_s, 1)}</td>
-                  <td class="num">${fmt(pr.metrics.concurrency["8"]?.aggregate_tokens_s, 1)}</td>
-                  <td>${stBadge}</td>
-                </tr>`;
-              })
-              .join("")}
-          </tbody>
-        </table>
-      </div>`);
+      addTable(
+        `Package Version History (${pkgRuns.length} recorded measurements)`,
+        '<th>Date</th><th>Version</th><th class="num">SparkIndex</th><th class="num">Quality</th><th class="num">Code</th><th class="num">C8 Agg</th><th>Status</th>',
+        pkgRuns.map((pr) => {
+          const isThis = pr.id === r.id;
+          const isBest = pr.is_current_best !== false;
+          const stBadge = isBest
+            ? `<span class="badge badge-pass">${isThis ? "Current · Viewing" : "Current best"}</span>`
+            : `<span class="badge ${isThis ? "badge-history" : "badge-archived"}">${isThis ? "Viewing" : "Historical"}</span>`;
+          return `<tr class="history-row-clickable ${isThis ? "history-row-current" : ""}" data-open-run="${esc(pr.id)}">
+            <td class="mono">${esc(pr.date)}</td>
+            <td>${esc(pr.engine_display)}</td>
+            <td class="num mono">${fmt(pr.composite?.total, 1)}</td>
+            <td class="num">${pr.metrics.quality.passed}/${pr.metrics.quality.total}</td>
+            <td class="num">${fmt(pr.metrics.decode.code?.tokens_s, 1)}</td>
+            <td class="num">${fmt(pr.metrics.concurrency["8"]?.aggregate_tokens_s, 1)}</td>
+            <td>${stBadge}</td>
+          </tr>`;
+        })
+      );
     }
 
     if (m.quality.tasks.length) {
-      sections.push(`<div class="drawer-section">
-        <h3>RigMark Quality (${m.quality.passed}/${m.quality.total}${m.quality.has_footnote ? "*" : ""} passed · ${fmt(m.quality.total_wall_s, 1)} s total)</h3>
-        <table class="sub-table">
-          <thead><tr><th>Task</th><th>Passed</th><th>Finished</th><th class="num">Seconds</th><th class="num">Output tokens</th></tr></thead>
-          <tbody>
-            ${m.quality.tasks
-              .map(
-                (t) => `<tr>
-              <td class="mono">${esc(t.task)}</td>
-              <td><span class="badge ${t.passed ? "badge-pass" : "badge-fail"}">${t.passed ? "Pass" : "Fail"}</span></td>
-              <td>${t.finished ? "Yes" : esc(t.failure || "No")}</td>
-              <td class="num">${fmt(t.wall_s, 2)}</td>
-              <td class="num">${fmtInt(t.tokens)}</td>
-            </tr>`
-              )
-              .join("")}
-          </tbody>
-        </table>
-      </div>`);
+      addTable(
+        `RigMark Quality (${m.quality.passed}/${m.quality.total}${m.quality.has_footnote ? "*" : ""} passed · ${fmt(m.quality.total_wall_s, 1)} s total)`,
+        '<th>Task</th><th>Passed</th><th>Finished</th><th class="num">Seconds</th><th class="num">Output tokens</th>',
+        m.quality.tasks.map((t) => `<tr>
+          <td class="mono">${esc(t.task)}</td>
+          <td><span class="badge ${t.passed ? "badge-pass" : "badge-fail"}">${t.passed ? "Pass" : "Fail"}</span></td>
+          <td>${t.finished ? "Yes" : esc(t.failure || "No")}</td>
+          <td class="num">${fmt(t.wall_s, 2)}</td>
+          <td class="num">${fmtInt(t.tokens)}</td>
+        </tr>`)
+      );
     }
 
     if (m.needles && m.needles.depths) {
       const nKeys = Object.keys(m.needles.depths).sort((a, b) => Number(a) - Number(b));
-      sections.push(`<div class="drawer-section">
-        <h3>Long-Context 2-Hop Needles (${m.needles.passed}/${m.needles.total} passed · ${fmt(m.needles.wall_s, 1)} s)</h3>
-        <table class="sub-table">
-          <thead><tr><th class="num">Target Depth</th><th class="num">Prompt Tokens</th><th>Passed</th><th class="num">Seconds</th></tr></thead>
-          <tbody>
-            ${nKeys
-              .map((k) => {
-                const d = m.needles.depths[k];
-                if (d.skip) {
-                  return `<tr><td class="num">${fmtInt(k)}</td><td colspan="3" style="color:var(--text-dim)">Skipped: ${esc(d.skip)}</td></tr>`;
-                }
-                const cls = d.passed === d.total ? "badge-pass" : d.passed > 0 ? "badge-partial" : "badge-fail";
-                return `<tr>
-                  <td class="num">${fmtInt(k)}</td>
-                  <td class="num">${fmtInt(d.prompt_tokens_median)}</td>
-                  <td><span class="badge ${cls}">${d.passed}/${d.total}</span></td>
-                  <td class="num">${fmt(d.wall_s, 1)}</td>
-                </tr>`;
-              })
-              .join("")}
-          </tbody>
-        </table>
-      </div>`);
+      addTable(
+        `Long-Context 2-Hop Needles (${m.needles.passed}/${m.needles.total} passed · ${fmt(m.needles.wall_s, 1)} s)`,
+        '<th class="num">Target Depth</th><th class="num">Prompt Tokens</th><th>Passed</th><th class="num">Seconds</th>',
+        nKeys.map((k) => {
+          const d = m.needles.depths[k];
+          if (d.skip) {
+            return `<tr><td class="num">${fmtInt(k)}</td><td colspan="3" style="color:var(--text-dim)">Skipped: ${esc(d.skip)}</td></tr>`;
+          }
+          const cls = d.passed === d.total ? "badge-pass" : d.passed > 0 ? "badge-partial" : "badge-fail";
+          return `<tr>
+            <td class="num">${fmtInt(k)}</td>
+            <td class="num">${fmtInt(d.prompt_tokens_median)}</td>
+            <td><span class="badge ${cls}">${d.passed}/${d.total}</span></td>
+            <td class="num">${fmt(d.wall_s, 1)}</td>
+          </tr>`;
+        })
+      );
     }
 
     if (m.fidelity) {
@@ -1359,23 +1362,18 @@
               <td colspan="4" style="color:var(--text-dim)">${esc(f.long_32k_note || f.long_32k_status)}</td>
               <td><span class="badge badge-partial">${esc(f.long_32k_status)}</span></td>
             </tr>`;
-        sections.push(`<div class="drawer-section">
-          <h3>Distribution Fidelity · Prompt Logprobs (API: <code>${esc(f.api_mode)}</code> · corpus <code>${esc(f.corpus_sha256)}</code>)</h3>
-          <table class="sub-table">
-            <thead><tr><th>Bucket</th><th class="num">Scored Tokens</th><th class="num">Mean NLL</th><th class="num">PPL</th><th class="num">ΔNLL vs Ref</th><th>Status</th></tr></thead>
-            <tbody>
-              <tr>
-                <td>Short mixed (46 chunks)</td>
-                <td class="num">${fmtInt(f.short_tokens)}</td>
-                <td class="num">${fmt(f.short_nll, 4)}</td>
-                <td class="num">${fmt(f.short_ppl, 3)}</td>
-                <td class="num">${fmtSigned(f.short_delta_nll, 4)}</td>
-                <td><span class="badge badge-pass">${f.short_non_finite ? `${f.short_non_finite} NaN` : "Verified"}</span></td>
-              </tr>
-              ${lRow}
-            </tbody>
-          </table>
-        </div>`);
+        addTable(
+          `Distribution Fidelity · Prompt Logprobs (API: <code>${esc(f.api_mode)}</code> · corpus <code>${esc(f.corpus_sha256)}</code>)`,
+          '<th>Bucket</th><th class="num">Scored Tokens</th><th class="num">Mean NLL</th><th class="num">PPL</th><th class="num">ΔNLL vs Ref</th><th>Status</th>',
+          [`<tr>
+            <td>Short mixed (46 chunks)</td>
+            <td class="num">${fmtInt(f.short_tokens)}</td>
+            <td class="num">${fmt(f.short_nll, 4)}</td>
+            <td class="num">${fmt(f.short_ppl, 3)}</td>
+            <td class="num">${fmtSigned(f.short_delta_nll, 4)}</td>
+            <td><span class="badge badge-pass">${f.short_non_finite ? `${f.short_non_finite} NaN` : "Verified"}</span></td>
+          </tr>`, lRow]
+        );
       } else {
         sections.push(`<div class="drawer-section">
           <h3>Distribution Fidelity · Prompt Logprobs</h3>
@@ -1386,54 +1384,42 @@
 
     const decRows = ["code", "prose", "structured"].filter((k) => m.decode[k]);
     if (decRows.length) {
-      sections.push(`<div class="drawer-section">
-        <h3>RigMark Decode (median of 5 samples)</h3>
-        <table class="sub-table">
-          <thead><tr><th>Workload</th><th class="num">Tok/s</th><th class="num">Last output (s)</th><th class="num">Median tokens</th><th class="num">Gates</th></tr></thead>
-          <tbody>
-            ${decRows
-              .map((k) => {
-                const d = m.decode[k];
-                return `<tr>
-                  <td>${k}</td>
-                  <td class="num">${fmt(d.tokens_s, 2)}</td>
-                  <td class="num">${fmt(d.last_s, 2)}</td>
-                  <td class="num">${fmtInt(d.output_tokens)}</td>
-                  <td class="num">${d.gate_passed}/${d.gate_total}</td>
-                </tr>`;
-              })
-              .join("")}
-          </tbody>
-        </table>
-      </div>`);
+      addTable(
+        "RigMark Decode (median of 5 samples)",
+        '<th>Workload</th><th class="num">Tok/s</th><th class="num">Last output (s)</th><th class="num">Median tokens</th><th class="num">Gates</th>',
+        decRows.map((k) => {
+          const d = m.decode[k];
+          return `<tr>
+            <td>${k}</td>
+            <td class="num">${fmt(d.tokens_s, 2)}</td>
+            <td class="num">${fmt(d.last_s, 2)}</td>
+            <td class="num">${fmtInt(d.output_tokens)}</td>
+            <td class="num">${d.gate_passed}/${d.gate_total}</td>
+          </tr>`;
+        })
+      );
     }
 
     const pfKeys = Object.keys(m.prefill).sort((a, b) => Number(a) - Number(b));
     if (pfKeys.length) {
-      sections.push(`<div class="drawer-section">
-        <h3>RigMark Prefill (Cold vs Immediate Replay)</h3>
-        <table class="sub-table">
-          <thead><tr><th class="num">Prompt</th><th class="num">Cold TTFT (s)</th><th class="num">Cold tok/s</th><th class="num">Replay TTFT (s)</th><th class="num">Replay tok/s</th><th>Cold cache</th></tr></thead>
-          <tbody>
-            ${pfKeys
-              .map((k) => {
-                const p = m.prefill[k];
-                if (p.skip) {
-                  return `<tr><td class="num">${fmtInt(k)}</td><td colspan="5" style="color:var(--text-dim)">Skipped: ${esc(p.skip)}</td></tr>`;
-                }
-                return `<tr>
-                  <td class="num">${fmtInt(k)}</td>
-                  <td class="num">${fmt(p.cold_ttft_s, 2)}</td>
-                  <td class="num">${fmt(p.cold_tokens_s, 1)}</td>
-                  <td class="num">${fmt(p.replay_ttft_s, 3)}</td>
-                  <td class="num">${fmtInt(p.replay_tokens_s)}</td>
-                  <td>${p.cold_cache_verified ? `<span class="badge-verified-sm">0 cached ✓</span>` : `<span class="badge badge-partial">unverified</span>`}</td>
-                </tr>`;
-              })
-              .join("")}
-          </tbody>
-        </table>
-      </div>`);
+      addTable(
+        "RigMark Prefill (Cold vs Immediate Replay)",
+        '<th class="num">Prompt</th><th class="num">Cold TTFT (s)</th><th class="num">Cold tok/s</th><th class="num">Replay TTFT (s)</th><th class="num">Replay tok/s</th><th>Cold cache</th>',
+        pfKeys.map((k) => {
+          const p = m.prefill[k];
+          if (p.skip) {
+            return `<tr><td class="num">${fmtInt(k)}</td><td colspan="5" style="color:var(--text-dim)">Skipped: ${esc(p.skip)}</td></tr>`;
+          }
+          return `<tr>
+            <td class="num">${fmtInt(k)}</td>
+            <td class="num">${fmt(p.cold_ttft_s, 2)}</td>
+            <td class="num">${fmt(p.cold_tokens_s, 1)}</td>
+            <td class="num">${fmt(p.replay_ttft_s, 3)}</td>
+            <td class="num">${fmtInt(p.replay_tokens_s)}</td>
+            <td>${p.cold_cache_verified ? `<span class="badge-verified-sm">0 cached ✓</span>` : `<span class="badge badge-partial">unverified</span>`}</td>
+          </tr>`;
+        })
+      );
     } else if (r.errors?.prefill) {
       sections.push(`<div class="drawer-section">
         <h3>RigMark Prefill</h3>
@@ -1442,48 +1428,34 @@
     }
 
     if (m.c4?.rounds?.length) {
-      sections.push(`<div class="drawer-section">
-        <h3>Staggered C4 (4×16K arrivals, 1s apart · median ${fmt(m.c4.median_wall_s, 2)} s)</h3>
-        <table class="sub-table">
-          <thead><tr><th>Round</th><th class="num">Wall (s)</th><th>Stream TTFTs (s)</th><th class="num">Max gap (s)</th><th>Complete</th></tr></thead>
-          <tbody>
-            ${m.c4.rounds
-              .map(
-                (rd) => `<tr>
-              <td class="mono">${esc(rd.round)}</td>
-              <td class="num">${fmt(rd.wall_s, 2)}</td>
-              <td class="mono">${rd.ttfts_s.map((t) => fmt(t, 2)).join(", ")}</td>
-              <td class="num">${fmt(rd.max_gap_s, 2)}</td>
-              <td><span class="badge ${rd.complete ? "badge-pass" : "badge-partial"}">${rd.complete ? "4/4" : "Partial"}</span></td>
-            </tr>`
-              )
-              .join("")}
-          </tbody>
-        </table>
-      </div>`);
+      addTable(
+        `Staggered C4 (4×16K arrivals, 1s apart · median ${fmt(m.c4.median_wall_s, 2)} s)`,
+        '<th>Round</th><th class="num">Wall (s)</th><th>Stream TTFTs (s)</th><th class="num">Max gap (s)</th><th>Complete</th>',
+        m.c4.rounds.map((rd) => `<tr>
+          <td class="mono">${esc(rd.round)}</td>
+          <td class="num">${fmt(rd.wall_s, 2)}</td>
+          <td class="mono">${rd.ttfts_s.map((t) => fmt(t, 2)).join(", ")}</td>
+          <td class="num">${fmt(rd.max_gap_s, 2)}</td>
+          <td><span class="badge ${rd.complete ? "badge-pass" : "badge-partial"}">${rd.complete ? "4/4" : "Partial"}</span></td>
+        </tr>`)
+      );
     }
 
     const concKeys = Object.keys(m.concurrency).sort((a, b) => Number(a) - Number(b));
     if (concKeys.length) {
-      sections.push(`<div class="drawer-section">
-        <h3>RigMark Concurrency (short code, 256 out, median of 3 rounds)</h3>
-        <table class="sub-table">
-          <thead><tr><th class="num">Requests</th><th class="num">Aggregate tok/s</th><th class="num">Per-stream tok/s</th><th class="num">Per-stream TTFT (s)</th></tr></thead>
-          <tbody>
-            ${concKeys
-              .map((k) => {
-                const c = m.concurrency[k];
-                return `<tr>
-                  <td class="num">C${esc(k)}</td>
-                  <td class="num">${fmt(c.aggregate_tokens_s, 2)}</td>
-                  <td class="num">${fmt(c.stream_tokens_s, 2)}</td>
-                  <td class="num">${fmt(c.stream_ttft_s, 2)}</td>
-                </tr>`;
-              })
-              .join("")}
-          </tbody>
-        </table>
-      </div>`);
+      addTable(
+        "RigMark Concurrency (short code, 256 out, median of 3 rounds)",
+        '<th class="num">Requests</th><th class="num">Aggregate tok/s</th><th class="num">Per-stream tok/s</th><th class="num">Per-stream TTFT (s)</th>',
+        concKeys.map((k) => {
+          const c = m.concurrency[k];
+          return `<tr>
+            <td class="num">C${esc(k)}</td>
+            <td class="num">${fmt(c.aggregate_tokens_s, 2)}</td>
+            <td class="num">${fmt(c.stream_tokens_s, 2)}</td>
+            <td class="num">${fmt(c.stream_ttft_s, 2)}</td>
+          </tr>`;
+        })
+      );
     }
 
     const metaFields = [

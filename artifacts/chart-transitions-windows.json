@@ -1,0 +1,2196 @@
+{
+  "browser": "158.0.8127.108",
+  "platform": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7700 8-Core Processor              ",
+  "node": "v24.13.1",
+  "playwright": "1.58.2",
+  "route": "/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "visibleRows": 23,
+  "units": "ms per synthetic click including handler and forced layout; excludes input delay and paint",
+  "method": "Fresh document per round. External HTTPS is blocked. Five warmups then 31 measured rounds. Times rounded to 0.001 ms.",
+  "operations": {
+    "firstOpen": "First open, drawing composite",
+    "firstModes": [
+      "decode",
+      "prefill",
+      "concurrency",
+      "c4"
+    ],
+    "firstCompositeRevisit": "First return to composite",
+    "repeatModes": [
+      "decode",
+      "prefill",
+      "concurrency",
+      "c4",
+      "composite"
+    ],
+    "close": "Close composite",
+    "reopen": "Reopen composite"
+  },
+  "warmups": 5,
+  "samples": 31,
+  "sources": {
+    "original": {
+      "commit": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+      "sha256LF": "61b021b1a12c0dc9e3003e77cc3a0cbf5a1b65db1fc06e2d6a154fbb08604e1f"
+    },
+    "previous": {
+      "commit": "aa3c0220eb1a7053e08805e060f03b9607e9bfb4",
+      "sha256LF": "51f0e0975b323c1d541b850f2a544da8eebe5327a90dc34e00ed3289cab4a25e"
+    },
+    "current": {
+      "file": "site/app.js",
+      "sha256LF": "bb6b57896516527b409aff58dd1fe1b7dffb7bbc233a14dbd9ef2128349559c1"
+    }
+  },
+  "summary": {
+    "original": {
+      "firstOpen": {
+        "n": 31,
+        "median": 23.6,
+        "p95": 25.3
+      },
+      "firstModes": {
+        "n": 124,
+        "median": 14.05,
+        "p95": 18.1
+      },
+      "firstCompositeRevisit": {
+        "n": 31,
+        "median": 19,
+        "p95": 24.2
+      },
+      "repeatModes": {
+        "n": 155,
+        "median": 14.4,
+        "p95": 19.8
+      },
+      "close": {
+        "n": 31,
+        "median": 11.5,
+        "p95": 13.4
+      },
+      "reopen": {
+        "n": 31,
+        "median": 18.6,
+        "p95": 21.8
+      }
+    },
+    "previous": {
+      "firstOpen": {
+        "n": 31,
+        "median": 15.2,
+        "p95": 16.9
+      },
+      "firstModes": {
+        "n": 124,
+        "median": 2.2,
+        "p95": 3.1
+      },
+      "firstCompositeRevisit": {
+        "n": 31,
+        "median": 2.4,
+        "p95": 3.4
+      },
+      "repeatModes": {
+        "n": 155,
+        "median": 1.5,
+        "p95": 2.7
+      },
+      "close": {
+        "n": 31,
+        "median": 7.5,
+        "p95": 10.3
+      },
+      "reopen": {
+        "n": 31,
+        "median": 9.7,
+        "p95": 13.5
+      }
+    },
+    "current": {
+      "firstOpen": {
+        "n": 31,
+        "median": 7.9,
+        "p95": 8.6
+      },
+      "firstModes": {
+        "n": 124,
+        "median": 2.1,
+        "p95": 2.9
+      },
+      "firstCompositeRevisit": {
+        "n": 31,
+        "median": 1.1,
+        "p95": 1.5
+      },
+      "repeatModes": {
+        "n": 155,
+        "median": 0.8,
+        "p95": 1.2
+      },
+      "close": {
+        "n": 31,
+        "median": 0.3,
+        "p95": 0.4
+      },
+      "reopen": {
+        "n": 31,
+        "median": 1,
+        "p95": 1.3
+      }
+    }
+  },
+  "trials": [
+    {
+      "order": [
+        "current",
+        "previous",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "firstOpen": 8.1,
+          "firstModes": [
+            2.1,
+            2.8,
+            1.8,
+            1.9
+          ],
+          "firstCompositeRevisit": 1.2,
+          "repeatModes": [
+            0.8,
+            0.7,
+            0.7,
+            0.8,
+            1
+          ],
+          "close": 0.4,
+          "reopen": 1
+        },
+        "previous": {
+          "firstOpen": 15.6,
+          "firstModes": [
+            2.4,
+            2.9,
+            2.2,
+            2.3
+          ],
+          "firstCompositeRevisit": 3.2,
+          "repeatModes": [
+            2.6,
+            2.3,
+            2.6,
+            1.6,
+            3.1
+          ],
+          "close": 8,
+          "reopen": 11.1
+        },
+        "original": {
+          "firstOpen": 24.4,
+          "firstModes": [
+            18.2,
+            15.2,
+            13.8,
+            13.6
+          ],
+          "firstCompositeRevisit": 18.4,
+          "repeatModes": [
+            16,
+            15.9,
+            14,
+            13.8,
+            18.5
+          ],
+          "close": 11.9,
+          "reopen": 19.3
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "previous",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "firstOpen": 23.6,
+          "firstModes": [
+            15.3,
+            14.4,
+            13.5,
+            16.1
+          ],
+          "firstCompositeRevisit": 21.3,
+          "repeatModes": [
+            14.3,
+            14.4,
+            13.2,
+            13,
+            18.1
+          ],
+          "close": 11,
+          "reopen": 18
+        },
+        "previous": {
+          "firstOpen": 14.8,
+          "firstModes": [
+            2.1,
+            2.4,
+            1.6,
+            1.8
+          ],
+          "firstCompositeRevisit": 2.4,
+          "repeatModes": [
+            1.4,
+            1.3,
+            1.4,
+            1.3,
+            3
+          ],
+          "close": 8.6,
+          "reopen": 12
+        },
+        "current": {
+          "firstOpen": 7.6,
+          "firstModes": [
+            2.1,
+            2.7,
+            1.8,
+            2
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.8,
+            0.7,
+            0.6,
+            0.9,
+            0.9
+          ],
+          "close": 0.4,
+          "reopen": 1.1
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "previous"
+      ],
+      "times": {
+        "original": {
+          "firstOpen": 24.4,
+          "firstModes": [
+            16.9,
+            15.4,
+            13.7,
+            14.1
+          ],
+          "firstCompositeRevisit": 19,
+          "repeatModes": [
+            13.6,
+            13.1,
+            13.1,
+            13.1,
+            17.9
+          ],
+          "close": 11.3,
+          "reopen": 23.1
+        },
+        "current": {
+          "firstOpen": 8.2,
+          "firstModes": [
+            2.3,
+            2.7,
+            1.8,
+            1.9
+          ],
+          "firstCompositeRevisit": 1.4,
+          "repeatModes": [
+            1,
+            0.7,
+            0.6,
+            0.8,
+            1
+          ],
+          "close": 0.2,
+          "reopen": 1
+        },
+        "previous": {
+          "firstOpen": 16,
+          "firstModes": [
+            2.6,
+            2.9,
+            1.9,
+            2.1
+          ],
+          "firstCompositeRevisit": 2.5,
+          "repeatModes": [
+            1.4,
+            1.4,
+            1.5,
+            1.3,
+            2.5
+          ],
+          "close": 7.9,
+          "reopen": 9.4
+        }
+      }
+    },
+    {
+      "order": [
+        "previous",
+        "original",
+        "current"
+      ],
+      "times": {
+        "previous": {
+          "firstOpen": 15.2,
+          "firstModes": [
+            2.2,
+            2.7,
+            1.8,
+            2.4
+          ],
+          "firstCompositeRevisit": 2.5,
+          "repeatModes": [
+            1.7,
+            2.2,
+            1.5,
+            1.5,
+            2.7
+          ],
+          "close": 10.3,
+          "reopen": 13.3
+        },
+        "original": {
+          "firstOpen": 23.2,
+          "firstModes": [
+            13.7,
+            14,
+            13.7,
+            13.7
+          ],
+          "firstCompositeRevisit": 18.7,
+          "repeatModes": [
+            15.2,
+            14.8,
+            14.7,
+            13.6,
+            18
+          ],
+          "close": 11.8,
+          "reopen": 18
+        },
+        "current": {
+          "firstOpen": 7.8,
+          "firstModes": [
+            2.2,
+            2.6,
+            1.9,
+            2.1
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.9,
+            0.6,
+            0.7,
+            0.8,
+            1
+          ],
+          "close": 0.2,
+          "reopen": 1.1
+        }
+      }
+    },
+    {
+      "order": [
+        "previous",
+        "current",
+        "original"
+      ],
+      "times": {
+        "previous": {
+          "firstOpen": 15.4,
+          "firstModes": [
+            2.2,
+            2.8,
+            1.8,
+            2.1
+          ],
+          "firstCompositeRevisit": 2.4,
+          "repeatModes": [
+            1.7,
+            1.3,
+            1.4,
+            1.3,
+            2.5
+          ],
+          "close": 7.5,
+          "reopen": 9.7
+        },
+        "current": {
+          "firstOpen": 7.6,
+          "firstModes": [
+            2,
+            3.2,
+            1.7,
+            1.9
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.9,
+            0.7,
+            0.7,
+            0.7,
+            1.1
+          ],
+          "close": 0.3,
+          "reopen": 1.2
+        },
+        "original": {
+          "firstOpen": 22.7,
+          "firstModes": [
+            14.9,
+            13.8,
+            13,
+            15.3
+          ],
+          "firstCompositeRevisit": 20.1,
+          "repeatModes": [
+            18.5,
+            13.5,
+            13.5,
+            12.9,
+            18.6
+          ],
+          "close": 10.9,
+          "reopen": 18.6
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "previous"
+      ],
+      "times": {
+        "current": {
+          "firstOpen": 8.1,
+          "firstModes": [
+            2.2,
+            2.7,
+            2,
+            2
+          ],
+          "firstCompositeRevisit": 1.2,
+          "repeatModes": [
+            0.8,
+            0.7,
+            0.7,
+            0.8,
+            1.1
+          ],
+          "close": 0.3,
+          "reopen": 1
+        },
+        "original": {
+          "firstOpen": 23.3,
+          "firstModes": [
+            13.7,
+            15.2,
+            18.1,
+            14
+          ],
+          "firstCompositeRevisit": 18.1,
+          "repeatModes": [
+            13.3,
+            13.1,
+            13,
+            14,
+            18.4
+          ],
+          "close": 11.1,
+          "reopen": 18.4
+        },
+        "previous": {
+          "firstOpen": 15.6,
+          "firstModes": [
+            2.5,
+            3.6,
+            2,
+            2.1
+          ],
+          "firstCompositeRevisit": 2.9,
+          "repeatModes": [
+            1.6,
+            2.3,
+            1.7,
+            1.5,
+            2.5
+          ],
+          "close": 9.5,
+          "reopen": 13.8
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "previous",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "firstOpen": 8.6,
+          "firstModes": [
+            2.2,
+            2.9,
+            1.9,
+            2
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.8,
+            0.8,
+            0.7,
+            0.8,
+            1
+          ],
+          "close": 0.4,
+          "reopen": 1.1
+        },
+        "previous": {
+          "firstOpen": 15,
+          "firstModes": [
+            2.5,
+            3,
+            1.9,
+            2.2
+          ],
+          "firstCompositeRevisit": 2.7,
+          "repeatModes": [
+            1.9,
+            1.5,
+            1.7,
+            1.6,
+            2.5
+          ],
+          "close": 8,
+          "reopen": 10.8
+        },
+        "original": {
+          "firstOpen": 23.6,
+          "firstModes": [
+            15.9,
+            14.8,
+            15.7,
+            16.6
+          ],
+          "firstCompositeRevisit": 21.3,
+          "repeatModes": [
+            14.9,
+            14.8,
+            14.6,
+            14.6,
+            21.1
+          ],
+          "close": 12.4,
+          "reopen": 18.6
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "previous",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "firstOpen": 24.5,
+          "firstModes": [
+            15.9,
+            15.7,
+            18.9,
+            21.5
+          ],
+          "firstCompositeRevisit": 26.4,
+          "repeatModes": [
+            17.8,
+            18.2,
+            15.8,
+            13.5,
+            18.6
+          ],
+          "close": 11.2,
+          "reopen": 18
+        },
+        "previous": {
+          "firstOpen": 15.7,
+          "firstModes": [
+            2.3,
+            2.7,
+            1.7,
+            2
+          ],
+          "firstCompositeRevisit": 2.4,
+          "repeatModes": [
+            2,
+            2.1,
+            2,
+            1.7,
+            2.9
+          ],
+          "close": 7.4,
+          "reopen": 9
+        },
+        "current": {
+          "firstOpen": 7.6,
+          "firstModes": [
+            2.1,
+            2.6,
+            1.8,
+            2
+          ],
+          "firstCompositeRevisit": 1.2,
+          "repeatModes": [
+            0.9,
+            0.7,
+            0.7,
+            0.9,
+            1
+          ],
+          "close": 0.3,
+          "reopen": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "previous"
+      ],
+      "times": {
+        "original": {
+          "firstOpen": 23.7,
+          "firstModes": [
+            13.9,
+            14.3,
+            14.9,
+            15.8
+          ],
+          "firstCompositeRevisit": 20.1,
+          "repeatModes": [
+            14.7,
+            13.6,
+            14.2,
+            14.1,
+            19.3
+          ],
+          "close": 11.1,
+          "reopen": 18
+        },
+        "current": {
+          "firstOpen": 8.5,
+          "firstModes": [
+            2.4,
+            2.6,
+            1.8,
+            2.3
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.9,
+            0.7,
+            0.7,
+            0.9,
+            1
+          ],
+          "close": 0.4,
+          "reopen": 0.9
+        },
+        "previous": {
+          "firstOpen": 19,
+          "firstModes": [
+            2.3,
+            2.9,
+            1.9,
+            2.2
+          ],
+          "firstCompositeRevisit": 3.2,
+          "repeatModes": [
+            2.6,
+            2.2,
+            2.2,
+            1.7,
+            2.7
+          ],
+          "close": 8.1,
+          "reopen": 10.5
+        }
+      }
+    },
+    {
+      "order": [
+        "previous",
+        "original",
+        "current"
+      ],
+      "times": {
+        "previous": {
+          "firstOpen": 15.2,
+          "firstModes": [
+            2.2,
+            3.1,
+            1.8,
+            1.9
+          ],
+          "firstCompositeRevisit": 2.4,
+          "repeatModes": [
+            1.5,
+            1.3,
+            1.4,
+            1.3,
+            2.2
+          ],
+          "close": 7.2,
+          "reopen": 10
+        },
+        "original": {
+          "firstOpen": 23.7,
+          "firstModes": [
+            13.6,
+            14.1,
+            13.3,
+            13.7
+          ],
+          "firstCompositeRevisit": 17.9,
+          "repeatModes": [
+            15.5,
+            14.4,
+            16.9,
+            14.4,
+            18.9
+          ],
+          "close": 12.4,
+          "reopen": 18.1
+        },
+        "current": {
+          "firstOpen": 8.2,
+          "firstModes": [
+            2.2,
+            2.5,
+            1.7,
+            1.9
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.9,
+            0.7,
+            0.7,
+            0.8,
+            0.9
+          ],
+          "close": 0.4,
+          "reopen": 1.1
+        }
+      }
+    },
+    {
+      "order": [
+        "previous",
+        "current",
+        "original"
+      ],
+      "times": {
+        "previous": {
+          "firstOpen": 15.2,
+          "firstModes": [
+            2.3,
+            2.6,
+            1.8,
+            2
+          ],
+          "firstCompositeRevisit": 2.5,
+          "repeatModes": [
+            1.5,
+            1.3,
+            1.4,
+            1.5,
+            2.3
+          ],
+          "close": 7.4,
+          "reopen": 9.5
+        },
+        "current": {
+          "firstOpen": 7.6,
+          "firstModes": [
+            2.1,
+            2.6,
+            1.9,
+            1.9
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.8,
+            0.7,
+            0.7,
+            0.8,
+            1
+          ],
+          "close": 0.3,
+          "reopen": 1
+        },
+        "original": {
+          "firstOpen": 23.4,
+          "firstModes": [
+            14.5,
+            15,
+            15.1,
+            14.7
+          ],
+          "firstCompositeRevisit": 19.5,
+          "repeatModes": [
+            18.1,
+            13.9,
+            15,
+            17.3,
+            20.1
+          ],
+          "close": 14.2,
+          "reopen": 20.2
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "previous"
+      ],
+      "times": {
+        "current": {
+          "firstOpen": 8.2,
+          "firstModes": [
+            2.6,
+            3.3,
+            2,
+            2.4
+          ],
+          "firstCompositeRevisit": 1.7,
+          "repeatModes": [
+            1.4,
+            1,
+            1,
+            1.2,
+            1.3
+          ],
+          "close": 0.4,
+          "reopen": 1.1
+        },
+        "original": {
+          "firstOpen": 25.3,
+          "firstModes": [
+            15.1,
+            15.7,
+            14.5,
+            15.9
+          ],
+          "firstCompositeRevisit": 22.8,
+          "repeatModes": [
+            14.3,
+            18.8,
+            15.9,
+            15.5,
+            25.8
+          ],
+          "close": 13.4,
+          "reopen": 21.3
+        },
+        "previous": {
+          "firstOpen": 16.9,
+          "firstModes": [
+            2.3,
+            3.3,
+            2.7,
+            2.1
+          ],
+          "firstCompositeRevisit": 2.8,
+          "repeatModes": [
+            1.5,
+            1.4,
+            1.7,
+            1.4,
+            2.8
+          ],
+          "close": 8.3,
+          "reopen": 10.3
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "previous",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "firstOpen": 7.9,
+          "firstModes": [
+            2.2,
+            2.9,
+            1.8,
+            2
+          ],
+          "firstCompositeRevisit": 1.4,
+          "repeatModes": [
+            1.3,
+            0.9,
+            0.8,
+            1.1,
+            1.5
+          ],
+          "close": 0.3,
+          "reopen": 1
+        },
+        "previous": {
+          "firstOpen": 15.2,
+          "firstModes": [
+            2.2,
+            2.6,
+            1.6,
+            1.9
+          ],
+          "firstCompositeRevisit": 2.4,
+          "repeatModes": [
+            1.5,
+            1.5,
+            1.3,
+            1.3,
+            2.5
+          ],
+          "close": 7.5,
+          "reopen": 9.4
+        },
+        "original": {
+          "firstOpen": 23.7,
+          "firstModes": [
+            13.7,
+            14.3,
+            13.8,
+            13.6
+          ],
+          "firstCompositeRevisit": 20.1,
+          "repeatModes": [
+            14.3,
+            14.2,
+            13.6,
+            14.7,
+            18.9
+          ],
+          "close": 12.9,
+          "reopen": 19.7
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "previous",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "firstOpen": 23.9,
+          "firstModes": [
+            13.5,
+            14,
+            13.6,
+            13.4
+          ],
+          "firstCompositeRevisit": 19.5,
+          "repeatModes": [
+            16.5,
+            13.4,
+            13.7,
+            14,
+            19
+          ],
+          "close": 11.6,
+          "reopen": 20
+        },
+        "previous": {
+          "firstOpen": 14.8,
+          "firstModes": [
+            2.8,
+            3.8,
+            1.8,
+            1.8
+          ],
+          "firstCompositeRevisit": 2.4,
+          "repeatModes": [
+            1.4,
+            1.3,
+            1.3,
+            1.4,
+            2.4
+          ],
+          "close": 7.5,
+          "reopen": 9.4
+        },
+        "current": {
+          "firstOpen": 7.6,
+          "firstModes": [
+            2.4,
+            2.7,
+            1.8,
+            1.9
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.9,
+            0.7,
+            0.6,
+            0.8,
+            1
+          ],
+          "close": 0.3,
+          "reopen": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "previous"
+      ],
+      "times": {
+        "original": {
+          "firstOpen": 22.9,
+          "firstModes": [
+            14,
+            13.8,
+            13.1,
+            13.6
+          ],
+          "firstCompositeRevisit": 19.1,
+          "repeatModes": [
+            14.4,
+            13.2,
+            14,
+            14.4,
+            19.8
+          ],
+          "close": 11.1,
+          "reopen": 18.7
+        },
+        "current": {
+          "firstOpen": 8,
+          "firstModes": [
+            2.2,
+            2.6,
+            1.9,
+            2
+          ],
+          "firstCompositeRevisit": 1.3,
+          "repeatModes": [
+            0.8,
+            0.8,
+            0.7,
+            0.8,
+            1.1
+          ],
+          "close": 0.3,
+          "reopen": 1
+        },
+        "previous": {
+          "firstOpen": 14.9,
+          "firstModes": [
+            2.1,
+            2.9,
+            1.8,
+            1.9
+          ],
+          "firstCompositeRevisit": 2.5,
+          "repeatModes": [
+            1.5,
+            1.3,
+            1.6,
+            1.2,
+            2.3
+          ],
+          "close": 7.1,
+          "reopen": 9.1
+        }
+      }
+    },
+    {
+      "order": [
+        "previous",
+        "original",
+        "current"
+      ],
+      "times": {
+        "previous": {
+          "firstOpen": 15.6,
+          "firstModes": [
+            2.3,
+            2.9,
+            1.6,
+            2.2
+          ],
+          "firstCompositeRevisit": 2.4,
+          "repeatModes": [
+            1.5,
+            1.4,
+            1.3,
+            1.3,
+            2.3
+          ],
+          "close": 7.3,
+          "reopen": 9.2
+        },
+        "original": {
+          "firstOpen": 23.1,
+          "firstModes": [
+            13.4,
+            15.9,
+            12.9,
+            13.5
+          ],
+          "firstCompositeRevisit": 18.8,
+          "repeatModes": [
+            13,
+            13.5,
+            14.9,
+            13.7,
+            18.5
+          ],
+          "close": 11.2,
+          "reopen": 18
+        },
+        "current": {
+          "firstOpen": 7.9,
+          "firstModes": [
+            2.3,
+            2.6,
+            1.9,
+            2
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.9,
+            0.7,
+            0.6,
+            0.9,
+            1
+          ],
+          "close": 0.3,
+          "reopen": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "previous",
+        "current",
+        "original"
+      ],
+      "times": {
+        "previous": {
+          "firstOpen": 15.5,
+          "firstModes": [
+            2.6,
+            2.5,
+            1.6,
+            2.1
+          ],
+          "firstCompositeRevisit": 2.4,
+          "repeatModes": [
+            1.5,
+            1.3,
+            1.4,
+            1.4,
+            2.3
+          ],
+          "close": 7.1,
+          "reopen": 9.2
+        },
+        "current": {
+          "firstOpen": 7.9,
+          "firstModes": [
+            2.1,
+            3,
+            1.8,
+            1.9
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.9,
+            0.6,
+            0.6,
+            0.8,
+            1.1
+          ],
+          "close": 0.3,
+          "reopen": 0.9
+        },
+        "original": {
+          "firstOpen": 25.3,
+          "firstModes": [
+            18.2,
+            21.4,
+            16.4,
+            16.6
+          ],
+          "firstCompositeRevisit": 19,
+          "repeatModes": [
+            14.5,
+            14.6,
+            17.1,
+            17.1,
+            20.3
+          ],
+          "close": 11.2,
+          "reopen": 19
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "previous"
+      ],
+      "times": {
+        "current": {
+          "firstOpen": 7.7,
+          "firstModes": [
+            2.5,
+            2.5,
+            1.8,
+            1.9
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.8,
+            0.7,
+            0.6,
+            0.8,
+            1
+          ],
+          "close": 0.4,
+          "reopen": 1
+        },
+        "original": {
+          "firstOpen": 23.5,
+          "firstModes": [
+            13.8,
+            15.2,
+            13.2,
+            16.5
+          ],
+          "firstCompositeRevisit": 20.8,
+          "repeatModes": [
+            16.5,
+            13.4,
+            13.2,
+            13.5,
+            18.4
+          ],
+          "close": 11.5,
+          "reopen": 17.8
+        },
+        "previous": {
+          "firstOpen": 16,
+          "firstModes": [
+            2.2,
+            2.7,
+            1.8,
+            2.1
+          ],
+          "firstCompositeRevisit": 2.3,
+          "repeatModes": [
+            1.5,
+            1.4,
+            1.6,
+            1.4,
+            2.7
+          ],
+          "close": 10.5,
+          "reopen": 13.5
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "previous",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "firstOpen": 8.6,
+          "firstModes": [
+            2.2,
+            2.5,
+            1.8,
+            2
+          ],
+          "firstCompositeRevisit": 1.2,
+          "repeatModes": [
+            0.8,
+            0.7,
+            0.6,
+            0.9,
+            1.1
+          ],
+          "close": 0.3,
+          "reopen": 1.1
+        },
+        "previous": {
+          "firstOpen": 16,
+          "firstModes": [
+            2.5,
+            2.7,
+            2.3,
+            2.6
+          ],
+          "firstCompositeRevisit": 3.5,
+          "repeatModes": [
+            2.3,
+            1.8,
+            1.8,
+            1.4,
+            2.6
+          ],
+          "close": 7.8,
+          "reopen": 9.7
+        },
+        "original": {
+          "firstOpen": 23.3,
+          "firstModes": [
+            13.5,
+            14.5,
+            13.3,
+            14.8
+          ],
+          "firstCompositeRevisit": 18.8,
+          "repeatModes": [
+            13.1,
+            13.6,
+            14.1,
+            13.7,
+            20
+          ],
+          "close": 11.9,
+          "reopen": 18.3
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "previous",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "firstOpen": 23.1,
+          "firstModes": [
+            13.7,
+            14.2,
+            13.4,
+            13.9
+          ],
+          "firstCompositeRevisit": 17.6,
+          "repeatModes": [
+            15.2,
+            14.6,
+            14.9,
+            14.4,
+            18.7
+          ],
+          "close": 11.5,
+          "reopen": 19.1
+        },
+        "previous": {
+          "firstOpen": 15.1,
+          "firstModes": [
+            2.2,
+            2.7,
+            1.7,
+            1.9
+          ],
+          "firstCompositeRevisit": 2.5,
+          "repeatModes": [
+            1.6,
+            1.2,
+            1.6,
+            1.2,
+            2.5
+          ],
+          "close": 7.1,
+          "reopen": 10.5
+        },
+        "current": {
+          "firstOpen": 8.2,
+          "firstModes": [
+            2.1,
+            2.6,
+            1.5,
+            1.9
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.8,
+            0.7,
+            0.7,
+            0.8,
+            0.9
+          ],
+          "close": 0.4,
+          "reopen": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "previous"
+      ],
+      "times": {
+        "original": {
+          "firstOpen": 23.4,
+          "firstModes": [
+            13.5,
+            13.8,
+            13.1,
+            13.3
+          ],
+          "firstCompositeRevisit": 18.8,
+          "repeatModes": [
+            13.7,
+            13.6,
+            13.2,
+            13.8,
+            18.1
+          ],
+          "close": 10.7,
+          "reopen": 18
+        },
+        "current": {
+          "firstOpen": 8.1,
+          "firstModes": [
+            2.3,
+            2.7,
+            1.8,
+            1.9
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.8,
+            0.7,
+            0.6,
+            0.8,
+            1
+          ],
+          "close": 0.4,
+          "reopen": 0.9
+        },
+        "previous": {
+          "firstOpen": 15.4,
+          "firstModes": [
+            2.2,
+            2.7,
+            1.8,
+            1.9
+          ],
+          "firstCompositeRevisit": 2.4,
+          "repeatModes": [
+            1.6,
+            1.4,
+            1.5,
+            1.3,
+            2.2
+          ],
+          "close": 7.2,
+          "reopen": 9.5
+        }
+      }
+    },
+    {
+      "order": [
+        "previous",
+        "original",
+        "current"
+      ],
+      "times": {
+        "previous": {
+          "firstOpen": 15.1,
+          "firstModes": [
+            2.4,
+            2.6,
+            1.7,
+            1.8
+          ],
+          "firstCompositeRevisit": 2.3,
+          "repeatModes": [
+            1.4,
+            1.4,
+            1.4,
+            1.2,
+            2.2
+          ],
+          "close": 7.1,
+          "reopen": 10.1
+        },
+        "original": {
+          "firstOpen": 23.9,
+          "firstModes": [
+            14.6,
+            14.2,
+            13.8,
+            13.9
+          ],
+          "firstCompositeRevisit": 20.8,
+          "repeatModes": [
+            14,
+            13.4,
+            13.9,
+            15.8,
+            20.6
+          ],
+          "close": 12.1,
+          "reopen": 18.6
+        },
+        "current": {
+          "firstOpen": 7.4,
+          "firstModes": [
+            2.1,
+            2.6,
+            1.8,
+            2.3
+          ],
+          "firstCompositeRevisit": 1.5,
+          "repeatModes": [
+            1.2,
+            0.9,
+            1,
+            1.2,
+            1.4
+          ],
+          "close": 0.4,
+          "reopen": 1.4
+        }
+      }
+    },
+    {
+      "order": [
+        "previous",
+        "current",
+        "original"
+      ],
+      "times": {
+        "previous": {
+          "firstOpen": 14.6,
+          "firstModes": [
+            2.3,
+            2.7,
+            1.8,
+            1.9
+          ],
+          "firstCompositeRevisit": 2.4,
+          "repeatModes": [
+            1.5,
+            1.3,
+            1.7,
+            1.4,
+            2.4
+          ],
+          "close": 7.8,
+          "reopen": 9.2
+        },
+        "current": {
+          "firstOpen": 7.6,
+          "firstModes": [
+            2.3,
+            2.5,
+            1.8,
+            1.9
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.9,
+            0.6,
+            0.7,
+            1,
+            0.9
+          ],
+          "close": 0.4,
+          "reopen": 1
+        },
+        "original": {
+          "firstOpen": 26,
+          "firstModes": [
+            14.9,
+            15.3,
+            13.4,
+            14.1
+          ],
+          "firstCompositeRevisit": 18.2,
+          "repeatModes": [
+            13.4,
+            14.6,
+            14,
+            13.5,
+            18.9
+          ],
+          "close": 11.4,
+          "reopen": 18.4
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "previous"
+      ],
+      "times": {
+        "current": {
+          "firstOpen": 7.6,
+          "firstModes": [
+            2,
+            2.5,
+            1.6,
+            1.9
+          ],
+          "firstCompositeRevisit": 1,
+          "repeatModes": [
+            0.8,
+            0.7,
+            0.7,
+            0.8,
+            1
+          ],
+          "close": 0.2,
+          "reopen": 1.1
+        },
+        "original": {
+          "firstOpen": 23.8,
+          "firstModes": [
+            13.4,
+            16.8,
+            13.4,
+            18.9
+          ],
+          "firstCompositeRevisit": 18.3,
+          "repeatModes": [
+            15.2,
+            13.3,
+            15.1,
+            13.4,
+            18.5
+          ],
+          "close": 11.7,
+          "reopen": 19.7
+        },
+        "previous": {
+          "firstOpen": 14.7,
+          "firstModes": [
+            2.2,
+            3.3,
+            1.6,
+            1.9
+          ],
+          "firstCompositeRevisit": 2.3,
+          "repeatModes": [
+            1.4,
+            1.5,
+            1.6,
+            1.1,
+            2.3
+          ],
+          "close": 8.2,
+          "reopen": 9.1
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "previous",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "firstOpen": 7.6,
+          "firstModes": [
+            2,
+            2.6,
+            1.6,
+            1.8
+          ],
+          "firstCompositeRevisit": 1.1,
+          "repeatModes": [
+            0.7,
+            0.7,
+            0.7,
+            0.8,
+            1
+          ],
+          "close": 0.3,
+          "reopen": 1.1
+        },
+        "previous": {
+          "firstOpen": 15.1,
+          "firstModes": [
+            2.1,
+            2.6,
+            2.2,
+            2.9
+          ],
+          "firstCompositeRevisit": 2.8,
+          "repeatModes": [
+            1.5,
+            1.3,
+            1.4,
+            1.3,
+            2.8
+          ],
+          "close": 8.1,
+          "reopen": 9.2
+        },
+        "original": {
+          "firstOpen": 23.1,
+          "firstModes": [
+            13.8,
+            13.9,
+            13.5,
+            14.6
+          ],
+          "firstCompositeRevisit": 19.4,
+          "repeatModes": [
+            15,
+            12.9,
+            13.1,
+            13.9,
+            18.8
+          ],
+          "close": 13.1,
+          "reopen": 21.8
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "previous",
+        "current"
+      ],
+      "times": {
+        "original": {
+          "firstOpen": 24.3,
+          "firstModes": [
+            14.8,
+            15,
+            14.4,
+            15
+          ],
+          "firstCompositeRevisit": 24.2,
+          "repeatModes": [
+            16.8,
+            14.3,
+            15.4,
+            13.4,
+            18.7
+          ],
+          "close": 12.8,
+          "reopen": 18.8
+        },
+        "previous": {
+          "firstOpen": 15.7,
+          "firstModes": [
+            2.4,
+            3.1,
+            1.7,
+            2
+          ],
+          "firstCompositeRevisit": 2.4,
+          "repeatModes": [
+            1.5,
+            1.3,
+            1.6,
+            1.4,
+            2.6
+          ],
+          "close": 7.4,
+          "reopen": 9.8
+        },
+        "current": {
+          "firstOpen": 7.6,
+          "firstModes": [
+            2.5,
+            2.9,
+            1.9,
+            2.1
+          ],
+          "firstCompositeRevisit": 1.2,
+          "repeatModes": [
+            0.9,
+            0.6,
+            0.8,
+            0.8,
+            1.1
+          ],
+          "close": 0.2,
+          "reopen": 1.1
+        }
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "previous"
+      ],
+      "times": {
+        "original": {
+          "firstOpen": 23.5,
+          "firstModes": [
+            13.5,
+            14.6,
+            13.4,
+            13.4
+          ],
+          "firstCompositeRevisit": 18.8,
+          "repeatModes": [
+            15.4,
+            12.7,
+            13.4,
+            13.8,
+            19.6
+          ],
+          "close": 11.1,
+          "reopen": 18.1
+        },
+        "current": {
+          "firstOpen": 8.1,
+          "firstModes": [
+            2.4,
+            2.8,
+            1.8,
+            2.1
+          ],
+          "firstCompositeRevisit": 1.2,
+          "repeatModes": [
+            1,
+            0.6,
+            0.7,
+            1,
+            1.1
+          ],
+          "close": 0.3,
+          "reopen": 1.1
+        },
+        "previous": {
+          "firstOpen": 14.7,
+          "firstModes": [
+            2.3,
+            3.1,
+            1.8,
+            2
+          ],
+          "firstCompositeRevisit": 2.8,
+          "repeatModes": [
+            1.6,
+            1.4,
+            1.3,
+            1.2,
+            2.5
+          ],
+          "close": 7.1,
+          "reopen": 9.8
+        }
+      }
+    },
+    {
+      "order": [
+        "previous",
+        "original",
+        "current"
+      ],
+      "times": {
+        "previous": {
+          "firstOpen": 16,
+          "firstModes": [
+            2.6,
+            2.6,
+            1.7,
+            1.9
+          ],
+          "firstCompositeRevisit": 2.3,
+          "repeatModes": [
+            1.8,
+            1.4,
+            1.5,
+            1.3,
+            2.2
+          ],
+          "close": 7.9,
+          "reopen": 9.4
+        },
+        "original": {
+          "firstOpen": 23.6,
+          "firstModes": [
+            13.5,
+            15.2,
+            13.2,
+            13.6
+          ],
+          "firstCompositeRevisit": 18.9,
+          "repeatModes": [
+            14.2,
+            14.3,
+            16.4,
+            13.3,
+            18.3
+          ],
+          "close": 11.7,
+          "reopen": 18.7
+        },
+        "current": {
+          "firstOpen": 7.8,
+          "firstModes": [
+            2.2,
+            3,
+            1.7,
+            1.8
+          ],
+          "firstCompositeRevisit": 1.2,
+          "repeatModes": [
+            0.8,
+            0.7,
+            0.6,
+            0.8,
+            1
+          ],
+          "close": 0.3,
+          "reopen": 1
+        }
+      }
+    },
+    {
+      "order": [
+        "previous",
+        "current",
+        "original"
+      ],
+      "times": {
+        "previous": {
+          "firstOpen": 15.7,
+          "firstModes": [
+            2.4,
+            2.7,
+            1.7,
+            2.4
+          ],
+          "firstCompositeRevisit": 3.4,
+          "repeatModes": [
+            2,
+            1.3,
+            1.6,
+            1.2,
+            2.4
+          ],
+          "close": 7.9,
+          "reopen": 9.8
+        },
+        "current": {
+          "firstOpen": 8.8,
+          "firstModes": [
+            2.6,
+            2.6,
+            1.7,
+            1.8
+          ],
+          "firstCompositeRevisit": 1.2,
+          "repeatModes": [
+            0.9,
+            0.8,
+            0.8,
+            0.9,
+            1.2
+          ],
+          "close": 0.3,
+          "reopen": 1
+        },
+        "original": {
+          "firstOpen": 24.2,
+          "firstModes": [
+            14.1,
+            14.5,
+            13.9,
+            15.1
+          ],
+          "firstCompositeRevisit": 19.7,
+          "repeatModes": [
+            13.4,
+            13,
+            13.3,
+            12.9,
+            17.9
+          ],
+          "close": 12.2,
+          "reopen": 19
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "previous"
+      ],
+      "times": {
+        "current": {
+          "firstOpen": 7.9,
+          "firstModes": [
+            2.3,
+            2.4,
+            1.7,
+            1.8
+          ],
+          "firstCompositeRevisit": 1,
+          "repeatModes": [
+            0.9,
+            0.7,
+            0.6,
+            0.9,
+            1
+          ],
+          "close": 0.3,
+          "reopen": 0.9
+        },
+        "original": {
+          "firstOpen": 24.2,
+          "firstModes": [
+            13.4,
+            14.5,
+            13.3,
+            13.8
+          ],
+          "firstCompositeRevisit": 17.8,
+          "repeatModes": [
+            13.3,
+            12.8,
+            12.9,
+            15.3,
+            20.2
+          ],
+          "close": 10.9,
+          "reopen": 17.5
+        },
+        "previous": {
+          "firstOpen": 15.2,
+          "firstModes": [
+            2.2,
+            2.6,
+            1.7,
+            1.8
+          ],
+          "firstCompositeRevisit": 2.3,
+          "repeatModes": [
+            1.6,
+            1.4,
+            1.5,
+            1.2,
+            2.3
+          ],
+          "close": 7.1,
+          "reopen": 9.4
+        }
+      }
+    },
+    {
+      "order": [
+        "current",
+        "previous",
+        "original"
+      ],
+      "times": {
+        "current": {
+          "firstOpen": 8.3,
+          "firstModes": [
+            2.2,
+            2.5,
+            1.8,
+            2
+          ],
+          "firstCompositeRevisit": 1.2,
+          "repeatModes": [
+            0.8,
+            0.8,
+            0.8,
+            1,
+            1.2
+          ],
+          "close": 0.5,
+          "reopen": 1.3
+        },
+        "previous": {
+          "firstOpen": 14.9,
+          "firstModes": [
+            2.1,
+            2.6,
+            1.7,
+            1.8
+          ],
+          "firstCompositeRevisit": 2.4,
+          "repeatModes": [
+            1.5,
+            1.4,
+            1.4,
+            1.2,
+            2.6
+          ],
+          "close": 7.1,
+          "reopen": 9.5
+        },
+        "original": {
+          "firstOpen": 23.1,
+          "firstModes": [
+            13.5,
+            14.1,
+            13.6,
+            13.4
+          ],
+          "firstCompositeRevisit": 17.9,
+          "repeatModes": [
+            13.3,
+            14.6,
+            14.1,
+            13.2,
+            18.1
+          ],
+          "close": 10.8,
+          "reopen": 17.5
+        }
+      }
+    }
+  ]
+}

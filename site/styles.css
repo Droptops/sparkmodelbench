@@ -919,9 +919,6 @@ th.active.asc .sort-ind::after { content: "↑"; }
 .ring-val span { font-size: 0.54rem; color: var(--text-dim); margin-top: 2px; font-weight: 600; }
 
 .pillar-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-@media (max-width: 640px) {
-  .pillar-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 .pillar-mini { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; padding: 6px 7px; text-align: center; }
 .pillar-mini-k { font-size: 0.62rem; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono); }
 .pillar-mini-v { font-size: 0.84rem; font-weight: 700; font-family: var(--font-mono); margin-top: 2px; }
