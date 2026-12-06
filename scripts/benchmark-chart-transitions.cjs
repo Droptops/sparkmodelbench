@@ -82,7 +82,7 @@ async function trial(page, url, verify) {
       const page = await harness.browser.newPage({ viewport });
       if (variant !== 'current') await useHistoricalHtml(page);
       await page.route('https://**', request => request.abort());
-      await page.route('**/app.js', request => request.fulfill({ contentType: 'text/javascript', body: sources[variant].js }));
+      await page.route(/\/app\.js(?:\?.*)?$/, request => request.fulfill({ contentType: 'text/javascript', body: sources[variant].js }));
       pages[variant] = page;
     }
     const trials = [];

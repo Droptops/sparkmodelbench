@@ -168,7 +168,7 @@ async function checkCache(page, url) {
       const page = await h.browser.newPage({ viewport });
       if (v !== 'current') await useHistoricalHtml(page);
       await page.route('https://**', r => r.abort());
-      await page.route('**/app.js', r => r.fulfill({ contentType: 'text/javascript', body: js }));
+      await page.route(/\/app\.js(?:\?.*)?$/, r => r.fulfill({ contentType: 'text/javascript', body: js }));
       pages[v] = page;
     }
     const environment = { browser: h.browser.version(), platform: os.platform() + ' ' + os.release(), cpu: os.cpus()[0].model.trim(),

@@ -1,0 +1,422 @@
+{
+  "browser": "158.0.8127.108",
+  "platform": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7700 8-Core Processor",
+  "dataset": {
+    "commit": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+    "path": "site/data/leaderboard.json",
+    "sha256": "33a1d41c8216a205b349e7eca11dd9d63e8ea9ba27510f93f0167b6e97da6d2c",
+    "runs": 51
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "route": "/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0",
+  "original": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+  "baseline": "d31407b9a7fbc2d212e70cc06a74a2ef6c3b4a6c",
+  "warmups": 4,
+  "samples": 31,
+  "sourceHashesLF": {
+    "original": "61b021b1a12c0dc9e3003e77cc3a0cbf5a1b65db1fc06e2d6a154fbb08604e1f",
+    "baseline": "bb6b57896516527b409aff58dd1fe1b7dffb7bbc233a14dbd9ef2128349559c1",
+    "current": "294ba68efde7a8d4e031fb85b2c299a80f9bd1b367766d24209ed1174f0c158c"
+  },
+  "historicalHtmlRef": "be5ac721f48d36739bbe932cb33cd058ef474c56",
+  "htmlHashesLF": {
+    "historic": "b0356df2164c0bd65f3ae6beeb83afd364ae8a849c1cfb0575f436aa5b0c7d0b",
+    "current": "70577e3d79ebad2a78ab0dbec3196672d3b2dcf9ada9159e4695326b55ff7aed"
+  },
+  "sharedAssetsLF": {
+    "site/styles.css": "a2aafcd23cab9de9bbe8a5b6386bdb2e2724a414dee580b3628f9995e3ee19fd"
+  },
+  "method": "Milliseconds from navigation time origin to first nonzero table layout with all 23 rows. Fresh document on loopback, warm Chromium process, historical HTML for historical JS, current HTML for current JS, shared CSS and external HTTPS blocked. Includes the local data fetch and initial rendering. Excludes browser launch and physical presentation.",
+  "trials": [
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": 87.9,
+        "original": 91.3,
+        "baseline": 91
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": 86.8,
+        "baseline": 101.7,
+        "original": 91.1
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": 92.4,
+        "baseline": 83.9,
+        "current": 87.4
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": 88.2,
+        "current": 82.4,
+        "baseline": 92.3
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": 87.9,
+        "original": 90.1,
+        "current": 93
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": 84.9,
+        "current": 85.9,
+        "original": 83.7
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": 87.2,
+        "original": 104.5,
+        "baseline": 105.9
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": 84.3,
+        "baseline": 88,
+        "original": 95.5
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": 85.3,
+        "baseline": 89,
+        "current": 86.1
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": 92,
+        "current": 84.2,
+        "baseline": 96
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": 98.3,
+        "original": 91.5,
+        "current": 86
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": 95.5,
+        "current": 83.3,
+        "original": 90
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": 87.5,
+        "original": 90,
+        "baseline": 90.7
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": 88.1,
+        "baseline": 92.1,
+        "original": 96.2
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": 84.5,
+        "baseline": 94.1,
+        "current": 84.8
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": 94.1,
+        "current": 85.3,
+        "baseline": 88
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": 86.9,
+        "original": 105.8,
+        "current": 86.8
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": 86.1,
+        "current": 86.7,
+        "original": 89.7
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": 85.5,
+        "original": 94.6,
+        "baseline": 92.1
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": 87.7,
+        "baseline": 85.7,
+        "original": 93.7
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": 87.9,
+        "baseline": 87.4,
+        "current": 91.3
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": 102,
+        "current": 88.3,
+        "baseline": 75.6
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": 85.8,
+        "original": 91.7,
+        "current": 85.7
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": 88,
+        "current": 85.1,
+        "original": 89.9
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": 86.4,
+        "original": 88.8,
+        "baseline": 89.7
+      }
+    },
+    {
+      "order": [
+        "current",
+        "baseline",
+        "original"
+      ],
+      "times": {
+        "current": 108.2,
+        "baseline": 133.9,
+        "original": 93.5
+      }
+    },
+    {
+      "order": [
+        "original",
+        "baseline",
+        "current"
+      ],
+      "times": {
+        "original": 88.3,
+        "baseline": 89.7,
+        "current": 85.9
+      }
+    },
+    {
+      "order": [
+        "original",
+        "current",
+        "baseline"
+      ],
+      "times": {
+        "original": 96.5,
+        "current": 84.3,
+        "baseline": 99.1
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "original",
+        "current"
+      ],
+      "times": {
+        "baseline": 84.6,
+        "original": 112.8,
+        "current": 81.8
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "current",
+        "original"
+      ],
+      "times": {
+        "baseline": 82.3,
+        "current": 88.3,
+        "original": 106.1
+      }
+    },
+    {
+      "order": [
+        "current",
+        "original",
+        "baseline"
+      ],
+      "times": {
+        "current": 96.6,
+        "original": 97,
+        "baseline": 87.1
+      }
+    }
+  ],
+  "summary": {
+    "original": {
+      "p50": 91.7,
+      "p95": 106.1
+    },
+    "baseline": {
+      "p50": 89,
+      "p95": 105.9
+    },
+    "current": {
+      "p50": 86.4,
+      "p95": 96.6
+    }
+  }
+}

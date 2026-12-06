@@ -21,7 +21,7 @@ const sources = {
       const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
       if (name === 'baseline') await useHistoricalHtml(page);
       await page.route('https://**', route => route.abort());
-      await page.route('**/app.js', route => route.fulfill({ contentType: 'text/javascript', body: source.replace(/  boot\(\);/, '  globalThis.__benchmark = { state, render, fmt, renderModelCard, filteredRuns };\n  boot();') }));
+      await page.route(/\/app\.js(?:\?.*)?$/, route => route.fulfill({ contentType: 'text/javascript', body: source.replace(/  boot\(\);/, '  globalThis.__benchmark = { state, render, fmt, renderModelCard, filteredRuns };\n  boot();') }));
       await page.goto(`${harness.url}/?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0`);
       await page.waitForSelector('tr[data-id]');
       const tableText = await page.locator('#leaderboardRoot').innerText();

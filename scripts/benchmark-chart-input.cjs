@@ -79,7 +79,7 @@ async function measure(page, url) {
       const page = await harness.browser.newPage({ viewport });
       if (variant !== 'current') await useHistoricalHtml(page);
       await page.route('https://**', r => r.abort());
-      await page.route('**/app.js', r => r.fulfill({ contentType: 'text/javascript', body: js }));
+      await page.route(/\/app\.js(?:\?.*)?$/, r => r.fulfill({ contentType: 'text/javascript', body: js }));
       pages[variant] = page;
     }
     for (let i = 0; i < warmups + samples; i++) {

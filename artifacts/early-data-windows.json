@@ -1,0 +1,3040 @@
+{
+  "browser": "158.0.8127.108",
+  "platform": "win32 10.0.26300",
+  "cpu": "AMD Ryzen 7 7700 8-Core Processor",
+  "dataset": {
+    "commit": "d0a2fcda3cc0ac3bc47c1624867996a485964f63",
+    "path": "site/data/leaderboard.json",
+    "sha256": "33a1d41c8216a205b349e7eca11dd9d63e8ea9ba27510f93f0167b6e97da6d2c",
+    "runs": 51
+  },
+  "route": "?model=Qwen4-35B-A3B&sort=engine&dir=desc&chart=0",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "samples": 31,
+  "warmups": 4,
+  "htmlHashes": {
+    "late": "b0356df2164c0bd65f3ae6beeb83afd364ae8a849c1cfb0575f436aa5b0c7d0b",
+    "early": "70577e3d79ebad2a78ab0dbec3196672d3b2dcf9ada9159e4695326b55ff7aed",
+    "preload": "942aca88aade1f002936499328ca300d0c9c1987a7256c234083f2a395a9cb8f"
+  },
+  "appHashes": {
+    "original": "cc67ba230b9df7b27bfda8f3eccc52264c097aa43915623a5400090681380d68",
+    "matched": "294ba68efde7a8d4e031fb85b2c299a80f9bd1b367766d24209ed1174f0c158c"
+  },
+  "freshness": {
+    "late": [
+      {
+        "requests": [
+          {
+            "status": 200,
+            "validator": null,
+            "requestCacheControl": "max-age=0"
+          }
+        ],
+        "markerVisible": false,
+        "resources": [
+          {
+            "init": "fetch",
+            "startMs": 15.7,
+            "endMs": 17.8,
+            "transferBytes": 664846
+          }
+        ]
+      },
+      {
+        "requests": [
+          {
+            "status": 200,
+            "validator": "\"fixture-0\"",
+            "requestCacheControl": "max-age=0"
+          }
+        ],
+        "markerVisible": true,
+        "resources": [
+          {
+            "init": "fetch",
+            "startMs": 7,
+            "endMs": 8.1,
+            "transferBytes": 406096
+          }
+        ]
+      },
+      {
+        "requests": [
+          {
+            "status": 304,
+            "validator": "\"fixture-1\"",
+            "requestCacheControl": "max-age=0"
+          }
+        ],
+        "markerVisible": true,
+        "resources": [
+          {
+            "init": "fetch",
+            "startMs": 7.1,
+            "endMs": 8,
+            "transferBytes": 300
+          }
+        ]
+      }
+    ],
+    "preload": [
+      {
+        "requests": [
+          {
+            "status": 200,
+            "validator": null,
+            "requestCacheControl": null
+          }
+        ],
+        "markerVisible": false,
+        "resources": [
+          {
+            "init": "link",
+            "startMs": 3.7,
+            "endMs": 8.6,
+            "transferBytes": 664846
+          }
+        ]
+      },
+      {
+        "requests": [],
+        "markerVisible": false,
+        "resources": [
+          {
+            "init": "link",
+            "startMs": 3.9,
+            "endMs": 4.3,
+            "transferBytes": 0
+          }
+        ]
+      },
+      {
+        "requests": [],
+        "markerVisible": false,
+        "resources": [
+          {
+            "init": "link",
+            "startMs": 4,
+            "endMs": 4.4,
+            "transferBytes": 0
+          }
+        ]
+      }
+    ],
+    "early": [
+      {
+        "requests": [
+          {
+            "status": 200,
+            "validator": null,
+            "requestCacheControl": "max-age=0"
+          }
+        ],
+        "markerVisible": false,
+        "resources": [
+          {
+            "init": "fetch",
+            "startMs": 9,
+            "endMs": 12.5,
+            "transferBytes": 664846
+          }
+        ]
+      },
+      {
+        "requests": [
+          {
+            "status": 200,
+            "validator": "\"fixture-0\"",
+            "requestCacheControl": "max-age=0"
+          }
+        ],
+        "markerVisible": true,
+        "resources": [
+          {
+            "init": "fetch",
+            "startMs": 6.2,
+            "endMs": 7.4,
+            "transferBytes": 406096
+          }
+        ]
+      },
+      {
+        "requests": [
+          {
+            "status": 304,
+            "validator": "\"fixture-1\"",
+            "requestCacheControl": "max-age=0"
+          }
+        ],
+        "markerVisible": true,
+        "resources": [
+          {
+            "init": "fetch",
+            "startMs": 6,
+            "endMs": 6.8,
+            "transferBytes": 300
+          }
+        ]
+      }
+    ]
+  },
+  "profiles": {
+    "loopback": null,
+    "emulated": {
+      "offline": false,
+      "latency": 40,
+      "downloadThroughput": 1250000,
+      "uploadThroughput": 250000
+    }
+  },
+  "method": "First 23-row table with nonzero height, by MutationObserver and forced layout, from navigation time origin. A fresh context with normal HTTP cache per timed load. Same JS fallback in both matched variants; only the early HTML starts the data fetch. Foreground headless process reused, external HTTPS blocked by CDP. Paired orders alternate. Server counts actual conditional and unconditional data requests. Emulated profile uses Chrome network throttling on loopback; no hosted traffic.",
+  "results": {
+    "loopback": {
+      "summary": {
+        "late": {
+          "layoutP50": 93.4,
+          "layoutP95": 109.1,
+          "fetchStartP50": 39.8,
+          "fetchEndP50": 42.2,
+          "requests": 31
+        },
+        "early": {
+          "layoutP50": 85.6,
+          "layoutP95": 89.9,
+          "fetchStartP50": 5.6,
+          "fetchEndP50": 9,
+          "requests": 31
+        }
+      },
+      "pairedMedianSavedMs": 7.5,
+      "earlyFaster": 29,
+      "trials": [
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 85.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.1,
+                  "endMs": 8.3,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 85.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 12.3,
+                  "endMs": 13.9,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 92.9,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 39.6,
+                  "endMs": 41.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 84.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.4,
+                  "endMs": 8.9,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 85.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.6,
+                  "endMs": 8.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 93.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 41.3,
+                  "endMs": 43.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 88.1,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 39.8,
+                  "endMs": 41.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 85.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.3,
+                  "endMs": 8.9,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 85.1,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.7,
+                  "endMs": 8.9,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 87.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 12.4,
+                  "endMs": 13.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 84.9,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 12.9,
+                  "endMs": 14.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 82,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.8,
+                  "endMs": 9.1,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 85.6,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.6,
+                  "endMs": 8.9,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 110.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 45.1,
+                  "endMs": 47.9,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 106.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 41.4,
+                  "endMs": 43.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 89.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.3,
+                  "endMs": 8.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 83.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.5,
+                  "endMs": 8.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 95.8,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 41,
+                  "endMs": 43.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 109.1,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 38.4,
+                  "endMs": 63.2,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 85.9,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.6,
+                  "endMs": 9,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 87.6,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.8,
+                  "endMs": 9,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 90.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 41.1,
+                  "endMs": 42.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 88,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 12.8,
+                  "endMs": 14.2,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 82.9,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.9,
+                  "endMs": 9.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 84,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.3,
+                  "endMs": 8.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 89.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 41.3,
+                  "endMs": 42.9,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 93.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 40.4,
+                  "endMs": 42.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 84.5,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.2,
+                  "endMs": 9,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 84.6,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.3,
+                  "endMs": 9.3,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 92.8,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 39.2,
+                  "endMs": 40.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 88,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 12.7,
+                  "endMs": 14.1,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 84.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 6.7,
+                  "endMs": 9.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 89.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 6.1,
+                  "endMs": 9.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 88.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 12.4,
+                  "endMs": 13.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 90.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 38.7,
+                  "endMs": 40.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 88.3,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.8,
+                  "endMs": 9.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 86.6,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.4,
+                  "endMs": 8.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 100.3,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 41.3,
+                  "endMs": 43.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 103,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 43.2,
+                  "endMs": 44.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 88.3,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 6.8,
+                  "endMs": 10.1,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 90.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.9,
+                  "endMs": 9.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 95.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 40.4,
+                  "endMs": 42.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 89.8,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 41.8,
+                  "endMs": 43.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 84.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.2,
+                  "endMs": 9,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 89.9,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.9,
+                  "endMs": 9.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 99.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 40.9,
+                  "endMs": 42.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 93.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 39.8,
+                  "endMs": 42.3,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 87,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.6,
+                  "endMs": 9.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 85.6,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.5,
+                  "endMs": 9,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 87.5,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 12.6,
+                  "endMs": 14,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 95.9,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 40.3,
+                  "endMs": 42.1,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 88.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.9,
+                  "endMs": 10.1,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 84.8,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.2,
+                  "endMs": 8.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 95.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 40.5,
+                  "endMs": 42.2,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 94.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 40.6,
+                  "endMs": 42.2,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 84.9,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.3,
+                  "endMs": 8.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 86.5,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.7,
+                  "endMs": 9.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 93.5,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 39.7,
+                  "endMs": 41.3,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 93,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 38.8,
+                  "endMs": 40.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 84.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.5,
+                  "endMs": 8.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 86.1,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 5.6,
+                  "endMs": 9.2,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 94.3,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 39.8,
+                  "endMs": 41.3,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "emulated": {
+      "summary": {
+        "late": {
+          "layoutP50": 840.7,
+          "layoutP95": 849.8,
+          "fetchStartP50": 204.4,
+          "fetchEndP50": 795,
+          "requests": 31
+        },
+        "early": {
+          "layoutP50": 778.9,
+          "layoutP95": 794.7,
+          "fetchStartP50": 49,
+          "fetchEndP50": 733,
+          "requests": 31
+        }
+      },
+      "pairedMedianSavedMs": 60.3,
+      "earlyFaster": 31,
+      "trials": [
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 776.3,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 49.6,
+                  "endMs": 732.2,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 849.8,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 207.3,
+                  "endMs": 802.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 840.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 206.5,
+                  "endMs": 795,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 776.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 46.9,
+                  "endMs": 730.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 791.8,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 48.8,
+                  "endMs": 745.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 842.6,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 196.4,
+                  "endMs": 797.3,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 837.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 204.4,
+                  "endMs": 792.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 786.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 49.6,
+                  "endMs": 737.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 778.9,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 49,
+                  "endMs": 729.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 845,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 207.1,
+                  "endMs": 800.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 826.3,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 202.8,
+                  "endMs": 779.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 777.1,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 49.6,
+                  "endMs": 729.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 792.1,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 48.4,
+                  "endMs": 745,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 841.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 204.6,
+                  "endMs": 795.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 846.8,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 218.9,
+                  "endMs": 803,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 782.3,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 48.3,
+                  "endMs": 736.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 776.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 52,
+                  "endMs": 730.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 837,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 199.1,
+                  "endMs": 791.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 841.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 217.2,
+                  "endMs": 798.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 769.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 48.3,
+                  "endMs": 724.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 771.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 54.1,
+                  "endMs": 728.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 837.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 212.8,
+                  "endMs": 791.3,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 836.8,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 198.2,
+                  "endMs": 791.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 782.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 51.1,
+                  "endMs": 737.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 773.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 49.9,
+                  "endMs": 728.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 850.1,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 212.7,
+                  "endMs": 804.9,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 842.3,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 212.2,
+                  "endMs": 796.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 778.9,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 50.7,
+                  "endMs": 733.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 787.3,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 46.7,
+                  "endMs": 739.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 828.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 199.4,
+                  "endMs": 783.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 833.9,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 208.6,
+                  "endMs": 789,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 785.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 46.8,
+                  "endMs": 738.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 794.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 55.9,
+                  "endMs": 747.2,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 821.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 196,
+                  "endMs": 776.1,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 847.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 206.2,
+                  "endMs": 802.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 811.6,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 47.9,
+                  "endMs": 765.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 781.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 46.2,
+                  "endMs": 736.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 844.3,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 204.1,
+                  "endMs": 799.1,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 849.3,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 209,
+                  "endMs": 801.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 779.6,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 49.4,
+                  "endMs": 734.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 776.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 48.2,
+                  "endMs": 732.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 837,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 200,
+                  "endMs": 790.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 843.2,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 209.6,
+                  "endMs": 796.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 777.8,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 46.9,
+                  "endMs": 731.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 776.5,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 49.8,
+                  "endMs": 731.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 830,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 197.3,
+                  "endMs": 789.3,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 831.1,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 203.1,
+                  "endMs": 786.3,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 767.8,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 47.7,
+                  "endMs": 723.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 771,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 50.6,
+                  "endMs": 725.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 835.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 195.5,
+                  "endMs": 792.3,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 835.4,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 206.5,
+                  "endMs": 789.8,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 779.5,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 50,
+                  "endMs": 733,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 777.1,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 46.1,
+                  "endMs": 730.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 848.6,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 201,
+                  "endMs": 802.5,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 842.9,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 199.4,
+                  "endMs": 796.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 782.7,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 50,
+                  "endMs": 735.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 778.8,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 46.8,
+                  "endMs": 734.4,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 832.3,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 195.2,
+                  "endMs": 786.6,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "late",
+            "early"
+          ],
+          "observations": {
+            "late": {
+              "layoutMs": 829.8,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 199.6,
+                  "endMs": 784.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "early": {
+              "layoutMs": 775.9,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 50.2,
+                  "endMs": 730.1,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "order": [
+            "early",
+            "late"
+          ],
+          "observations": {
+            "early": {
+              "layoutMs": 779.8,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 46.7,
+                  "endMs": 733.7,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            },
+            "late": {
+              "layoutMs": 841.1,
+              "resources": [
+                {
+                  "init": "fetch",
+                  "startMs": 207.9,
+                  "endMs": 796.1,
+                  "transferBytes": 664846
+                }
+              ],
+              "requests": [
+                {
+                  "status": 200,
+                  "validator": null,
+                  "requestCacheControl": "max-age=0"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "deliveryChecks": {
+    "shipping": {
+      "requests": 1,
+      "path": "/sparkmodelbench/data/leaderboard.json",
+      "serverRequests": 1,
+      "unhandledRejections": 0,
+      "visibleError": null
+    },
+    "legacy": {
+      "requests": 1,
+      "path": "/sparkmodelbench/data/leaderboard.json",
+      "serverRequests": 1,
+      "unhandledRejections": 0,
+      "visibleError": null
+    },
+    "http": {
+      "requests": 1,
+      "path": "/sparkmodelbench/data/leaderboard.json",
+      "serverRequests": 1,
+      "unhandledRejections": 0,
+      "visibleError": "Failed to load leaderboard data: HTTP 503"
+    },
+    "json": {
+      "requests": 1,
+      "path": "/sparkmodelbench/data/leaderboard.json",
+      "serverRequests": 1,
+      "unhandledRejections": 0,
+      "visibleError": "Failed to load leaderboard data: Failed to execute 'json' on 'Response': Unexpected token 'b', \"broken JSON\" is not valid JSON"
+    },
+    "reject": {
+      "requests": 1,
+      "path": "/sparkmodelbench/data/leaderboard.json",
+      "serverRequests": 0,
+      "unhandledRejections": 0,
+      "visibleError": "Failed to load leaderboard data: Failed to fetch"
+    },
+    "historicalHarness": {
+      "public": {
+        "dataRequests": 1,
+        "early": false
+      },
+      "prior": {
+        "dataRequests": 1,
+        "early": false
+      },
+      "shipping": {
+        "dataRequests": 1,
+        "early": true
+      }
+    }
+  },
+  "postTimingVerification": {
+    "change": "The measured early HTML used app.js without a version query. Shipping HTML differs only by the version query shown below. The application script is byte-identical after LF normalization. No timings were rerun for this query-only change.",
+    "htmlSha256LF": "952b3c2a35bc99cdee275b2738509c7cda85792a49a57c0052f21dc83dd92462",
+    "appSha256LF": "294ba68efde7a8d4e031fb85b2c299a80f9bd1b367766d24209ed1174f0c158c",
+    "mixedDeployment": {
+      "previous": {
+        "script": "/sparkmodelbench/app.js",
+        "parsedHash": "cc67ba230b9df7b27bfda8f3eccc52264c097aa43915623a5400090681380d68",
+        "dataRequests": 1,
+        "markerVisible": false,
+        "warmCacheConfirmed": true
+      },
+      "shipping": {
+        "script": "/sparkmodelbench/app.js?v=c9f54802b08c",
+        "parsedHash": "294ba68efde7a8d4e031fb85b2c299a80f9bd1b367766d24209ed1174f0c158c",
+        "dataRequests": 1,
+        "markerVisible": true
+      }
+    }
+  }
+}

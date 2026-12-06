@@ -6,7 +6,7 @@ The Qwen4 URL opens with charts closed. It displayed 23 rows in the benchmark sn
 
 | Rank | Term and meaning | What to ask an agent to do here |
 |---|---|---|
-| 1 | **Interaction latency** is the elapsed time from a user's input to the next frame that presents its result. | For “100× faster,” time first open, mode changes, close and reopen on the supplied route. Record input delay, handler duration and presentation delay wherever the browser can measure them. The current benchmark measures the handler and forced layout. [Chrome performance team](https://web.dev/articles/optimize-inp) |
+| 1 | **Interaction latency** is the elapsed time from a user's input to the next frame that presents its result. | For “100× faster,” time first open, mode changes, close and reopen on the supplied route. The trusted-pointer test records input to next paint. The navigation test measures handlers through forced layout. [Chrome performance team](https://web.dev/articles/optimize-inp) |
 | 2 | **Incremental view maintenance** updates the parts of a derived result affected by changed inputs. | When only chart mode changes, retain the table, order and scroll position. When filtering changes eligible runs, invalidate the dependent chart. Include a model appearing in two hardware tiers. [Feldera DBSP](https://docs.feldera.com/sql/intro/) |
 | 3 | **Refactoring** simplifies a program while preserving its observable behavior. | For “delete half,” count maintained source against a fixed baseline. Consolidate duplicated renderers and check every visible cell, chart, URL, archived detail view and canonical output file. [Fowler's definition](https://martinfowler.com/bliki/DefinitionOfRefactoring.html) |
 | 4 | **Differential testing** sends the same inputs to two implementations and compares their answers. | Replay the same browser actions before and after each deletion. Compare row IDs as well as text, because two releases can have the same display name. Document intentional differences in validation. [SQLite's SQL Logic Test](https://www.sqlite.org/testing.html) |
@@ -31,3 +31,12 @@ The original source denominator is 5,379 lines across ten production files. Half
 ## Rewritten request
 
 > Optimize the end-to-end Qwen4 leaderboard journey against the public baseline. Keep 100× as the goal, publish matched raw timings, and report the speedup for first visits and revisits. Reduce maintained production source toward half its baseline size while preserving the public leaderboard, benchmark protocol, archived runs and canonical output. For each discoverable historical defect, write a generated property and show it fails on the old behavior. For each proposed invariant, state its domain and preconditions, then provide a source-linked proof or a reproducible counterexample. Record open claims wherever the available evidence runs out.
+
+On the matched 18-action journey, the public JavaScript took 254.3 ms and the revised
+implementation took 114.3 ms at the median. The first table layout on loopback took
+91.7 ms and 86.4 ms respectively. Before-and-after replays now catch
+historical defects, including the loss of four source receipts. The context check
+provides a concrete example of the value of stating the theorem precisely. The
+nominal depth leaves an output reserve by arithmetic, but the pinned Qwen3 chat
+template and tokenizer put all 24 configured prompts over that nominal budget.
+[Measured outcomes](optimization.md) · [Regression replays](bug-history.md) · [Invariant audit](invariants.md)
